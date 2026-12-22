@@ -1,0 +1,14 @@
+{
+  "min_rating": "A-",
+  "allow_amt": true,
+  "max_amt_pct": 0.2,
+  "de_minimis_buffer_pts": 0.5,
+  "max_issuer_pct": 0.25,
+  "max_state_pct": 0.45,
+  "min_lot_usd": 100000,
+  "bonds_per_rung": 1,
+  "max_rung_drift_pct": 0.4,
+  "min_invested_pct": 0.9,
+  "min_tey_pct": 0.03,
+  "liquidity_penalty_bps": 1.5
+}

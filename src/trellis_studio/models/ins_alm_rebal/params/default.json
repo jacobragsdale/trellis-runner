@@ -1,0 +1,19 @@
+{
+  "mode": "rebalance",
+  "imr_budget_scale": 1.0,
+  "avr_budget_scale": 1.0,
+  "reserve_rule": "designation",
+  "max_negative_imr_pct": 0.1,
+  "c1_ceiling": 1.0,
+  "c1_release_pct": 0.08,
+  "cost_of_capital": 0.08,
+  "capital_multiple": 3.5,
+  "duration_band": 0.5,
+  "krd_penalty_bps": 8.0,
+  "max_turnover_pct": 0.1,
+  "max_naic2_pct": 0.35,
+  "max_below_ig_pct": 0.03,
+  "max_issuer_pct": 0.06,
+  "max_cash_pct": 0.01,
+  "min_piece_usd": 2000000
+}

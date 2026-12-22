@@ -1,0 +1,13 @@
+{
+  "max_turnover_pct": 0.05,
+  "krd_penalty_bps": 20.0,
+  "duration_band": 0.25,
+  "max_dts_ratio": 1.5,
+  "min_dts_ratio": 0.7,
+  "max_issuer_pct": 0.06,
+  "sector_band_pct": 0.06,
+  "cost_weight": 1.0,
+  "min_trade_usd": 50000,
+  "max_cash_pct": 0.01,
+  "min_improvement_bps": 0.0
+}

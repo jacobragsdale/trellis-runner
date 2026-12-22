@@ -1,0 +1,14 @@
+{
+  "cost_of_capital": 0.08,
+  "capital_multiple": 3.5,
+  "max_new_c1_pct": 0.0075,
+  "max_naic2_pct": 0.45,
+  "min_rating": "BBB",
+  "max_issuer_pct": 0.07,
+  "max_sector_pct": 0.25,
+  "duration_band": 0.6,
+  "krd_penalty_bps": 5.0,
+  "min_spread_bps": 80.0,
+  "min_invested_pct": 0.98,
+  "min_piece_usd": 1000000
+}

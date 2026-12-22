@@ -1,0 +1,47 @@
+# Trellis Studio
+
+Ten portfolio models on [Trellis](../trellis), and a declared workspace for each: its parameters, headline numbers,
+charts, sweeps, run comparisons and order rules, as data an app can draw without knowing the model.
+
+| | Buys only | Buys and sells | Sells only |
+| --- | --- | --- | --- |
+| **Muni SMA** | `muni_ladder` | `muni_tlh` | `muni_liquidity` |
+| **Taxable SMA** | `taxable_cash` | `taxable_rebalance` | `taxable_liquidation` |
+| **Institutional** | | `inst_allocator`, `inst_ldi` | |
+| **Insurance** | `ins_new_money` | `ins_alm_rebal` | `ins_alm_rebal` in `de_risk_sell_only` |
+
+`muni_ladder` builds ladders for 1,000 client accounts in one run. Every bond, account and price here is made up.
+
+## Start
+
+The repo builds against `../trellis` and `../fi-core`, so check those out beside it.
+
+```console
+$ uv sync
+$ uv run trellis list
+$ uv run trellis run muni_ladder --fixture
+$ uv run trellis plan inst_allocator --fixture
+```
+
+`--fixture` reads the model's committed synthetic data and needs no database. To run by date, and to compare your code
+with past runs through `trellis regress`, copy `.env.example` to `.env`; its `local` environment reads the same data.
+
+## Use it from Python
+
+```python
+import trellis
+from trellis_studio import registry
+
+registry.catalog()  # every model, for a menu
+spec = registry.view_spec("inst_ldi")  # its whole workspace: params, KPIs, panels, sweep, diff, blotter
+model = registry.find("inst_ldi")
+run = trellis.run(model.trellis, params=model.params("credit_carry"), data=model.fixture)
+tables = registry.extract_analysis_datasets("inst_ldi", trellis.open_run(run.run_id))  # Arrow, for the panels
+```
+
+## Read more
+
+- [docs/models-and-views.md](docs/models-and-views.md): what each model decides and why, the Trellis patterns it uses, and
+  the `ViewSpec` contract
+- [docs/porting.md](docs/porting.md): what to change to run on real data
+- [AGENTS.md](AGENTS.md): how the repo is laid out, and how to check a change

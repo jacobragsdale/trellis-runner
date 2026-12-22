@@ -1,0 +1,38 @@
+# What the models read, and where their runs and orders go, in each environment. FI_ENVIRONMENTS names this file and
+# FI_ENVIRONMENT one of its environments; `.env.example` sets both.
+
+[environments.local]
+# The committed synthetic market stands in for every source, so a run needs no database.
+snapshot_root = "snapshots"
+data = [
+    "src/trellis_studio/models/muni_ladder/tests/fixture",
+    "src/trellis_studio/models/muni_tlh/tests/fixture",
+    "src/trellis_studio/models/muni_liquidity/tests/fixture",
+    "src/trellis_studio/models/taxable_cash/tests/fixture",
+    "src/trellis_studio/models/taxable_rebalance/tests/fixture",
+    "src/trellis_studio/models/taxable_liquidation/tests/fixture",
+    "src/trellis_studio/models/inst_allocator/tests/fixture",
+    "src/trellis_studio/models/inst_ldi/tests/fixture",
+    "src/trellis_studio/models/ins_new_money/tests/fixture",
+    "src/trellis_studio/models/ins_alm_rebal/tests/fixture",
+]
+
+[environments.local.destinations.order_staging]
+# Nothing leaves this machine: a published run renders its orders and hands them to no one.
+kind = "noop"
+
+# PORT: add an environment per stage, each with a `warehouse` source, an `order_staging` destination and a shared
+# snapshot root, such as:
+#
+# [environments.dev]
+# snapshot_root = "abfs://runs@contoso.dfs.core.windows.net/trellis-studio"
+#
+# [environments.dev.sources.warehouse]
+# kind = "mssql"
+# server = "warehouse.contoso.com"
+# database = "analytics"
+#
+# [environments.dev.destinations.order_staging]
+# kind = "mssql"
+# server = "orders.contoso.com"
+# database = "staging"

@@ -1,0 +1,14 @@
+{
+  "restricted_days": 1,
+  "fallen_angel_days": 2,
+  "watchlist_days": 3,
+  "sell_watchlist": true,
+  "max_issuer_pct": 0.05,
+  "max_adv_pct": 0.35,
+  "max_daily_pct": 0.12,
+  "max_dts_drop_pct": 0.5,
+  "urgency_bps": 25.0,
+  "impact_bps": 120.0,
+  "max_cost_pct": 0.03,
+  "min_piece_usd": 50000
+}

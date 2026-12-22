@@ -1,0 +1,17 @@
+{
+  "glide_from": 0.75,
+  "glide_to": 1.05,
+  "least_hedged": 0.5,
+  "most_hedged": 1.0,
+  "hedge_tilt": -0.1,
+  "hedge_band": 0.02,
+  "krd_penalty_bps": 30.0,
+  "min_rating": "A-",
+  "max_credit_pct": 0.5,
+  "max_strips_pct": 0.4,
+  "max_issuer_pct": 0.06,
+  "max_turnover_pct": 0.25,
+  "max_cash_pct": 0.01,
+  "min_cash_cover": 0.2,
+  "min_piece_usd": 1000000
+}

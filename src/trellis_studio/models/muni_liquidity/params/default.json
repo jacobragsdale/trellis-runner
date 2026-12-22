@@ -1,0 +1,10 @@
+{
+  "min_remaining_lot_usd": 25000,
+  "min_sale_usd": 10000,
+  "max_overshoot_usd": 7500.0,
+  "cash_reserve_usd": 5000.0,
+  "rung_drift_penalty_bps": 40.0,
+  "max_rung_drift_pct": 0.25,
+  "carryforward_value": 0.4,
+  "max_cost_pct": 0.06
+}

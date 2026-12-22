@@ -1,0 +1,14 @@
+{
+  "min_loss_pct": 0.015,
+  "min_loss_usd": 1000.0,
+  "min_tax_alpha_usd": 500.0,
+  "max_turnover_pct": 0.4,
+  "max_duration_gap": 1.0,
+  "max_duration_drift": 0.25,
+  "max_rating_drop": 2,
+  "keep_state": true,
+  "de_minimis_buffer_pts": 0.25,
+  "min_coupon_difference": 0.0025,
+  "min_maturity_difference": 1.5,
+  "carryforward_value": 0.4
+}

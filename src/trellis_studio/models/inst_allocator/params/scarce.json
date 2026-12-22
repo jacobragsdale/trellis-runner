@@ -1,0 +1,15 @@
+{
+  "allocation_policy": "waves",
+  "line_up": "assigned",
+  "offer_share": 0.25,
+  "krd_penalty_bps": 25.0,
+  "dts_penalty_bps": 6.0,
+  "duration_band": 0.3,
+  "max_dts_ratio": 1.3,
+  "min_dts_ratio": 0.85,
+  "max_issuer_pct": 0.05,
+  "sector_band_pct": 0.06,
+  "max_turnover_pct": 0.12,
+  "max_cash_pct": 0.01,
+  "min_piece_usd": 1000000
+}
