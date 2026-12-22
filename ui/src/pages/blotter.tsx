@@ -39,6 +39,7 @@ import { proposalsCsvHref } from "#api/links.ts";
 import { BatchBar } from "#blotter/batch-bar.tsx";
 import { BatchRefused } from "#blotter/batch-refused.tsx";
 import { Guardrails } from "#blotter/guardrails.tsx";
+import { idempotencyKey } from "#blotter/idempotency-key.ts";
 import { OrderEverything } from "#blotter/order-everything.tsx";
 import type { ProposalFilters } from "#blotter/order-everything.tsx";
 import { PortfolioFilter } from "#blotter/portfolio-filter.tsx";
@@ -343,7 +344,7 @@ function BlotterTable({ spec, run }: BlotterProps): ReactElement {
             send.mutate({
               data: {
                 // Each press is an attempt of its own; the key keeps a retried request from ordering twice.
-                idempotency_key: crypto.randomUUID(),
+                idempotency_key: idempotencyKey(),
                 run_id: run.id,
                 tickets: ticketsOf(batch),
               },

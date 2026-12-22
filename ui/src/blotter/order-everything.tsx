@@ -23,6 +23,7 @@ import type { ReactElement } from "react";
 import { getCreateOrdersFromFilterMutationKey, useCreateOrdersFromFilter } from "#api/client.ts";
 import type { ProposalPage, Side } from "#api/client.ts";
 import { useOnePress } from "#api/one-press.ts";
+import { idempotencyKey } from "#blotter/idempotency-key.ts";
 import { plural } from "#format/labels.ts";
 import { valueText } from "#format/value-text.ts";
 import { useOrdersChanged } from "#orders/changed.ts";
@@ -120,7 +121,7 @@ function OrderEverything({ runId, filters, open }: OrderEverythingProps): ReactE
                   data: {
                     ...filters,
                     expected_count: count,
-                    idempotency_key: crypto.randomUUID(),
+                    idempotency_key: idempotencyKey(),
                     run_id: runId,
                   },
                 });
