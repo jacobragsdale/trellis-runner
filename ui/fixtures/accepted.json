@@ -44,7 +44,7 @@
           },
           "proposal_count": 10,
           "gross_face_usd": 116400000.0,
-          "seconds": 0.17624686018098146
+          "seconds": 0.12820856092730537
         },
         {
           "portfolio_id": "ENDOWMENT",
@@ -71,7 +71,7 @@
           },
           "proposal_count": 8,
           "gross_face_usd": 54400000.0,
-          "seconds": 0.1762946288799867
+          "seconds": 0.12823516019852832
         },
         {
           "portfolio_id": "CORE-PLUS",
@@ -98,7 +98,7 @@
           },
           "proposal_count": 23,
           "gross_face_usd": 283400000.0,
-          "seconds": 0.17682431999128312
+          "seconds": 0.1283572959364392
         },
         {
           "portfolio_id": "SHORT-DUR",
@@ -125,7 +125,7 @@
           },
           "proposal_count": 11,
           "gross_face_usd": 76500000.0,
-          "seconds": 0.17624134907964617
+          "seconds": 0.12819152005249634
         }
       ]
     }

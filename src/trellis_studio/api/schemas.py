@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
 from trellis_studio.registry import ModelSummary
 from trellis_studio.views import MetricAxis, ParamPreset, ValueFormat, ViewSpec
-from trellis_studio.views.spec import GoodDirection, RuleStatus, Side
+from trellis_studio.views.spec import GoodDirection, ReferenceComparison, RuleStatus, Side
 
 type RunStatus = Literal["Queued", "Running", "Completed", "Partial", "Rejected", "Failed"]
 type SweepStatus = Literal["Queued", "Running", "Completed", "Failed"]
@@ -74,12 +74,15 @@ class KpiValue(Answer):
     value: float | None
     """None when no portfolio was accepted, or the model reported none."""
     reference_label: str | None
-    reference_comparison: Literal["at_most", "at_least", "equal"] | None
+    reference_comparison: ReferenceComparison | None
+    """`at_most` and `at_least` are limits, `equal` a target, and `was` where the number stood before the run."""
     reference_value: float | None
     """What the value is held against, in the value's own unit."""
     reference_status: RuleStatus | None
-    """`pass` or `fail` against a limit. Against an `equal` reference, `pass` within 5% of it and `warn` beyond, or None where
-    the KPI is neutral: the reference is then only where it was before."""
+    """`pass` or `fail` against a limit. Against an `equal` target, `pass` within 5% of it and `warn` beyond, or None where the
+    KPI is neutral. Always None against what the number was: that is a baseline, which nothing passes or fails."""
+    reference_delta: float | None
+    """How far the value moved from what it was; None against a limit or a target."""
 
 
 class RunSummary(Answer):

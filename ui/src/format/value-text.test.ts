@@ -2,7 +2,7 @@
 
 import { expect, test } from "vite-plus/test";
 
-import { columnFormat, paramText, valueText } from "./value-text.ts";
+import { columnFormat, entryText, paramText, valueText } from "./value-text.ts";
 
 test.each([
   [0.0458, { decimals: 2, kind: "percent" }, "4.58%"],
@@ -29,4 +29,14 @@ test("a dataset's column reads as whole numbers when it holds them", () => {
   expect(
     valueText(0.05, columnFormat({ dtype: "float", format: { decimals: 1, percent: true } })),
   ).toBe("5.0%");
+});
+
+test.each([
+  [0.03, { decimals: 0, kind: "percent" }, "3%"],
+  [0.0045, { decimals: 2, kind: "percent" }, "0.45%"],
+  [0.0125, { decimals: 0, kind: "percent" }, "1.25%"],
+  [0.0025, { decimals: 0, kind: "bps" }, "25bp"],
+  [25_000, { decimals: 0, kind: "currency" }, "25,000"],
+] as const)("%s is typed as it reads, with no digit rounded away", (value, format, text) => {
+  expect(entryText(value, format)).toBe(text);
 });

@@ -24,6 +24,7 @@ type ColumnRole = Literal["identifier", "dimension", "measure"]
 type Rollup = Literal["sum", "mean", "weighted_mean", "min", "max"]
 type Control = Literal["slider", "number", "toggle", "select"]
 type RuleStatus = Literal["pass", "warn", "fail"]
+type ReferenceComparison = Literal["at_most", "at_least", "equal", "was"]
 type ParamValue = float | int | str | bool
 
 Slug = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*$", max_length=64)]
@@ -47,21 +48,35 @@ class ValueFormat(SpecPart):
     abbreviate: Literal["thousands", "millions", "billions"] | None = None
     signed: bool = False
     """Writes a plus sign on a gain, as a change does."""
+    change_in: Literal["points", "bps"] = "points"
+    """How far apart two percentages are reads in: a yield moves by basis points, and a share of something by points."""
+
+    @model_validator(mode="after")
+    def _only_a_percentage_changes_in_bps(self) -> Self:
+        if self.change_in == "bps" and self.kind != "percent":
+            msg = f"a {self.kind} changes in its own unit: change_in is for a percent"
+            raise ValueError(msg)
+        return self
 
 
 class Reference(SpecPart):
-    """What a KPI is held against: a fixed value, one of the run's params, or another of the model's metrics."""
+    """What a KPI is read against: a fixed value, one of the run's params, or another of the model's metrics."""
 
     source: Literal["value", "param", "metric"]
     label: Text
     value: float | None = None
     key: str | None = None
-    comparison: Literal["at_most", "at_least", "equal"]
+    comparison: ReferenceComparison
+    """`at_most` and `at_least` are limits, and `equal` a target. `was` is where the number stood before the run, which it
+    may move from either way: a baseline, with no verdict."""
 
     @model_validator(mode="after")
     def _says_which(self) -> Self:
         if (self.source == "value") != (self.value is not None) or (self.source == "value") == (self.key is not None):
             msg = "a value reference gives value, and a param or metric reference gives key"
+            raise ValueError(msg)
+        if self.comparison == "was" and self.source != "metric":
+            msg = f"{self.label}: what a number was is measured, so a `was` reference names a metric"
             raise ValueError(msg)
         return self
 
@@ -190,7 +205,8 @@ class _Panel(SpecPart):
     span: Annotated[int, Field(ge=3, le=12)] = 6
     """Columns of a twelve-column page."""
     height: Literal["sm", "md", "lg", "xl"] = "md"
-    empty_message: str = "Nothing to show for this run."
+    empty_message: str | None = None
+    """What it says over a table with no rows; without one, the app says whether anything was accepted."""
 
 
 class _LaidOut(_Panel):

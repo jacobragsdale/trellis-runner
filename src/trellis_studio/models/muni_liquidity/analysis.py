@@ -9,7 +9,7 @@ from trellis import Row
 
 from trellis_studio.analysis import SavedRun, tables, wide_metrics
 from trellis_studio.compliance import CheckView
-from trellis_studio.datasets.fields import Name, Usd, Weight, Years, Yield
+from trellis_studio.datasets.fields import Name, Spread, Usd, Weight, Years, Yield
 from trellis_studio.datasets.munis import MuniSector, State
 from trellis_studio.models.muni_liquidity.tables import RULES, LotLiquidation, LotSale, Metrics, RungImpact
 from trellis_studio.quant.ratings import Rating
@@ -55,7 +55,7 @@ class AccountView(Row):
     overshoot_usd: Usd
     tax_usd: Usd
     trading_cost_usd: Usd
-    total_cost_bps: Weight
+    total_cost_bps: Spread
     tax_avoided_usd: Usd
     short_gain_usd: Usd
     long_gain_usd: Usd

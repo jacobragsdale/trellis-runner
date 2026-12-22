@@ -7,6 +7,7 @@
  */
 import * as zod from 'zod';
 import { GoodDirection } from './goodDirection.zod.ts';
+import { ReferenceComparison } from './referenceComparison.zod.ts';
 import { RuleStatus } from './ruleStatus.zod.ts';
 import { ValueFormat } from './valueFormat.zod.ts';
 
@@ -18,9 +19,10 @@ export const KpiValue = zod.object({
   "help": zod.string(),
   "value": zod.union([zod.number(),zod.null()]).describe('None when no portfolio was accepted, or the model reported none.'),
   "reference_label": zod.union([zod.string(),zod.null()]),
-  "reference_comparison": zod.union([zod.enum(['at_most', 'at_least', 'equal']),zod.null()]),
+  "reference_comparison": zod.union([ReferenceComparison,zod.null()]).describe('`at_most` and `at_least` are limits, `equal` a target, and `was` where the number stood before the run.'),
   "reference_value": zod.union([zod.number(),zod.null()]).describe('What the value is held against, in the value\'s own unit.'),
-  "reference_status": zod.union([RuleStatus,zod.null()]).describe('`pass` or `fail` against a limit. Against an `equal` reference, `pass` within 5% of it and `warn` beyond, or None where\nthe KPI is neutral: the reference is then only where it was before.')
+  "reference_status": zod.union([RuleStatus,zod.null()]).describe('`pass` or `fail` against a limit. Against an `equal` target, `pass` within 5% of it and `warn` beyond, or None where the\nKPI is neutral. Always None against what the number was: that is a baseline, which nothing passes or fails.'),
+  "reference_delta": zod.union([zod.number(),zod.null()]).describe('How far the value moved from what it was; None against a limit or a target.')
 }).describe('A headline number: a KPI of the model\'s spec, rolled up over the run\'s accepted portfolios.');
 
 export type KpiValue = zod.input<typeof KpiValue>;

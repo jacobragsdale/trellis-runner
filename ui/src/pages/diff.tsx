@@ -49,7 +49,7 @@ function Comparison({
           <div className="flex flex-col gap-4">
             <Mismatch {...runs} noun={noun} transitions={found.portfolio_transitions} />
             <KpiMoves diffs={found.kpi_diffs} />
-            <div className="grid items-start gap-4 xl:grid-cols-2">
+            <div className="grid gap-4 xl:grid-cols-2">
               <ParamMoves {...runs} diffs={found.param_diffs} spec={spec} />
               <Transitions {...runs} noun={noun} transitions={found.portfolio_transitions} />
             </div>

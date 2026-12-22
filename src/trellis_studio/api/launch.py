@@ -137,6 +137,7 @@ def checked_sweep(request: GridSweep | PresetSweep, db: Database) -> SweepLaunch
 
 
 def _grid(model: StudioModel, base: Mapping[str, JsonValue], name: str, values: Sequence[JsonValue]) -> list[SweepVariant]:
+    """A variant for each value of one param. Its label is the value alone: the param is the sweep's, and the same for all."""
     field = model.spec.param_fields().get(name)
     if field is None:
         raise problems.invalid(f"{model.model_id} has no param {name!r}.", [FieldProblem(detail="No such param.", pointer=pointer("param_name"))])
@@ -151,9 +152,7 @@ def _grid(model: StudioModel, base: Mapping[str, JsonValue], name: str, values: 
         if any(variant.params == params for variant in variants):
             wrong.append(FieldProblem(detail="This value is given twice.", pointer=pointer("values", place)))
             continue
-        variants.append(
-            SweepVariant(variant_index=place, label=f"{field.label} {shown(field, value)}", params=params, param_value=value, preset_id=catalog.preset_of(model, params))
-        )
+        variants.append(SweepVariant(variant_index=place, label=shown(field, value), params=params, param_value=value, preset_id=catalog.preset_of(model, params)))
     if wrong:
         raise problems.invalid(f"{field.label}: {wrong[0].detail}", wrong)
     return variants
@@ -185,11 +184,12 @@ def promoted(sweep_id: int, variant_index: int, db: Database) -> Launch:
     if not 0 <= variant_index < len(variants):
         raise problems.not_found(f"Sweep {sweep_id} has no point {variant_index}: its points are 0 to {len(variants) - 1}.")
     records.solved(base)
-    variant, saved = variants[variant_index], records.run_summary(base)
+    variant, saved, model = variants[variant_index], records.run_summary(base), catalog.find(sweep["model_id"])
+    swept = model.spec.param_fields().get(sweep["param_name"] or "")
     return Launch(
-        model=catalog.find(sweep["model_id"]),
+        model=model,
         params=variant.params,
-        label=variant.label,
+        label=variant.label if swept is None else f"{swept.label} {shown(swept, variant.param_value)}",  # a value alone says nothing in a list of runs
         as_of_date=saved.as_of_date,
         portfolio_count=saved.portfolio_count,
         parent_run_id=saved.id,

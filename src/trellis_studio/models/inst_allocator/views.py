@@ -18,7 +18,24 @@ DATASETS: tuple[DatasetSpec, ...] = (
     SECTOR_PROFILE,
     COMPLIANCE,
 )
-PANELS = b.Panels(DATASETS)
+PANELS = b.Panels(
+    DATASETS,
+    short={
+        "offered_usd": "Offered",
+        "before_usd": "Found",
+        "asked_usd": "Asked",
+        "taken_usd": "Took",
+        "short_usd": "Short",
+        "after_usd": "Left",
+        "benchmark_name": "Benchmark",
+        "bought_usd": "Bought",
+        "fill_ratio": "Filled",
+        "sold_usd": "Sold",
+        "turnover_pct": "Turnover",
+        "net_gain_bps": "Gained",
+        "concession_bps": "Concession",
+    },
+)
 WEIGHT = "account_usd"
 
 
@@ -61,26 +78,26 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
         params_ui=_params(params),
         kpis=(
             b.kpi("bought_usd", "Bought from offers", b.USD_MILLIONS),
-            b.kpi(
-                "fill_ratio", "Filled of what was asked", b.percent(0), "up", weight="asked_usd", help="Of what each account would buy with the offers to itself, the share it got."
-            ),
+            b.kpi("fill_ratio", "Asks filled", b.percent(0), "up", weight="asked_usd", help="Of what each account would buy with the offers to itself, the share it got."),
             b.kpi("contested_offers", "Offers split", b.INTEGER, "neutral", group=True, help="Offers a shared wave asked more of than there was."),
-            b.kpi("net_gain_bps", "Return gained, net of cost", b.bps(1, signed=True), "up", weight=WEIGHT),
-            b.kpi("tracking_error", "Curve tracking error", b.bps(1), "down", weight=WEIGHT, reference=b.limit_metric("tracking_error_before", "Before", "at_most")),
-            b.kpi("dts_ratio", "Credit risk to benchmark", b.ratio(2), "neutral", weight=WEIGHT, reference=b.limit_metric("dts_ratio_before", "Before")),
+            b.kpi("net_gain_bps", "Net return gained", b.bps(1, signed=True), "up", weight=WEIGHT),
+            b.kpi("tracking_error", "Curve tracking error", b.bps(1), "down", weight=WEIGHT, reference=b.before("tracking_error_before")),
+            b.kpi(
+                "dts_ratio", "Credit risk ratio", b.ratio(2), "neutral", weight=WEIGHT, reference=b.before("dts_ratio_before"), help="Duration times spread, over the benchmark's."
+            ),
         ),
         datasets=DATASETS,
         views=_tabs(),
         sweep=SweepSpec(
             default_param="offer_share",
             x=b.axis("bought_usd", "Bought from offers", b.USD_MILLIONS),
-            y=b.axis("net_gain_bps", "Return gained", b.bps(1), "up", weight=WEIGHT),
+            y=b.axis("net_gain_bps", "Return gained", b.bps(1, signed=True), "up", weight=WEIGHT),
             frontier="min_x_max_y",
             reading="How much each account's result depends on supply. A steep line says the offers are worth chasing.",
             table_metrics=(
                 b.axis("bought_usd", "Bought", b.USD_MILLIONS),
                 b.axis("fill_ratio", "Filled", b.percent(0), "up", weight="asked_usd"),
-                b.axis("net_gain_bps", "Return gained", b.bps(1), "up", weight=WEIGHT),
+                b.axis("net_gain_bps", "Return gained", b.bps(1, signed=True), "up", weight=WEIGHT),
                 b.axis("tracking_error", "Tracking error", b.bps(1), "down", weight=WEIGHT),
                 b.axis("dts_ratio", "Credit risk", b.ratio(2), weight=WEIGHT),
                 b.axis("turnover_pct", "Turnover", b.percent(1), "down", weight=WEIGHT),
@@ -90,7 +107,7 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
             headline_metrics=(
                 b.axis("bought_usd", "Bought", b.USD_MILLIONS),
                 b.axis("fill_ratio", "Filled", b.percent(0), "up", weight="asked_usd"),
-                b.axis("net_gain_bps", "Return gained", b.bps(1), "up", weight=WEIGHT),
+                b.axis("net_gain_bps", "Return gained", b.bps(1, signed=True), "up", weight=WEIGHT),
                 b.axis("tracking_error", "Tracking error", b.bps(1), "down", weight=WEIGHT),
             ),
             breakdown_title="Purchases by account",
@@ -101,7 +118,7 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
             before_after_layout=PANELS.labelled(
                 "inventory_fills", b.bars("mandate_name", b.total("taken_usd", fmt=b.DOLLARS_M), split_by="sleeve", stacked=True, orders=SLEEVE_ORDER)
             ),
-            trade_diff_columns=("mandate_name", "issuer_name", "face_usd", "limit_price", "weight_change"),
+            trade_diff_columns=("issuer_name", "face_usd", "limit_price", "weight_change"),
         ),
         blotter=BlotterSpec(
             allowed_sides=("Buy", "Sell"),
@@ -201,24 +218,29 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 "bond_id",
                 (b.total("offered_usd", fmt=b.DOLLARS_M), b.total("asked_usd", fmt=b.DOLLARS_M), b.total("taken_usd", fmt=b.DOLLARS_M)),
                 sort=b.by_measure(1),
-                top_n=b.top(14, 1),
+                top_n=b.top(10, 1),
             ),
             subtitle="Where the asks pass the offer, someone went short.",
-            span=7,
+            span=5,
             layout_label="Largest asks",
-            variants={"Cover": b.dots("offered_usd", "cover", id="bond_id", series="sleeve", size="asked_usd", tooltip=("issuer_name", "rating", "oas", "concession_bps"))},
+            variants={
+                "Cover": b.dots(
+                    "offered_usd", "cover", id="bond_id", series="sleeve", orders=SLEEVE_ORDER, size="asked_usd", tooltip=("issuer_name", "rating", "oas", "concession_bps")
+                )
+            },
         ),
         PANELS.chart(
             "who_got_what",
             "Who took each offer",
             "inventory_fills",
-            b.heatmap("mandate_name", "issuer_name", b.total("taken_usd", fmt=b.DOLLARS_M)),
-            span=5,
-            cross_filter_column="mandate_name",
+            b.heatmap("portfolio_id", "issuer_name", b.total("taken_usd", fmt=b.DOLLARS_M), where=b.some("taken_usd")),
+            subtitle="The stronger, the more it took. A blank cell took none.",
+            span=7,
+            cross_filter_column="portfolio_id",
             layout_label="Taken",
             variants={
-                "Went short": b.heatmap("mandate_name", "issuer_name", b.total("short_usd", fmt=b.DOLLARS_M)),
-                "By sleeve": b.bars("mandate_name", b.total("taken_usd", fmt=b.DOLLARS_M), split_by="sleeve", stacked=True, orders=SLEEVE_ORDER),
+                "Went short": b.heatmap("portfolio_id", "issuer_name", b.total("short_usd", fmt=b.DOLLARS_M), where=b.some("short_usd")),
+                "By sleeve": b.bars("portfolio_id", b.total("taken_usd", fmt=b.DOLLARS_M), split_by="sleeve", stacked=True, orders=SLEEVE_ORDER),
             },
         ),
         PANELS.grid(
@@ -232,7 +254,10 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 cells={"taken_usd": b.BAR},
                 rules={"short_usd": (b.flag("gt", 0, "negative"),)},
                 orders=SLEEVE_ORDER,
+                dollars=b.DOLLARS_M,
+                widths={"mandate_name": 196},
             ),
+            brief=("wave", "mandate_name", "issuer_name", "bond_id", "before_usd", "asked_usd", "taken_usd", "short_usd", "after_usd"),
             span=12,
             height="lg",
         ),
@@ -249,14 +274,16 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "accounts",
             b.table(
                 (
-                    "wave", "mandate_name", "benchmark_name", "account_usd", "asked_usd", "bought_usd", "fill_ratio", "sold_usd", "turnover_pct", "net_gain_bps",
+                    "wave", "portfolio_id", "mandate_name", "benchmark_name", "account_usd", "asked_usd", "bought_usd", "fill_ratio", "sold_usd", "turnover_pct", "net_gain_bps",
                     "tracking_error_before", "tracking_error", "dts_ratio_before", "dts_ratio", "duration_gap",
                 ),
-                pinned=("wave", "mandate_name"),
+                pinned=("wave", "portfolio_id"),
                 sort=("wave",),
                 cells={"fill_ratio": b.BAR, "net_gain_bps": b.DIVERGING, "tracking_error": b.HEAT},
                 totals=("account_usd", "bought_usd", "sold_usd"),
+                dollars=b.DOLLARS_M,
             ),
+            brief=("wave", "portfolio_id", "mandate_name", "account_usd", "asked_usd", "bought_usd", "fill_ratio", "net_gain_bps", "tracking_error_before", "tracking_error"),
             span=12,
             row_key="portfolio_id",
             cross_filter_column="portfolio_id",
@@ -272,18 +299,22 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "proposals",
             b.pivot(
                 ("mandate_name", "sleeve"),
-                (b.total("net_money_usd", fmt=b.DOLLARS_M), b.average("oas", "net_money_usd", fmt=b.BP), b.average("effective_duration", "net_money_usd", fmt=b.TWO_DP)),
+                (b.total("net_money_usd", "Net", fmt=b.DOLLARS_M), b.average("oas", "net_money_usd", fmt=b.BP)),
                 split_by=("side",),
                 orders=SLEEVE_ORDER,
                 expand_depth=1,
+                tree=232,
             ),
-            span=5,
-            height="lg",
+            span=12,
             cross_filter_column="mandate_name",
             layout_label="By sleeve",
             variants={
                 "By sector": b.pivot(
-                    ("sector", "issuer_name"), (b.total("net_money_usd", fmt=b.DOLLARS_M), b.total("cost_usd", fmt=b.DOLLARS_K)), split_by=("side",), orders=SECTOR_ORDER
+                    ("sector", "issuer_name"),
+                    (b.total("net_money_usd", "Net", fmt=b.DOLLARS_M), b.total("cost_usd", "Cost", fmt=b.DOLLARS_K)),
+                    split_by=("side",),
+                    orders=SECTOR_ORDER,
+                    tree=282,
                 )
             },
         ),
@@ -313,8 +344,12 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 sort=("wave", "mandate_name", "side", "-net_money_usd"),
                 cells={"side": b.SIDE, "weight_change": b.DIVERGING},
                 orders=by_rating,
+                dollars=b.DOLLARS_M,
+                formats={"cost_usd": b.DOLLARS_K},
+                widths={"mandate_name": 196, "side": 120},
             ),
-            span=7,
+            brief=("wave", "mandate_name", "side", "issuer_name", "rating", "face_usd", "limit_price", "expected_return", "weight_change"),
+            span=12,
             height="lg",
             row_key="proposal_id",
         ),

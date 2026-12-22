@@ -6,6 +6,7 @@
  * OpenAPI spec version: 1
  */
 import * as zod from 'zod';
+import { ReferenceComparison } from './referenceComparison.zod.ts';
 
 
 
@@ -15,8 +16,8 @@ export const Reference = zod.object({
   "label": zod.string().min(1),
   "value": zod.union([zod.number(),zod.null()]).exactOptional(),
   "key": zod.union([zod.string(),zod.null()]).exactOptional(),
-  "comparison": zod.enum(['at_most', 'at_least', 'equal'])
-}).describe('What a KPI is held against: a fixed value, one of the run\'s params, or another of the model\'s metrics.');
+  "comparison": ReferenceComparison.describe('`at_most` and `at_least` are limits, and `equal` a target. `was` is where the number stood before the run, which it\nmay move from either way: a baseline, with no verdict.')
+}).describe('What a KPI is read against: a fixed value, one of the run\'s params, or another of the model\'s metrics.');
 
 export type Reference = zod.input<typeof Reference>;
 export type ReferenceOutput = zod.output<typeof Reference>;

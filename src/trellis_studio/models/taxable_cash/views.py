@@ -17,7 +17,7 @@ DATASETS: tuple[DatasetSpec, ...] = (
     SECTOR_PROFILE,
     COMPLIANCE,
 )
-PANELS = b.Panels(DATASETS)
+PANELS = b.Panels(DATASETS, short={"ytm": "Yield", "benchmark_name": "Benchmark", "invested_usd": "Invested", "purchase_yield": "Yield", "purchase_oas": "OAS"})
 INVESTED, ACCOUNT = "invested_usd", "account_usd"
 
 
@@ -60,7 +60,14 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
         params_ui=_params(params),
         kpis=(
             b.kpi("invested_usd", "Cash invested", b.USD_MILLIONS, "up"),
-            b.kpi("expected_return", "Expected return, 12 months", b.percent(2), "up", weight=INVESTED, help="Yield and roll-down, less expected credit loss and buying cost."),
+            b.kpi(
+                "expected_return",
+                "12-month return",
+                b.yields(2),
+                "up",
+                weight=INVESTED,
+                help="Expected over a year. Yield and roll-down, less expected credit loss and buying cost.",
+            ),
             b.kpi("purchase_oas", "Spread bought", b.bps(0), "up", weight=INVESTED),
             b.kpi(
                 "tracking_error",
@@ -68,22 +75,24 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
                 b.bps(1),
                 "down",
                 weight=ACCOUNT,
-                reference=b.limit_metric("tracking_error_before", "Before", "at_most"),
+                reference=b.before("tracking_error_before"),
                 help="Yearly volatility from key-rate gaps.",
             ),
             b.kpi("duration_gap", "Duration gap", b.years(2, signed=True), "target_zero", weight=ACCOUNT, reference=b.limit_param("duration_band", "Band")),
-            b.kpi("dts_ratio", "Credit risk to benchmark", b.ratio(2), weight=ACCOUNT, reference=b.limit_param("max_dts_ratio", "Cap")),
+            b.kpi(
+                "dts_ratio", "Credit risk ratio", b.ratio(2), weight=ACCOUNT, reference=b.limit_param("max_dts_ratio", "Cap"), help="Duration times spread, over the benchmark's."
+            ),
         ),
         datasets=DATASETS,
         views=_tabs(),
         sweep=SweepSpec(
             default_param="krd_penalty_bps",
             x=b.axis("tracking_error", "Curve tracking error", b.bps(1), "down", weight=ACCOUNT),
-            y=b.axis("expected_return", "Expected return", b.percent(2), "up", weight=INVESTED),
+            y=b.axis("expected_return", "Expected return", b.yields(2), "up", weight=INVESTED),
             frontier="min_x_max_y",
             reading="Each point trades curve risk for carry. Left of the bend, tracking tighter costs return quickly.",
             table_metrics=(
-                b.axis("expected_return", "Expected return", b.percent(2), "up", weight=INVESTED),
+                b.axis("expected_return", "Expected return", b.yields(2), "up", weight=INVESTED),
                 b.axis("tracking_error", "Tracking error", b.bps(1), "down", weight=ACCOUNT),
                 b.axis("purchase_oas", "Spread bought", b.bps(0), "up", weight=INVESTED),
                 b.axis("dts_ratio", "Credit risk", b.ratio(2), weight=ACCOUNT),
@@ -92,7 +101,7 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
         ),
         diff=DiffSpec(
             headline_metrics=(
-                b.axis("expected_return", "Expected return", b.bps(1), "up", weight=INVESTED),
+                b.axis("expected_return", "Expected return", b.yields(2), "up", weight=INVESTED),
                 b.axis("purchase_oas", "Spread bought", b.bps(1), "up", weight=INVESTED),
                 b.axis("tracking_error", "Tracking error", b.bps(1), "down", weight=ACCOUNT),
                 b.axis("invested_usd", "Invested", b.USD_MILLIONS, "up"),
@@ -179,14 +188,22 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "yield_map",
             "Return against duration",
             "proposals",
-            b.dots("effective_duration", "expected_return", id="bond_id", series="sleeve", size="net_money_usd", tooltip=("issuer_name", "rating", "oas", "roll_down")),
+            b.dots(
+                "effective_duration",
+                "expected_return",
+                id="bond_id",
+                series="sleeve",
+                orders=SLEEVE_ORDER,
+                size="net_money_usd",
+                tooltip=("issuer_name", "rating", "oas", "roll_down"),
+            ),
             subtitle="High for its duration is a bond the curve pays to own.",
             span=7,
             cross_filter_column="bond_id",
             layout_label="Return",
             variants={
-                "Spread": b.dots("effective_duration", "oas", id="bond_id", series="sleeve", size="net_money_usd", tooltip=("issuer_name", "rating", "ytm")),
-                "Roll-down": b.dots("effective_duration", "roll_down", id="bond_id", series="sleeve", size="net_money_usd", tooltip=("issuer_name", "ytm")),
+                "Spread": b.dots("effective_duration", "oas", id="bond_id", series="sleeve", orders=SLEEVE_ORDER, size="net_money_usd", tooltip=("issuer_name", "rating", "ytm")),
+                "Roll-down": b.dots("effective_duration", "roll_down", id="bond_id", series="sleeve", orders=SLEEVE_ORDER, size="net_money_usd", tooltip=("issuer_name", "ytm")),
             },
         ),
         PANELS.grid(
@@ -197,6 +214,7 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 (
                     "portfolio_id",
                     "side",
+                    "bond_id",
                     "issuer_name",
                     "sector",
                     "rating",
@@ -217,7 +235,9 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 cells={"side": b.SIDE, "expected_return": b.HEAT, "weight": b.BAR},
                 totals=("face_usd", "net_money_usd"),
                 orders=by_rating,
+                dollars=b.DOLLARS_K,
             ),
+            brief=("portfolio_id", "bond_id", "issuer_name", "rating", "face_usd", "limit_price", "ytm", "oas", "expected_return", "effective_duration"),
             span=12,
             height="lg",
             row_key="proposal_id",
@@ -251,7 +271,10 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 pinned=("portfolio_id",),
                 cells={"tracking_error": b.HEAT, "duration_gap": b.DIVERGING},
                 totals=("account_usd", "invested_usd"),
+                dollars=b.DOLLARS_M,
+                widths={"benchmark_name": 332},
             ),
+            brief=("portfolio_id", "benchmark_name", "account_usd", "invested_usd", "expected_return", "tracking_error_before", "tracking_error", "duration_gap"),
             span=12,
             row_key="portfolio_id",
             cross_filter_column="portfolio_id",
@@ -268,15 +291,16 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             b.pivot(
                 ("sleeve", "sector"),
                 (
-                    b.total("net_money_usd", fmt=b.DOLLARS_K),
-                    b.average("ytm", "net_money_usd", fmt=b.PCT),
+                    b.total("net_money_usd", "Net", fmt=b.DOLLARS_K),
+                    b.average("ytm", "net_money_usd", "Yield", fmt=b.PCT),
                     b.average("oas", "net_money_usd", fmt=b.BP),
-                    b.average("effective_duration", "net_money_usd", fmt=b.TWO_DP),
+                    b.average("effective_duration", "net_money_usd", "Duration", fmt=b.TWO_DP),
                 ),
                 orders=SLEEVE_ORDER | SECTOR_ORDER,
                 expand_depth=1,
+                tree=166,
             ),
-            span=6,
+            span=7,
             layout_label="By sector",
             variants={
                 "By rating": b.pivot(
@@ -289,7 +313,7 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "Share of purchases",
             "proposals",
             b.donut("sleeve", b.total("net_money_usd", fmt=b.DOLLARS_K), orders=SLEEVE_ORDER),
-            span=6,
+            span=5,
             layout_label="Sleeve",
             variants={"Rating": b.donut("rating", b.total("net_money_usd", fmt=b.DOLLARS_K), orders=by_rating)},
         ),

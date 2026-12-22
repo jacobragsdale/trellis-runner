@@ -8,7 +8,7 @@ from trellis import Id, Row
 
 from trellis_studio.analysis import SavedRun, tables, wide_metrics
 from trellis_studio.compliance import CheckView
-from trellis_studio.datasets.fields import Factor, Name, Ratio, Usd, Weight, Years, Yield
+from trellis_studio.datasets.fields import Factor, Name, Ratio, Spread, Usd, Weight, Years, Yield
 from trellis_studio.insurance_views import AlmView, Designation, RbcView, alm_view, designations, rbc_view
 from trellis_studio.models.ins_new_money.tables import RULES, Metrics, NewMoneyTrade
 from trellis_studio.rows import choices
@@ -39,7 +39,7 @@ class InsurerView(Row):
     invested_usd: Usd
     book_yield: Yield
     crediting_rate: Yield
-    spread_over_crediting: Yield
+    spread_over_crediting: Spread
     capital_adjusted_yield: Yield
     new_c1_usd: Usd
     new_c1_pct: Factor

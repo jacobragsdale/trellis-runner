@@ -2,30 +2,12 @@
 
 import type { LayoutFormat, LayoutInput } from "@basis/ui/analytics";
 
-import type { ChangeType, KpiDiff, RunSummary, ViewSpec } from "#api/client.ts";
-import { changeLabels, changeTone } from "#format/labels.ts";
-import type { StatusTone } from "#format/labels.ts";
-import { valueText } from "#format/value-text.ts";
+import type { ChangeType, RunSummary, ViewSpec } from "#api/client.ts";
+import { changeLabels } from "#format/labels.ts";
 import { columnLabel, datasetOf } from "#spec/layouts.ts";
 
 /** The trades of either run, by what became of each; the four the API marks, and every one that changed. */
 type TradeView = ChangeType | "all" | "changed";
-
-const magnitude = (value: number): number => (value < 0 ? -value : value);
-
-/** The tone of a number's move, by which way its spec says is good. One that should be nothing is better nearer to it. */
-function moveTone({ base, compare, delta, good }: KpiDiff): StatusTone {
-  if (good === "target_zero" && base !== null && compare !== null && delta !== 0) {
-    return magnitude(compare) < magnitude(base) ? "success" : "destructive";
-  }
-  return changeTone(delta, good);
-}
-
-/** A change, with its sign. A percentage's change is in points of it, which is not a percentage of what it was. */
-function moveText({ delta, format }: Pick<KpiDiff, "delta" | "format">): string {
-  const text = valueText(delta, format, true);
-  return format.kind === "percent" ? text.replace("%", " pp") : text;
-}
 
 /** How a run is named in a heading. */
 function runName({ code, label }: Pick<RunSummary, "code" | "label">): string {
@@ -46,6 +28,7 @@ function breakdownLayout(
   const [measure] = declared.measures ?? [];
   const format: Partial<LayoutFormat> = {
     abbreviate: measure?.format?.abbreviate ?? null,
+    bps: measure?.format?.bps ?? false,
     decimals: measure?.format?.decimals ?? 1,
     percent: measure?.format?.percent ?? false,
   };
@@ -76,11 +59,16 @@ function breakdownLayout(
   };
 }
 
-/** Every trade of either run, the changed ones first, each number beside what it was. */
-function tradesLayout(
-  spec: ViewSpec,
-  runs: { readonly base: RunSummary; readonly compare: RunSummary },
-): LayoutInput {
+/** How wide a column is, in pixels: its title with its marks, and at least a number or an id. */
+const changeWidth = 136;
+const leastWidth = 92;
+function headed(title: string): number {
+  return title.length * 8 + 42;
+}
+
+/** Every trade of either run, the changed ones first: what it is, then each number beside what it was. The API writes
+ * text once, as `A → B` where the runs differ, so what a bond is called takes one column and not two. */
+function tradesLayout(spec: ViewSpec): LayoutInput {
   const {
     trade_key: keys = [],
     trade_diff_columns: also,
@@ -91,13 +79,32 @@ function tradesLayout(
   );
   const isText = (name: string): boolean =>
     datasetOf(spec, dataset)?.columns.find((column) => column.name === name)?.dtype === "string";
-  // Numbers are read against each other, so they come first; what a bond is called is there to identify it.
-  const ordered = [
-    ...compared.filter((name) => !isText(name)),
-    ...compared.filter((name) => isText(name)),
-  ];
-  const pairs = ordered.flatMap((name) => [`base_${name}`, `compare_${name}`]);
+  const texts = compared.filter((name) => isText(name));
+  const numbers = compared.filter((name) => !isText(name));
+  const pairs = numbers.flatMap((name) => [`base_${name}`, `compare_${name}`]);
+  const titles: Readonly<Record<string, string>> = {
+    change_type: "Change",
+    delta_face_usd: "Face change",
+    ...Object.fromEntries(
+      [...keys, ...texts].map((name) => [name, columnLabel(spec, dataset, name)]),
+    ),
+    ...Object.fromEntries(
+      numbers.flatMap((name) => {
+        const label = columnLabel(spec, dataset, name);
+        return [
+          [`base_${name}`, `${label}, base`],
+          [`compare_${name}`, `${label}, compare`],
+        ];
+      }),
+    ),
+  };
   return {
+    column_widths: Object.fromEntries(
+      ["change_type", ...keys, "delta_face_usd", ...pairs].map((name) => [
+        name,
+        Math.max(name === "change_type" ? changeWidth : leastWidth, headed(titles[name] ?? name)),
+      ]),
+    ),
     cells: {
       change_type: {
         kind: "badge",
@@ -109,24 +116,19 @@ function tradesLayout(
         },
       },
     },
-    columns: ["change_type", ...keys, "delta_face_usd", ...pairs],
+    columns: ["change_type", ...keys, ...texts, "delta_face_usd", ...pairs],
+    formats: Object.fromEntries(
+      ["delta_face_usd", ...pairs]
+        .filter((name) => name.endsWith("_usd"))
+        .map((name) => [
+          name,
+          { abbreviate: "thousands", decimals: /(?:face|net_money)_usd$/u.test(name) ? 0 : 1 },
+        ]),
+    ),
     orders: { change_type: { values: ["added", "removed", "modified", "unchanged"] } },
     pinned: ["change_type"],
     sort: [{ column: "change_type" }],
-    titles: {
-      change_type: "Change",
-      delta_face_usd: "Face, change",
-      ...Object.fromEntries(keys.map((name) => [name, columnLabel(spec, dataset, name)])),
-      ...Object.fromEntries(
-        ordered.flatMap((name) => {
-          const label = columnLabel(spec, dataset, name);
-          return [
-            [`base_${name}`, `${label}, ${runs.base.code}`],
-            [`compare_${name}`, `${label}, ${runs.compare.code}`],
-          ];
-        }),
-      ),
-    },
+    titles,
   };
 }
 
@@ -146,5 +148,5 @@ const tradeViews: Readonly<Record<TradeView, string>> = {
   changed: "Every change",
 };
 
-export { breakdownLayout, moveText, moveTone, runName, tradeFilters, tradeViews, tradesLayout };
+export { breakdownLayout, runName, tradeFilters, tradeViews, tradesLayout };
 export type { TradeView };

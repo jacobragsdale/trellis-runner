@@ -9,14 +9,14 @@ from trellis import Format, Row
 
 from trellis_studio.analysis import SavedRun, tables, wide_metrics
 from trellis_studio.compliance import CheckView
-from trellis_studio.datasets.fields import Name, Usd, Weight, Years, Yield
+from trellis_studio.datasets.fields import Name, Spread, Usd, Weight, Years, Yield
 from trellis_studio.models.inst_ldi.tables import RULES, CashflowYear, HedgeTrade, LiabilityKrd, Metrics
 from trellis_studio.rows import choices
 from trellis_studio.taxable import BondView, with_bonds
 
 Volatility = Annotated[float, Field(ge=0, le=1), Format("pct", 2)]
 """Points of funded status a year."""
-HedgeStage = Literal["Glide path", "Before", "After"]
+HedgeStage = Literal["Before", "After", "Glide path"]
 STAGES: tuple[str, ...] = choices(HedgeStage)
 
 
@@ -61,7 +61,7 @@ class PlanView(Row):
     curve_miss: Weight
     matching_yield_before: Yield
     matching_yield: Yield
-    credit_carry: Yield
+    credit_carry: Spread
     credit_pct: Weight
     cash_cover: Weight
     turnover_pct: Weight
@@ -73,7 +73,7 @@ def build_analysis_datasets(run: SavedRun) -> dict[str, pa.Table]:
     krd = run.tables["liability_krd"]
     cash = run.tables["cashflow_match"].sort_values(["portfolio_id", "year"], ignore_index=True)
     cash = cash.assign(gap_usd=cash["after_usd"] - cash["benefit_usd"])
-    stages = zip(STAGES, ("hedge_target", "hedge_ratio_before", "hedge_ratio"), strict=True)
+    stages = zip(STAGES, ("hedge_ratio_before", "hedge_ratio", "hedge_target"), strict=True)
     path = [plans[["portfolio_id", "plan_name", "funded_status"]].assign(stage=stage, hedge_ratio=plans[column]) for stage, column in stages]
     return tables(
         {

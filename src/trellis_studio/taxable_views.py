@@ -45,8 +45,8 @@ def krd_panel(panels: b.Panels, *, target: str = "Benchmark", span: int = 7, tit
         "krd",
         title,
         "krd_profile",
-        b.bars("tenor", (b.average("target", title=target, fmt=b.TWO_DP), before, after), orders={"tenor": "tenor"}),
-        subtitle="After should sit on the target at every point, so a twist of the curve moves both alike.",
+        b.bars("tenor", (before, after, b.average("target", title=target, fmt=b.TWO_DP)), orders={"tenor": "tenor"}),
+        subtitle="After should sit on the target at every point of the curve.",
         span=span,
         layout_label="Durations",
         variants={
@@ -71,7 +71,7 @@ def sector_panel(panels: b.Panels, *, span: int = 5) -> ChartPanelSpec:
         variants={
             "Weights": b.bars(
                 "sector",
-                (b.average("target", title="Benchmark", fmt=b.PCT1), b.average("before", title="Before", fmt=b.PCT1), b.average("after", title="After", fmt=b.PCT1)),
+                (b.average("before", title="Before", fmt=b.PCT1), b.average("after", title="After", fmt=b.PCT1), b.average("target", title="Benchmark", fmt=b.PCT1)),
                 horizontal=True,
                 orders=SECTOR_ORDER,
             ),

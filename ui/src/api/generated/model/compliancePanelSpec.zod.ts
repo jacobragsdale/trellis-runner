@@ -18,7 +18,6 @@ export const compliancePanelSpecSpanMin = 3;
 export const compliancePanelSpecSpanMax = 12;
 
 export const compliancePanelSpecHeightDefault = `md`;
-export const compliancePanelSpecEmptyMessageDefault = `Nothing to show for this run.`;
 export const compliancePanelSpecTypeDefault = `compliance`;
 export const compliancePanelSpecDisplayDefault = `table`;
 export const compliancePanelSpecRuleColumnDefault = `rule`;
@@ -36,7 +35,7 @@ export const CompliancePanelSpec = zod.object({
   "dataset": zod.string(),
   "span": zod.int().min(compliancePanelSpecSpanMin).max(compliancePanelSpecSpanMax).default(compliancePanelSpecSpanDefault).describe('Columns of a twelve-column page.'),
   "height": zod.enum(['sm', 'md', 'lg', 'xl']).default(compliancePanelSpecHeightDefault),
-  "empty_message": zod.string().default(compliancePanelSpecEmptyMessageDefault),
+  "empty_message": zod.union([zod.string(),zod.null()]).exactOptional().describe('What it says over a table with no rows; without one, the app says whether anything was accepted.'),
   "type": zod.enum(['compliance']).default(compliancePanelSpecTypeDefault),
   "display": zod.enum(['table', 'cards']).default(compliancePanelSpecDisplayDefault),
   "rule_column": zod.string().default(compliancePanelSpecRuleColumnDefault),

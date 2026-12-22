@@ -1,14 +1,16 @@
 # Trellis Studio
 
 Ten Trellis models, the declared views an app draws them with, the API that serves them, and that app. Read
-`docs/models-and-views.md` before changing a model or the view contract.
+`docs/models-and-views.md` before changing a model or the view contract, and `docs/ui-design.md` before changing how
+anything looks.
 
 ## Layout
 
 ```
 src/trellis_studio/
   registry.py      finds the models and serves their specs, presets and analysis tables; names no model
-  views/           ViewSpec, the Parallax layouts it holds, builders, and validate_view_spec: pydantic only, no I/O
+  views/           ViewSpec, the Parallax layouts it holds, builders, and validate_view_spec: pydantic only, no I/O;
+                   fit.py measures whether a table or a chart's names fit the card
   quant/           arithmetic: tax, ratings and C-1, curves, key rates, liabilities, integer programs
   datasets/        rows and datasets that several models read; every query comes from datasets/source.py
   compliance.py    a model's rules, the check of each, and the reason a failed one gives
@@ -76,6 +78,10 @@ $ uv run python scripts/record_fixtures.py http://127.0.0.1:8820/api   # from a 
   more than the decision.
 - A result table is checked by the row model Trellis already has. State a limit once, in `RULES`, and give
   `RULES.reasons` for a rejection.
+- Give a metric one unit wherever a spec shows it: `b.yields()` for a yield or return level, whose changes are in basis
+  points, and `b.bps()` for a spread, cost or tracking error. A number's "Before" is `b.before(...)`, never a limit.
+- Fit every panel at 1440px. Shorten a title in `SHORT`, open a wide grid on its `brief` columns, and give a column that
+  colors charts the same `orders` in each.
 - Name everything a view shows in the spec: the validator refuses a metric, param, column or rule that does not exist,
   and a `Params` field that no control shows.
 - Use `contoso` for every name, and mark with `PORT:` each place where work's own value goes. List the step that fills it
@@ -102,8 +108,10 @@ $ uv run python scripts/record_fixtures.py http://127.0.0.1:8820/api   # from a 
   source per dataset: a second one for the same name is an error.
 - Make tickets from the JSON of `/proposals`, never from Arrow, whose floats are not whole ticks. Always send `side`, and
   a new `idempotency_key` per attempt.
-- Write a number with `Figure`, `Num` or `valueText`, in its spec's format. Color it only where the spec says which way is
-  good; a KPI's "Before" has no tone.
+- Write a number with `Figure`, `Num` or `valueText`, in its spec's format, and a change with `moveText`. Color a change only
+  where the spec says which way is good, and never what it changed from.
+- Use the kit's tokens and never a hex value. Give a kit component classes for its place only: margin, width, flex and grid.
+- Register a shortcut once at a time. One that a tab needs belongs to what holds the tabs, which overlap as they switch.
 - Show `fault_count` apart from `rejected_count`, and `accepted_count` beside every sweep point.
 - Give a page or wrapper that fills its height `min-h-0 flex-1`, or its canvas and its footer leave the screen.
 - An `aria-label` must contain the text on its control; the page tests fail one that does not.

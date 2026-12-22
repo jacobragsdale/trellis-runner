@@ -2,6 +2,7 @@
  * says. `Figure` shows the same number in the page. A percentage or a spread is a fraction, as everywhere in the API. */
 
 import { numberText } from "@basis/ui";
+import { roundToTick } from "@basis/ui/numbers";
 
 import type { ColumnSpec, ParamFieldSpec, ValueFormat } from "#api/client.ts";
 
@@ -73,6 +74,21 @@ function valueText(value: number | null | undefined, format: ValueFormat, signed
   return (signed || format.signed === true) && value > 0 && /[1-9]/u.test(text) ? `+${text}` : text;
 }
 
+/** The finest part of its unit a field writes, which leaves out what a double adds: 4.6 and not 4.6000000000000005. */
+const finest = 1e-8;
+
+/** The number as a field that takes it writes it: in its format, without the unit a field does not read, and with as many
+ * more decimals as the number has. */
+function entryText(value: number, format: ValueFormat | null | undefined): string {
+  const { kind = "number", decimals = 0 } = format ?? {};
+  const scale = kind === "percent" ? hundred : kind === "bps" ? basisPoints : 1;
+  const scaled = roundToTick(value * scale, finest);
+  const [, held = ""] = String(scaled).split(".");
+  const least = kind === "currency" || kind === "integer" ? 0 : (decimals ?? 0);
+  const shown = numberText(scaled, { decimals: held.length < least ? least : held.length });
+  return kind === "percent" ? `${shown}%` : kind === "bps" ? `${shown}bp` : shown;
+}
+
 /** A dataset column's format, which is written for Parallax, as the page's own. */
 function columnFormat(column: Pick<ColumnSpec, "dtype" | "format"> | undefined): ValueFormat {
   const format = column?.format;
@@ -105,5 +121,5 @@ function paramText(
   return value === null || value === undefined ? missing : JSON.stringify(value);
 }
 
-export { abbreviationOf, columnFormat, isParamInput, missing, paramText, valueText };
+export { abbreviationOf, columnFormat, entryText, isParamInput, missing, paramText, valueText };
 export type { ParamInput };

@@ -5,10 +5,12 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
 import type { RunDetail, RunSummary } from "#api/client.ts";
-import { plural } from "#format/labels.ts";
+import { plural, runCode } from "#format/labels.ts";
 import { valueText } from "#format/value-text.ts";
 import { RunPicker } from "#runs/run-picker.tsx";
 import { RunStatusBadge } from "#runs/run-status.tsx";
+
+import { RunLinks } from "./run-actions.tsx";
 
 interface RunBarProps {
   readonly modelId: string;
@@ -51,7 +53,7 @@ function Origin({
           <Link params={{ modelId, runId: run.parent_run_id }} to="/models/$modelId/runs/$runId" />
         }
       >
-        run {run.parent_run_id}
+        {runCode(run.parent_run_id)}
       </TextLink>
     </span>
   );
@@ -81,6 +83,7 @@ function RunBar({ modelId, run, runs, noun, onInspect }: RunBarProps): ReactElem
           : `, in ${valueText(run.seconds, { decimals: 1, kind: "number" })} s`}
       </span>
       <Origin modelId={modelId} run={run} />
+      {run.has_results ? <RunLinks modelId={modelId} run={run} /> : null}
     </section>
   );
 }

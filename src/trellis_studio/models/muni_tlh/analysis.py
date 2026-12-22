@@ -9,13 +9,13 @@ from trellis import Row
 
 from trellis_studio.analysis import SavedRun, tables, wide_metrics
 from trellis_studio.compliance import CheckView
-from trellis_studio.datasets.fields import Name, Usd, Weight, Years, Yield
+from trellis_studio.datasets.fields import Name, Spread, Usd, Weight, Years, Yield
 from trellis_studio.datasets.munis import MuniSector, State
 from trellis_studio.models.muni_tlh.tables import RULES, HarvestPair, HarvestTrade, LotImpact, Metrics
 from trellis_studio.quant.ratings import Rating
 
-BridgeStep = Literal["Tax saved this year", "Losses carried forward", "Trading cost"]
-BRIDGE: dict[str, tuple[str, float]] = {"Tax saved this year": ("tax_saved_usd", 1.0), "Losses carried forward": ("carried_value_usd", 1.0), "Trading cost": ("cost_usd", -1.0)}
+BridgeStep = Literal["Tax saved now", "Carried forward", "Trading cost"]
+BRIDGE: dict[str, tuple[str, float]] = {"Tax saved now": ("tax_saved_usd", 1.0), "Carried forward": ("carried_value_usd", 1.0), "Trading cost": ("cost_usd", -1.0)}
 
 
 class ProposalView(HarvestTrade):
@@ -59,7 +59,7 @@ class AccountView(Row):
     home_state: State
     account_usd: Usd
     tax_alpha_usd: Usd
-    alpha_bps: Weight
+    alpha_bps: Spread
     tax_saved_usd: Usd
     short_loss_usd: Usd
     long_loss_usd: Usd

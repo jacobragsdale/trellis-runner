@@ -4,11 +4,12 @@ from pydantic import BaseModel
 
 from trellis_studio.compliance import CheckView
 from trellis_studio.datasets.munis import STATES
-from trellis_studio.models.muni_ladder.analysis import CASH_BANDS, LADDERS, ClientView, ProposalView, RungView
+from trellis_studio.models.muni_ladder.analysis import CASH_BANDS, LADDERS, TAX_BANDS, ClientView, ProposalView, RungView
 from trellis_studio.models.muni_ladder.tables import MANDATES
 from trellis_studio.quant.ratings import RATINGS
 from trellis_studio.views.builders import (
     BAR,
+    DOLLARS_K,
     DOLLARS_M,
     HEAT,
     INTEGER,
@@ -23,7 +24,6 @@ from trellis_studio.views.builders import (
     axis,
     badges,
     bars,
-    bps,
     by_measure,
     dataset,
     distinct,
@@ -42,6 +42,7 @@ from trellis_studio.views.builders import (
     table,
     total,
     years,
+    yields,
 )
 from trellis_studio.views.layout import TopN
 from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
@@ -100,7 +101,7 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
             kpi(
                 "tey",
                 "Tax-equivalent yield",
-                percent(2),
+                yields(2),
                 "up",
                 weight=WEIGHT,
                 reference=limit_param("min_tey_pct", "Floor", "at_least"),
@@ -110,18 +111,18 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
             kpi("effective_duration", "Effective duration", years(2), weight=WEIGHT, help="Call-adjusted, across every client."),
             kpi("in_state_pct", "In-state share", percent(1), "up", weight=WEIGHT, help="The share whose interest the client's own state exempts too."),
             kpi("max_rung_drift_pct", "Worst rung drift", percent(1), "down", rollup="max", reference=limit_param("max_rung_drift_pct", "Limit")),
-            kpi("annual_income_usd", "Tax-exempt income a year", USD_MILLIONS, "up"),
+            kpi("annual_income_usd", "Tax-exempt income", USD_MILLIONS, "up", help="What the ladders pay in a year, free of federal tax."),
         ),
         datasets=DATASETS,
         views=_tabs(),
         sweep=SweepSpec(
             default_param="max_state_pct",
             x=axis("in_state_pct", "In-state share", percent(1), weight=WEIGHT),
-            y=axis("tey", "Tax-equivalent yield", percent(3), "up", weight=WEIGHT),
+            y=axis("tey", "Tax-equivalent yield", yields(3), "up", weight=WEIGHT),
             frontier="min_x_max_y",
             reading="A looser cap on other states lets a ladder follow yield out of the client's own state. The curve shows what that concentration pays.",
             table_metrics=(
-                axis("tey", "Tax-equivalent yield", percent(3), "up", weight=WEIGHT),
+                axis("tey", "Tax-equivalent yield", yields(3), "up", weight=WEIGHT),
                 axis("in_state_pct", "In-state share", percent(1), weight=WEIGHT),
                 axis("effective_duration", "Duration", years(2), weight=WEIGHT),
                 axis("invested_usd", "Invested", USD_MILLIONS, "up"),
@@ -130,7 +131,7 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
         ),
         diff=DiffSpec(
             headline_metrics=(
-                axis("tey", "Tax-equivalent yield", bps(1), "up", weight=WEIGHT),
+                axis("tey", "Tax-equivalent yield", yields(2), "up", weight=WEIGHT),
                 axis("effective_duration", "Duration", years(2), weight=WEIGHT),
                 axis("invested_usd", "Invested", USD_MILLIONS, "up"),
                 axis("in_state_pct", "In-state share", percent(1), weight=WEIGHT),
@@ -204,29 +205,50 @@ def _params(params: type[BaseModel]) -> tuple[ParamGroupSpec, ...]:
     )
 
 
-PANELS = Panels(DATASETS)
+PANELS = Panels(
+    DATASETS,
+    short={"invested_pct": "Invested", "in_state_pct": "In state", "max_rung_drift_pct": "Rung drift", "annual_income_usd": "Income", "ytw": "YTW", "cushion_pts": "Cushion"},
+)
 
 
 def _tabs() -> tuple[ViewTabSpec, ...]:
     chart, grid, pivots = PANELS.chart, PANELS.grid, PANELS.pivot
-    mandates, by_rating = {"mandate": MANDATES}, {"rating": RATINGS}
+    mandates, by_rating, by_tax = {"mandate": MANDATES}, {"rating": RATINGS}, {"tax_band": TAX_BANDS}
     book = tab(
         "book",
         "Client book",
         "Every client at once: who got a ladder, what it yields after tax, and how long it is.",
         chart(
             "yield_duration",
-            "Yield against duration, a dot per client",
+            "Yield against duration",
             "clients",
-            dots("effective_duration", "tey", id="portfolio_id", series="mandate", size="invested_usd", tooltip=("ladder", "combined_rate", "in_state_pct", "invested_usd")),
-            subtitle="Clients in high-tax states sit highest: the same bond is worth more to them.",
-            span=7,
+            dots(
+                "effective_duration",
+                "tey",
+                id="portfolio_id",
+                series="tax_band",
+                orders=by_tax,
+                size="invested_usd",
+                tooltip=("mandate", "ladder", "combined_rate", "in_state_pct"),
+            ),
+            subtitle="Each dot is a client. The same bond is worth more to one who pays more tax.",
+            span=5,
             height="lg",
             cross_filter_column="portfolio_id",
-            layout_label="By mandate",
+            layout_label="By tax rate",
             variants={
-                "By ladder": dots("effective_duration", "tey", id="portfolio_id", series="ladder", size="invested_usd", tooltip=("mandate", "combined_rate", "invested_usd")),
-                "Against tax rate": dots("combined_rate", "tey", id="portfolio_id", series="mandate", size="invested_usd", tooltip=("ladder", "in_state_pct")),
+                "By ladder": dots(
+                    "effective_duration",
+                    "tey",
+                    id="portfolio_id",
+                    series="ladder",
+                    orders={"ladder": LADDERS},
+                    size="invested_usd",
+                    tooltip=("mandate", "combined_rate", "invested_usd"),
+                ),
+                "Against tax rate": dots(
+                    "combined_rate", "tey", id="portfolio_id", series="ladder", orders={"ladder": LADDERS}, size="invested_usd", tooltip=("ladder", "in_state_pct")
+                ),
             },
         ),
         pivots(
@@ -239,18 +261,18 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                     distinct("portfolio_id", "Clients"),
                     total("invested_usd", fmt=DOLLARS_M),
                     average("tey", "cash_usd", fmt=PCT),
-                    average("effective_duration", "cash_usd", fmt=TWO_DP),
-                    average("in_state_pct", "cash_usd", fmt=PCT1),
+                    average("effective_duration", "cash_usd", "Duration", fmt=TWO_DP),
                 ),
                 orders={"mandate": MANDATES, "ladder": LADDERS},
             ),
-            span=5,
+            layout_label="By mandate",
+            span=7,
             height="lg",
             cross_filter_column="mandate",
             variants={
                 "By account size": pivot(
                     ("cash_band", "mandate"),
-                    (distinct("portfolio_id", "Clients"), total("invested_usd", fmt=DOLLARS_M), average("tey", "cash_usd", fmt=PCT)),
+                    (distinct("portfolio_id", "Clients"), total("invested_usd", fmt=DOLLARS_M), average("tey", "cash_usd", fmt=PCT), average("in_state_pct", "cash_usd", fmt=PCT1)),
                     orders={"cash_band": CASH_BANDS} | mandates,
                 ),
                 "By outcome": pivot(("status", "mandate"), (distinct("portfolio_id", "Clients"), total("cash_usd", fmt=DOLLARS_M)), orders=mandates, expand_depth=1),
@@ -280,7 +302,10 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 sort=("-status", "-tey"),
                 cells={"status": badges({"accepted": "positive", "rejected": "negative"}), "tey": BAR, "in_state_pct": HEAT},
                 rules={"max_rung_drift_pct": [flag("gt", 0.3, "warning")], "invested_pct": [flag("lt", 0.95, "warning")]},
+                dollars=DOLLARS_K,
+                widths={"status": 118},
             ),
+            brief=("portfolio_id", "status", "mandate", "ladder", "cash_usd", "invested_pct", "tey", "effective_duration", "in_state_pct", "max_rung_drift_pct"),
             span=12,
             height="xl",
             row_key="portfolio_id",
@@ -296,13 +321,13 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "Cash by rung",
             "ladder_rungs",
             bars("rung", (total("target_usd", "Target", fmt=DOLLARS_M), total("filled_usd", "Filled", fmt=DOLLARS_M))),
-            subtitle="Filled should follow the target. A gap is where whole lots or a cap left cash.",
+            subtitle="A gap is where whole lots, or a cap, left cash.",
             span=6,
             cross_filter_column="rung",
             layout_label="Target and filled",
             variants={
                 "By ladder type": bars("rung", total("filled_usd", fmt=DOLLARS_M), split_by="ladder", stacked=True, orders={"ladder": LADDERS}),
-                "By mandate": bars("rung", total("filled_usd", fmt=DOLLARS_M), split_by="mandate", stacked=True, orders=mandates),
+                "By mandate": heatmap("rung", "mandate", total("filled_usd", fmt=DOLLARS_M), orders=mandates),
             },
         ),
         chart(
@@ -310,7 +335,7 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "Purchases by state and rung",
             "proposals",
             heatmap("rung", "state", total("net_money_usd", fmt=DOLLARS_M), orders={"state": STATES}),
-            subtitle="Dark cells are where the book leans on one state for one maturity.",
+            subtitle="The strongest cells are where the book leans on one state.",
             span=6,
             cross_filter_column="state",
             layout_label="Dollars",
@@ -325,10 +350,17 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "proposals",
             bars("issuer_name", total("net_money_usd", fmt=DOLLARS_M), horizontal=True, sort=by_measure(), top_n=TopN(n=15, measure=0)),
             subtitle="A block bought once and split across clients trades better than many small pieces.",
+            span=7,
+            height="lg",
+        ),
+        chart(
+            "sectors",
+            "Sectors and credit",
+            "proposals",
+            bars("sector", total("net_money_usd", fmt=DOLLARS_M), split_by="rating", stacked=True, horizontal=True, orders=by_rating),
+            subtitle="How far down in credit each sector's purchases go.",
             span=5,
             height="lg",
-            layout_label="Issuers",
-            variants={"Sectors": bars("sector", total("net_money_usd", fmt=DOLLARS_M), split_by="rating", stacked=True, horizontal=True, orders=by_rating)},
         ),
         grid(
             "trade_grid",
@@ -359,8 +391,11 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 rules={"cushion_pts": [flag("lt", 1.0, "warning")]},
                 totals=("face_usd", "net_money_usd"),
                 orders=by_rating,
+                dollars=DOLLARS_K,
+                widths={"issuer_name": 324, "face_usd": 112, "net_money_usd": 112},
             ),
-            span=7,
+            brief=("portfolio_id", "issuer_name", "state", "rung", "rating", "face_usd", "tey", "effective_duration"),
+            span=12,
             height="lg",
             row_key="proposal_id",
             cross_filter_column="portfolio_id",
@@ -375,23 +410,18 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "How tax-equivalent yields are spread",
             "clients",
             histogram("tey"),
-            subtitle="Clients left of a yield floor are the ones it would reject.",
-            span=6,
+            subtitle="A yield floor rejects those to its left.",
+            span=5,
             layout_label="All clients",
-            variants={"By ladder": histogram("tey", series="ladder"), "Duration": histogram("effective_duration")},
+            variants={"By ladder": histogram("tey", series="ladder", orders={"ladder": LADDERS}), "Duration": histogram("effective_duration")},
         ),
         pivots(
             "rule_pivot",
             "Rules by outcome",
             "compliance",
-            pivot(
-                ("category", "rule"),
-                (rows("Checks"), average("headroom", title="Average headroom")),
-                split_by=("status",),
-                expand_depth=1,
-                orders={"status": ("pass", "warn", "fail")},
-            ),
-            span=6,
+            pivot(("category", "rule"), (rows("Checks"),), split_by=("status",), expand_depth=1, orders={"status": ("pass", "warn", "fail")}, tree=240),
+            span=7,
+            subtitle="How many clients each rule passes, warns of and fails.",
         ),
         PANELS.compliance(subtitle="With many clients, each rule shows its worst status and counts the rest."),
     )

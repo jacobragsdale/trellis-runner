@@ -10,14 +10,19 @@ import { abbreviationOf, missing, valueText } from "./value-text.ts";
 interface FigureProps {
   readonly value: number | null | undefined;
   readonly format: ValueFormat;
+  /** Whether it stands alone in large type, rather than in a column of others whose digits must line up. */
+  readonly headline?: boolean;
 }
 
-/** The figure, in tabular digits. A signed one is written with its sign and takes no colour: which way is good is the
+/** The figure, in tabular digits, or a headline's closer-set ones. A signed one is written with its sign and takes no colour: which way is good is the
  * spec's to say, and the page's to show. */
-function Figure({ value, format }: FigureProps): ReactElement {
+function Figure({ value, format, headline = false }: FigureProps): ReactElement {
   const decimals = format.decimals ?? 2;
   if (value === null || value === undefined) {
     return <span className="text-muted-foreground">{missing}</span>;
+  }
+  if (headline) {
+    return <span className="whitespace-nowrap proportional-nums">{valueText(value, format)}</span>;
   }
   if (format.signed === true) {
     return <span className="whitespace-nowrap tabular-nums">{valueText(value, format)}</span>;

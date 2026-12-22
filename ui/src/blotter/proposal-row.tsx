@@ -1,7 +1,8 @@
-/* One proposal in the blotter. Choosing it, by its box or by either number, opens its size and its limit to change. */
+/* One proposal in the blotter. Choosing it, by its box or by either number, opens its size and its limit to change. The
+ * row keeps its height and its columns their widths, chosen or not: what is wrong with a ticket takes the place of its
+ * money, which means nothing until it is put right. */
 
 import {
-  AmountInput,
   Badge,
   Checkbox,
   Money,
@@ -9,17 +10,21 @@ import {
   StatusDot,
   TableCell,
   TableRow,
+  amountSuffixes,
 } from "@basis/ui";
+import { useId } from "react";
 import type { ReactElement } from "react";
 
 import type { Proposal, ViewSpec } from "#api/client.ts";
+import { AmountField } from "#format/amount-field.tsx";
+import type { Entry } from "#format/amount-field.tsx";
 import { CellValue } from "#format/cell-value.tsx";
 import { ruleLabels, ruleTones } from "#format/labels.ts";
-import { missing } from "#format/value-text.ts";
+import { entryText, missing } from "#format/value-text.ts";
 import { datasetOf } from "#spec/layouts.ts";
 
 import { draftOf, priceDecimals, problemsOf } from "./tickets.ts";
-import type { Draft, Entry } from "./tickets.ts";
+import type { Draft } from "./tickets.ts";
 
 interface ProposalRowProps {
   readonly spec: ViewSpec;
@@ -58,7 +63,10 @@ interface EntryCellProps {
   readonly name: string;
   readonly draft: Draft | undefined;
   readonly value: Entry | undefined;
-  readonly problem: string | undefined;
+  readonly decimals: number;
+  readonly invalid: boolean;
+  /** The element that says what is wrong with it. */
+  readonly problemId: string;
   /** The number the model proposed, as the row reads it until it is chosen. */
   readonly proposed: ReactElement;
   readonly disabled: boolean;
@@ -68,15 +76,16 @@ interface EntryCellProps {
 
 /** A number of the proposal that becomes a field once the proposal is chosen. */
 function EntryCell(props: EntryCellProps): ReactElement {
-  const { name, draft, value, problem, proposed, disabled, onOpen, onChange } = props;
+  const { name, draft, value = null, decimals, invalid, problemId } = props;
+  const { proposed, disabled, onOpen, onChange } = props;
   if (disabled) {
     return <TableCell variant="numeric">{proposed}</TableCell>;
   }
   return (
-    <TableCell variant="numeric">
+    <TableCell className="w-38 min-w-38" variant="numeric">
       {draft === undefined ? (
         <button
-          className="cursor-text rounded-sm underline decoration-border decoration-dotted underline-offset-4 outline-none hover:decoration-foreground focus-visible:bg-muted"
+          className="cursor-text rounded-sm underline decoration-input decoration-dotted underline-offset-4 outline-none hover:decoration-foreground focus-visible:outline-solid focus-visible:outline focus-visible:outline-offset-(--focus-offset) focus-visible:outline-ring"
           onClick={onOpen}
           type="button"
         >
@@ -84,15 +93,16 @@ function EntryCell(props: EntryCellProps): ReactElement {
           {proposed}
         </button>
       ) : (
-        <span className="ml-auto flex w-36 flex-col">
-          <AmountInput
-            aria-label={name}
-            errors={problem === undefined ? undefined : [{ message: problem }]}
-            onValueChange={onChange}
-            size="sm"
-            value={value}
-          />
-        </span>
+        <AmountField
+          aria-describedby={invalid ? problemId : undefined}
+          aria-label={name}
+          className="ml-auto w-36"
+          invalid={invalid}
+          onValueChange={onChange}
+          suffixes={amountSuffixes}
+          value={value}
+          written={(amount) => entryText(amount, { decimals, kind: "number" })}
+        />
       )}
     </TableCell>
   );
@@ -101,6 +111,8 @@ function EntryCell(props: EntryCellProps): ReactElement {
 function ProposalRow({ spec, proposal, draft, onDraft }: ProposalRowProps): ReactElement {
   const ordered = proposal.active_order_id !== null;
   const problems = draft === undefined ? {} : problemsOf(spec.blotter, draft);
+  const problemId = useId();
+  const wrong = [problems.face_usd, problems.limit_price].filter((found) => found !== undefined);
   const columns = datasetOf(spec, spec.blotter.dataset ?? "proposals")?.columns ?? [];
   const open = (): void => {
     onDraft(proposal, draftOf(proposal));
@@ -135,35 +147,55 @@ function ProposalRow({ spec, proposal, draft, onDraft }: ProposalRowProps): Reac
         <Badge variant={proposal.side === "Buy" ? "info" : "neutral"}>{proposal.side}</Badge>
       </TableCell>
       <EntryCell
+        decimals={0}
         disabled={ordered}
         draft={draft}
+        invalid={problems.face_usd !== undefined}
         name={`Size of ${proposal.proposal_id}`}
         onChange={(value) => {
           change({ face: value });
         }}
         onOpen={open}
-        problem={problems.face_usd}
+        problemId={problemId}
         proposed={<Num decimals={0} value={proposal.face_usd} />}
         value={draft?.face}
       />
       <EntryCell
+        decimals={priceDecimals}
         disabled={ordered}
         draft={draft}
+        invalid={problems.limit_price !== undefined}
         name={`Limit of ${proposal.proposal_id}`}
         onChange={(value) => {
           change({ limit: value });
         }}
         onOpen={open}
-        problem={problems.limit_price}
+        problemId={problemId}
         proposed={<Num decimals={priceDecimals} value={proposal.limit_price} />}
         value={draft?.limit}
       />
-      <TableCell variant="numeric">
-        <Money decimals={0} value={proposal.net_money_usd} />
-      </TableCell>
-      <TableCell variant="numeric">
-        <Money decimals={0} value={proposal.cost_usd} />
-      </TableCell>
+      {wrong.length === 0 ? (
+        <>
+          <TableCell variant="numeric">
+            <Money decimals={0} value={proposal.net_money_usd} />
+          </TableCell>
+          <TableCell variant="numeric">
+            <Money decimals={0} value={proposal.cost_usd} />
+          </TableCell>
+        </>
+      ) : (
+        <TableCell colSpan={2}>
+          {/* No width of its own, so that the words fit the two columns rather than stretch them. */}
+          <span
+            className="line-clamp-2 w-0 min-w-full text-xs leading-tight font-medium whitespace-normal text-destructive"
+            id={problemId}
+            role="alert"
+            title={wrong.join(" ")}
+          >
+            {wrong.join(" ")}
+          </span>
+        </TableCell>
+      )}
       {spec.blotter.extra_columns.map(({ column, good }) => {
         const value = proposal.extra[column];
         const cell = (

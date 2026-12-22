@@ -6,9 +6,10 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 
 import type { PivotPanelSpec } from "#api/client.ts";
+import { inSentence } from "#format/labels.ts";
 import { columnLabel, firstPerspective, parallaxLayout, perspectivesOf } from "#spec/layouts.ts";
 
-import { filtersFor } from "./cross-filter.ts";
+import { filtersFor, partOf } from "./cross-filter.ts";
 import { PanelCard } from "./panel-card.tsx";
 import { PerspectiveSwitch } from "./perspective-switch.tsx";
 import { useRunDataset } from "./run-dataset.ts";
@@ -22,6 +23,8 @@ function PivotPanel(props: PanelProps<PivotPanelSpec>): ReactElement {
   const perspectives = perspectivesOf(panel);
   const layout = perspectives.find(({ id }) => id === perspective)?.layout ?? panel.layout;
   const column = panel.cross_filter_column ?? undefined;
+  const label = columnLabel(spec, panel.dataset, column ?? "");
+  const part = partOf(props, panel, { by: "menu", column, label: inSentence(label) });
   return (
     <PanelCard
       actions={
@@ -32,11 +35,11 @@ function PivotPanel(props: PanelProps<PivotPanelSpec>): ReactElement {
             perspectives={perspectives}
             title={panel.title}
           />
-          {column === undefined ? null : (
+          {column === undefined || part.by === undefined ? null : (
             <ValueMenu
               column={column}
               dataset={dataset}
-              label={columnLabel(spec, panel.dataset, column)}
+              label={label}
               onChoose={(choice) => {
                 onFilter({ ...choice, column, source: panel.id });
               }}
@@ -44,6 +47,7 @@ function PivotPanel(props: PanelProps<PivotPanelSpec>): ReactElement {
           )}
         </div>
       }
+      filter={part}
       panel={panel}
     >
       <div className="min-h-0 flex-1">

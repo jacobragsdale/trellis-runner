@@ -36,7 +36,11 @@ function planFor(spec: ViewSpec): SweepPlan {
 }
 
 /** Why the plan cannot be sent, when it cannot. */
-function heldBack(plan: SweepPlan, baseRunId: number | undefined): string | undefined {
+function heldBack(
+  spec: ViewSpec,
+  plan: SweepPlan,
+  baseRunId: number | undefined,
+): string | undefined {
   if (baseRunId === undefined) {
     return "Choose a run to start from.";
   }
@@ -49,6 +53,10 @@ function heldBack(plan: SweepPlan, baseRunId: number | undefined): string | unde
   }
   if (values.includes(null)) {
     return "Fill in every value, or take the empty ones away.";
+  }
+  const named = sweepable(spec).find(({ name }) => name === plan.param)?.control === "select";
+  if (!named && values.some((value) => typeof value === "string")) {
+    return "Put the value that is no number right first.";
   }
   return new Set(values).size === values.length ? undefined : "Two of the values are the same.";
 }

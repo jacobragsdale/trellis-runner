@@ -8,9 +8,11 @@ from typing import Any
 import pyarrow as pa
 import pytest
 from helpers import MODELS, decide_all, fixture, module, preset, spec_of
+from pydantic import ValidationError
 
 from trellis_studio.views import Layout, ViewSpec, ViewSpecError, validate_view_spec
 from trellis_studio.views.layout import AxisRange
+from trellis_studio.views.spec import Reference, ValueFormat
 
 type Analysed = Callable[[str], dict[str, pa.Table]]
 SMALL = [model_id for model_id in MODELS if model_id != "muni_ladder"]
@@ -100,6 +102,7 @@ def broken(model_id: str, *path: str | int, value: object) -> ViewSpec:
         (("views", 0, "panels", 0, "dataset"), "no_such_table", "no_such_table"),
         (("datasets", 0, "columns", 1, "name"), "no_such_column", "no_such_column"),
         (("datasets", 0, "columns", 1, "dtype"), "bool", "bool"),
+        (("diff", "headline_metrics", 0, "format"), {"kind": "ratio"}, "reads in more than one unit"),
     ],
 )
 def test_the_validator_names_what_does_not_fit(path: tuple[str | int, ...], value: object, complaint: str, analysed: Analysed) -> None:
@@ -115,6 +118,93 @@ def test_the_validator_notices_a_layout_that_names_a_missing_column(analysed: An
     changed = broken("taxable_cash", "views", tab, "panels", panel, "layout", "group_by", value=["no_such_column"])
     with pytest.raises(ViewSpecError, match="no_such_column"):
         validate_view_spec(module("taxable_cash"), changed, analysed("taxable_cash"))
+
+
+def _grid(spec: ViewSpec) -> tuple[int, int, dict[str, Any]]:
+    """Where the first grid a click filters from is, and its panel as JSON."""
+    return next(
+        (tab, place, panel.model_dump(mode="json"))
+        for tab, found in enumerate(spec.views)
+        for place, panel in enumerate(found.panels)
+        if panel.type == "grid" and panel.cross_filter_column is not None
+    )
+
+
+def test_the_validator_notices_a_table_its_card_cuts_off(analysed: Analysed) -> None:
+    tab, place, panel = _grid(spec_of("taxable_cash"))
+    at = ("views", tab, "panels", place)
+    name, width = next(iter(panel["layout"]["column_widths"].items()))
+    for changed, complaint in (
+        (broken("taxable_cash", *at, "span", value=6), "px of them at 1440px"),
+        (broken("taxable_cash", *at, "layout", "column_widths", name, value=width // 2), f"{name} is {width // 2}px"),
+    ):
+        with pytest.raises(ViewSpecError, match=complaint):
+            validate_view_spec(module("taxable_cash"), changed, analysed("taxable_cash"))
+
+
+def _chart(spec: ViewSpec, kind: str) -> tuple[tuple[str | int, ...], dict[str, Any]]:
+    """Where the first chart of a kind is, and its layout as JSON."""
+    return next(
+        (("views", tab, "panels", place), panel.layout.model_dump(mode="json"))
+        for tab, found in enumerate(spec.views)
+        for place, panel in enumerate(found.panels)
+        if panel.type == "chart" and panel.layout.chart is not None and panel.layout.chart.kind == kind
+    )
+
+
+def test_the_validator_notices_a_chart_nobody_could_read(analysed: Analysed) -> None:
+    dots, scatter = _chart(spec_of("taxable_cash"), "scatter")
+    many = broken("taxable_cash", *dots, "layout", "chart", value=scatter["chart"] | {"series": "issuer_name"})
+    with pytest.raises(ViewSpecError, match="and a chart 8 colours"):
+        validate_view_spec(module("taxable_cash"), many, analysed("taxable_cash"))
+    narrow = broken("inst_allocator", *_chart(spec_of("inst_allocator"), "heatmap")[0], "span", value=3)
+    with pytest.raises(ViewSpecError, match="short in a card of 3 columns"):
+        validate_view_spec(module("inst_allocator"), narrow, analysed("inst_allocator"))
+
+
+def test_the_validator_notices_a_name_that_changes_colour(analysed: Analysed) -> None:
+    at, layout = _chart(spec_of("taxable_cash"), "pie")
+    (column, order), *_ = layout["orders"].items()
+    turned = broken("taxable_cash", *at, "layout", "orders", value=layout["orders"] | {column: {"values": order["values"][::-1]}})
+    with pytest.raises(ViewSpecError, match=f"{column} is coloured in more than one order"):
+        validate_view_spec(module("taxable_cash"), turned, analysed("taxable_cash"))
+
+
+def test_the_validator_notices_a_table_in_other_units_than_its_metric(analysed: Analysed) -> None:
+    spec = spec_of("taxable_cash")
+    table, place = next(
+        (table, place)
+        for table, dataset in enumerate(spec.datasets)
+        for place, column in enumerate(dataset.columns)
+        if dataset.name == "accounts" and column.name == "tracking_error"
+    )
+    changed = broken("taxable_cash", "datasets", table, "columns", place, "format", value={"percent": True, "decimals": 2})
+    with pytest.raises(ViewSpecError, match="tracking_error reads as bps among the metrics, and in accounts does not"):
+        validate_view_spec(module("taxable_cash"), changed, analysed("taxable_cash"))
+
+
+def test_the_validator_notices_a_click_that_would_choose_nothing(analysed: Analysed) -> None:
+    tab, place, panel = _grid(spec_of("taxable_cash"))
+    kept = [name for name in panel["layout"]["columns"] if name != panel["cross_filter_column"]]
+    changed = broken("taxable_cash", "views", tab, "panels", place, "layout", value=panel["layout"] | {"columns": kept, "pinned": []})
+    with pytest.raises(ViewSpecError, match=f"never '{panel['cross_filter_column']}'"):
+        validate_view_spec(module("taxable_cash"), changed, analysed("taxable_cash"))
+
+
+@pytest.mark.parametrize("model_id", MODELS)
+def test_help_is_prose_and_a_baseline_is_no_limit(model_id: str) -> None:
+    spec = spec_of(model_id)
+    fields = [field for group in spec.params_ui for field in group.fields]
+    assert not [text for text in (*(field.help for field in fields), *(group.description for group in spec.params_ui)) if "`" in text]
+    before = [kpi.reference for kpi in spec.kpis if kpi.reference is not None and str(kpi.reference.key).endswith("_before")]
+    assert all(reference.comparison == "was" for reference in before)
+
+
+def test_only_a_percentage_changes_in_basis_points_and_only_a_metric_was_something() -> None:
+    with pytest.raises(ValidationError, match="bps"):
+        ValueFormat(kind="ratio", change_in="bps")
+    with pytest.raises(ValidationError, match="was"):
+        Reference(source="param", key="max_dts_ratio", label="Before", comparison="was")
 
 
 def test_the_validator_notices_a_table_the_analysis_leaves_out(analysed: Analysed) -> None:

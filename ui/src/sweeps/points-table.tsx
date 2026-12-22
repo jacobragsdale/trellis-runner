@@ -22,7 +22,10 @@ import type { ReactElement } from "react";
 
 import type { SweepDetail, SweepPoint } from "#api/client.ts";
 import { Figure } from "#format/figure.tsx";
+import { runCode } from "#format/labels.ts";
 import { missing, valueText } from "#format/value-text.ts";
+
+import { sides } from "./frontier.ts";
 
 interface PointsTableProps {
   readonly sweep: SweepDetail;
@@ -84,14 +87,14 @@ function PointsTable({ sweep, chosen, promoting, onPromote }: PointsTableProps):
                 selected={point.label === chosen}
               >
                 <TableCell>
-                  <span className="font-medium">{point.label}</span>
+                  <span className="font-medium tabular-nums">{point.label}</span>
                 </TableCell>
                 <TableCell>
                   <Accepted point={point} />
                 </TableCell>
                 <TableCell>
                   {point.is_frontier ? (
-                    <Badge variant="info">Frontier</Badge>
+                    <Badge variant="info">{sides.on}</Badge>
                   ) : (
                     <span className="text-muted-foreground">{missing}</span>
                   )}
@@ -107,7 +110,7 @@ function PointsTable({ sweep, chosen, promoting, onPromote }: PointsTableProps):
                 <TableCell>
                   <span className="flex items-center gap-2">
                     <Button
-                      aria-label={`Promote to run: ${point.label}`}
+                      aria-label={`Promote to run: ${sweep.param_label ?? "Preset"} ${point.label}`}
                       disabled={promoting !== undefined}
                       onClick={() => {
                         onPromote(point.variant_index);
@@ -127,7 +130,7 @@ function PointsTable({ sweep, chosen, promoting, onPromote }: PointsTableProps):
                           />
                         }
                       >
-                        Run {point.promoted_run_id}
+                        {runCode(point.promoted_run_id)}
                       </TextLink>
                     )}
                   </span>

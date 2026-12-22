@@ -20,7 +20,6 @@ export const chartPanelSpecSpanMin = 3;
 export const chartPanelSpecSpanMax = 12;
 
 export const chartPanelSpecHeightDefault = `md`;
-export const chartPanelSpecEmptyMessageDefault = `Nothing to show for this run.`;
 export const chartPanelSpecLayoutLabelDefault = `Default`;
 
 export const chartPanelSpecVariantsDefault = [];
@@ -33,7 +32,7 @@ export const ChartPanelSpec = zod.object({
   "dataset": zod.string(),
   "span": zod.int().min(chartPanelSpecSpanMin).max(chartPanelSpecSpanMax).default(chartPanelSpecSpanDefault).describe('Columns of a twelve-column page.'),
   "height": zod.enum(['sm', 'md', 'lg', 'xl']).default(chartPanelSpecHeightDefault),
-  "empty_message": zod.string().default(chartPanelSpecEmptyMessageDefault),
+  "empty_message": zod.union([zod.string(),zod.null()]).exactOptional().describe('What it says over a table with no rows; without one, the app says whether anything was accepted.'),
   "layout": Layout,
   "layout_label": zod.string().min(1).default(chartPanelSpecLayoutLabelDefault).describe('What the first variant is called beside the others.'),
   "variants": zod.array(LayoutVariant).default(chartPanelSpecVariantsDefault),

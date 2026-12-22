@@ -54,7 +54,8 @@
               "kind": "currency",
               "decimals": 2,
               "abbreviate": "millions",
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "neutral",
             "help": "",
@@ -62,16 +63,18 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "fill_ratio",
-            "label": "Filled of what was asked",
+            "label": "Asks filled",
             "format": {
               "kind": "percent",
               "decimals": 0,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "up",
             "help": "Of what each account would buy with the offers to itself, the share it got.",
@@ -79,7 +82,8 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "contested_offers",
@@ -88,7 +92,8 @@
               "kind": "integer",
               "decimals": 0,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "neutral",
             "help": "Offers a shared wave asked more of than there was.",
@@ -96,16 +101,18 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "net_gain_bps",
-            "label": "Return gained, net of cost",
+            "label": "Net return gained",
             "format": {
               "kind": "bps",
               "decimals": 1,
               "abbreviate": null,
-              "signed": true
+              "signed": true,
+              "change_in": "points"
             },
             "good": "up",
             "help": "",
@@ -113,7 +120,8 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "tracking_error",
@@ -122,42 +130,46 @@
               "kind": "bps",
               "decimals": 1,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "down",
             "help": "",
             "value": 0.0002588747385378964,
             "reference_label": "Before",
-            "reference_comparison": "at_most",
+            "reference_comparison": "was",
             "reference_value": 0.003360392054151149,
-            "reference_status": "pass"
+            "reference_status": null,
+            "reference_delta": -0.003101517315613253
           },
           {
             "key": "dts_ratio",
-            "label": "Credit risk to benchmark",
+            "label": "Credit risk ratio",
             "format": {
               "kind": "ratio",
               "decimals": 2,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "neutral",
-            "help": "",
+            "help": "Duration times spread, over the benchmark's.",
             "value": 1.0004870516262616,
             "reference_label": "Before",
-            "reference_comparison": "equal",
+            "reference_comparison": "was",
             "reference_value": 0.7420771163974843,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": 0.2584099352287773
           }
         ],
         "parent_run_id": null,
         "sweep_id": null,
         "variant_index": null,
         "has_results": true,
-        "created_at": "2026-12-22T07:46:49.972092Z",
-        "started_at": "2026-12-22T07:46:49.981502Z",
-        "finished_at": "2026-12-22T07:46:51.129082Z",
-        "seconds": 1.14758
+        "created_at": "2026-12-22T08:40:32.582350Z",
+        "started_at": "2026-12-22T08:40:32.583054Z",
+        "finished_at": "2026-12-22T08:40:33.447626Z",
+        "seconds": 0.864572
       },
       "compare_run": {
         "id": 13,
@@ -198,7 +210,8 @@
               "kind": "currency",
               "decimals": 2,
               "abbreviate": "millions",
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "neutral",
             "help": "",
@@ -206,16 +219,18 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "fill_ratio",
-            "label": "Filled of what was asked",
+            "label": "Asks filled",
             "format": {
               "kind": "percent",
               "decimals": 0,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "up",
             "help": "Of what each account would buy with the offers to itself, the share it got.",
@@ -223,7 +238,8 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "contested_offers",
@@ -232,7 +248,8 @@
               "kind": "integer",
               "decimals": 0,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "neutral",
             "help": "Offers a shared wave asked more of than there was.",
@@ -240,16 +257,18 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "net_gain_bps",
-            "label": "Return gained, net of cost",
+            "label": "Net return gained",
             "format": {
               "kind": "bps",
               "decimals": 1,
               "abbreviate": null,
-              "signed": true
+              "signed": true,
+              "change_in": "points"
             },
             "good": "up",
             "help": "",
@@ -257,7 +276,8 @@
             "reference_label": null,
             "reference_comparison": null,
             "reference_value": null,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": null
           },
           {
             "key": "tracking_error",
@@ -266,42 +286,46 @@
               "kind": "bps",
               "decimals": 1,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "down",
             "help": "",
             "value": 0.0002198326678369873,
             "reference_label": "Before",
-            "reference_comparison": "at_most",
+            "reference_comparison": "was",
             "reference_value": 0.003360392054151149,
-            "reference_status": "pass"
+            "reference_status": null,
+            "reference_delta": -0.003140559386314162
           },
           {
             "key": "dts_ratio",
-            "label": "Credit risk to benchmark",
+            "label": "Credit risk ratio",
             "format": {
               "kind": "ratio",
               "decimals": 2,
               "abbreviate": null,
-              "signed": false
+              "signed": false,
+              "change_in": "points"
             },
             "good": "neutral",
-            "help": "",
+            "help": "Duration times spread, over the benchmark's.",
             "value": 0.9921683961657435,
             "reference_label": "Before",
-            "reference_comparison": "equal",
+            "reference_comparison": "was",
             "reference_value": 0.7420771163974843,
-            "reference_status": null
+            "reference_status": null,
+            "reference_delta": 0.2500912797682592
           }
         ],
         "parent_run_id": null,
         "sweep_id": null,
         "variant_index": null,
         "has_results": true,
-        "created_at": "2026-12-22T07:47:02.288816Z",
-        "started_at": "2026-12-22T07:47:02.298588Z",
-        "finished_at": "2026-12-22T07:47:03.268688Z",
-        "seconds": 0.9701
+        "created_at": "2026-12-22T08:40:41.447164Z",
+        "started_at": "2026-12-22T08:40:41.447753Z",
+        "finished_at": "2026-12-22T08:40:42.143863Z",
+        "seconds": 0.69611
       },
       "param_diffs": [
         {
@@ -320,7 +344,8 @@
             "kind": "currency",
             "decimals": 2,
             "abbreviate": "millions",
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "good": "neutral",
           "base": 300583938.0,
@@ -335,7 +360,8 @@
             "kind": "percent",
             "decimals": 0,
             "abbreviate": null,
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "good": "up",
           "base": 0.8175417106841721,
@@ -350,7 +376,8 @@
             "kind": "bps",
             "decimals": 1,
             "abbreviate": null,
-            "signed": false
+            "signed": true,
+            "change_in": "points"
           },
           "good": "up",
           "base": 0.0023197225873845947,
@@ -365,7 +392,8 @@
             "kind": "bps",
             "decimals": 1,
             "abbreviate": null,
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "good": "down",
           "base": 0.0002588747385378964,
@@ -435,7 +463,6 @@
               "face_usd": 18200000.0,
               "limit_price": 100.499765184,
               "net_money_usd": 18509357.263488,
-              "mandate_name": "Short-Duration Sleeve",
               "issuer_name": "Federal Farm Lending Bank",
               "weight_change": 0.0670705225169389
             },
@@ -443,7 +470,6 @@
               "face_usd": 6200000.0,
               "limit_price": 100.499765184,
               "net_money_usd": 6305385.441408,
-              "mandate_name": "Short-Duration Sleeve",
               "issuer_name": "Federal Farm Lending Bank",
               "weight_change": 0.02284819997829787
             },

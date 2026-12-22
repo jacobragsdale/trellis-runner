@@ -2,6 +2,7 @@
 
 import {
   Button,
+  ButtonLink,
   Card,
   CardContent,
   Label,
@@ -19,7 +20,7 @@ import {
   ToggleGroupItem,
 } from "@basis/ui";
 import { keepPreviousData } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
@@ -106,7 +107,7 @@ function OrdersPage(): ReactElement {
       <div className="flex flex-wrap items-center gap-3">
         <SearchInput
           aria-label="Search orders"
-          className="w-60"
+          className="w-72"
           onValueChange={(text) => {
             set({ q: text === "" ? undefined : text });
           }}
@@ -187,6 +188,11 @@ function OrdersPage(): ReactElement {
       </Tabs>
       <QueryState
         emptyDescription="Orders come from a run's blotter. Try other filters, or place one there."
+        emptyAction={
+          <ButtonLink render={<Link to="/runs" />} size="sm" variant="outline">
+            Choose a run to trade
+          </ButtonLink>
+        }
         emptyTitle={`No ${status.toLowerCase()} orders`}
         isEmpty={({ items }) => items.length === 0}
         query={orders}

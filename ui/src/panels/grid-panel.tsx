@@ -7,16 +7,18 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 
 import type { GridPanelSpec } from "#api/client.ts";
-import { firstPerspective, parallaxLayout, perspectivesOf } from "#spec/layouts.ts";
+import { inSentence } from "#format/labels.ts";
+import { columnLabel, firstPerspective, parallaxLayout, perspectivesOf } from "#spec/layouts.ts";
 
-import { filtersFor, narrowedBy } from "./cross-filter.ts";
+import { filtersFor, partOf } from "./cross-filter.ts";
 import { PanelCard } from "./panel-card.tsx";
 import { PerspectiveSwitch } from "./perspective-switch.tsx";
 import { useRunDataset } from "./run-dataset.ts";
 import type { PanelProps } from "./types.ts";
+import { ValueMenu } from "./value-menu.tsx";
 
 function GridPanel(props: PanelProps<GridPanelSpec>): ReactElement {
-  const { spec, run, tab, panel, filters, onFilter } = props;
+  const { spec, run, panel, filters, onFilter } = props;
   const dataset = useRunDataset(run.id, panel.dataset);
   const [perspective, setPerspective] = useState(firstPerspective);
   const perspectives = perspectivesOf(panel);
@@ -24,25 +26,36 @@ function GridPanel(props: PanelProps<GridPanelSpec>): ReactElement {
   const column = panel.cross_filter_column ?? undefined;
   // The grid names a clicked row by its key column, so the column that filters is the key where there is one.
   const rowKey = column ?? panel.row_key ?? undefined;
+  const label = columnLabel(spec, panel.dataset, column ?? "");
+  const part = partOf(props, panel, { by: "row", column, label: inSentence(label) });
   const choose = (cell: GridCell): void => {
-    if (
-      column !== undefined &&
-      cell.key !== null &&
-      narrowedBy(spec, tab, { column, source: panel.id }) > 0
-    ) {
+    if (column !== undefined && cell.key !== null && part.by !== undefined) {
       onFilter({ column, label: cell.key, source: panel.id, value: cell.key });
     }
   };
   return (
     <PanelCard
       actions={
-        <PerspectiveSwitch
-          current={perspective}
-          onChange={setPerspective}
-          perspectives={perspectives}
-          title={panel.title}
-        />
+        <div className="flex items-center gap-2">
+          <PerspectiveSwitch
+            current={perspective}
+            onChange={setPerspective}
+            perspectives={perspectives}
+            title={panel.title}
+          />
+          {column === undefined || part.by === undefined ? null : (
+            <ValueMenu
+              column={column}
+              dataset={dataset}
+              label={label}
+              onChoose={(choice) => {
+                onFilter({ ...choice, column, source: panel.id });
+              }}
+            />
+          )}
+        </div>
       }
+      filter={part}
       panel={panel}
     >
       <div className="min-h-0 flex-1">

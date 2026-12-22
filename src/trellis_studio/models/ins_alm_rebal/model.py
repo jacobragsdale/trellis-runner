@@ -56,9 +56,8 @@ class Params(trellis.Params):
     avr_budget_scale: Annotated[float, Field(ge=0, le=3)] = 1.0
     """The share of the account's budget for credit-related losses that may be used."""
     reserve_rule: Literal["designation", "category_2028"] = "designation"
-    """What makes a gain or loss credit-related. `designation` is the rule in force: a change of more than one NAIC
-    designation since purchase. `category_2028` is the one adopted for 2028: a loss after a fall of more than three
-    designation categories."""
+    """What makes a gain or loss credit-related. `designation` counts a change of more than one NAIC designation since
+    purchase. `category_2028` counts a loss after a fall of more than three designation categories."""
     max_negative_imr_pct: Annotated[float, Field(ge=0, le=0.5)] = 0.10
     """The most a negative IMR may be, as a share of surplus, for all of it to count as an asset."""
     c1_ceiling: Annotated[float, Field(ge=0.5, le=1.5)] = 1.0

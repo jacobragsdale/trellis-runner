@@ -8,7 +8,7 @@ from trellis import Id, Row
 
 from trellis_studio.analysis import SavedRun, tables, wide_metrics
 from trellis_studio.compliance import CheckView
-from trellis_studio.datasets.fields import Count, Dts, Name, Usd, Weight, Years
+from trellis_studio.datasets.fields import Count, Dts, Name, Spread, Usd, Weight, Years
 from trellis_studio.datasets.taxables import Sector
 from trellis_studio.models.taxable_liquidation.tables import RULES, ExitSlice, ExitTrade, Metrics, ShockDay, Urgency
 from trellis_studio.quant.ratings import Rating
@@ -21,7 +21,7 @@ PARTS: tuple[str, ...] = choices(CostPart)
 
 class ProposalView(ExitTrade, BondView):
     prior_rating: Rating
-    cost_pct: Weight
+    cost_pct: Spread
     """The spread and the impact, as a share of what is sold."""
     volume_days: Years
     """The exit's size in days of the bond's average volume."""
@@ -53,7 +53,7 @@ class AccountView(Row):
     exit_weight: Weight
     """What is sold, as a share of the account."""
     proceeds_usd: Usd
-    cost_pct: Weight
+    cost_pct: Spread
     average_day: Years
     last_day: Count
     dts_before: Dts

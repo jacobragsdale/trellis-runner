@@ -6,7 +6,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -58,7 +57,6 @@ function ModelCard({ model }: { readonly model: ModelEntry }): ReactElement {
             {model.title}
           </TextLink>
         </CardTitle>
-        <CardDescription>{model.summary}</CardDescription>
         <CardAction>
           <span className="flex gap-1.5">
             <ModelBadges direction={model.direction} mandate={model.mandate} />
@@ -66,7 +64,8 @@ function ModelCard({ model }: { readonly model: ModelEntry }): ReactElement {
         </CardAction>
       </CardHeader>
       <CardContent className="flex-1">
-        <div className="flex flex-col gap-3">
+        <div className="flex h-full flex-col gap-3">
+          <p className="text-sm text-muted-foreground">{model.summary}</p>
           <div className="flex flex-wrap gap-1.5">
             {capabilitiesOf(model).map((capability) => (
               <Badge key={capability} variant="outline">
@@ -74,11 +73,14 @@ function ModelCard({ model }: { readonly model: ModelEntry }): ReactElement {
               </Badge>
             ))}
           </div>
-          {model.latest_run === null ? (
-            <p className="text-sm text-muted-foreground">No runs yet.</p>
-          ) : (
-            <LatestRun model={model} run={model.latest_run} />
-          )}
+          {/* At the foot, so that the numbers of the cards of a row stand in one line. */}
+          <div className="mt-auto">
+            {model.latest_run === null ? (
+              <p className="text-sm text-muted-foreground">No runs yet.</p>
+            ) : (
+              <LatestRun model={model} run={model.latest_run} />
+            )}
+          </div>
         </div>
       </CardContent>
       <CardFooter className="justify-between">
@@ -91,4 +93,4 @@ function ModelCard({ model }: { readonly model: ModelEntry }): ReactElement {
   );
 }
 
-export { ModelActions, ModelCard };
+export { ModelCard };

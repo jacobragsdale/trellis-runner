@@ -91,7 +91,7 @@ function TradesGrid({
           <Grid
             asOf={compare.as_of_date}
             dataset={dataset}
-            defaultLayout={tradesLayout(spec, { base, compare })}
+            defaultLayout={tradesLayout(spec)}
             externalFilters={tradeFilters(view)}
             label="Trades of either run"
             toolbar={{ group: false }}

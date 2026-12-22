@@ -19,7 +19,7 @@ from trellis_studio.api.schemas import KpiValue, PlainValue, PlanStep, Rejection
 from trellis_studio.compliance import SLACK
 from trellis_studio.registry import StudioModel
 from trellis_studio.views import CompliancePanelSpec, KpiSpec, MetricAxis, ViewSpec
-from trellis_studio.views.spec import Rollup, RuleStatus
+from trellis_studio.views.spec import ReferenceComparison, Rollup, RuleStatus
 
 NEAR = 0.05
 """How far from an `equal` reference still counts as meeting it, as a part of it."""
@@ -117,6 +117,25 @@ def _kpi(spec: ViewSpec, kpi: KpiSpec, params: Mapping[str, JsonValue], metrics:
                 against = _param_limit(spec, kpi, str(reference.key), params)
             case "metric":
                 against = rolled(metrics, str(reference.key), kpi.rollup, kpi.weight)
+    return _stated(kpi, value, against)
+
+
+def restated(spec: ViewSpec | None, recorded: Sequence[Mapping[str, JsonValue]]) -> list[KpiValue]:
+    """A finished run's KPIs from its record, which holds their numbers. What each is called, how it reads and what it is held
+    to are the spec's as it is now, so that runs solved before a spec was changed read as those solved since. One the spec no
+    longer has, or of a model no longer here, reads as it did."""
+    now = {} if spec is None else {kpi.key: kpi for kpi in spec.kpis}
+    return [
+        _stated(now[key], finite(held["value"]), finite(held["reference_value"]))
+        if (key := str(held["key"])) in now
+        else KpiValue.model_validate({"reference_delta": None, **held})
+        for held in recorded
+    ]
+
+
+def _stated(kpi: KpiSpec, value: float | None, against: float | None) -> KpiValue:
+    """The number and what it is read against, in the spec's words."""
+    reference = kpi.reference
     return KpiValue(
         key=kpi.key,
         label=kpi.label,
@@ -128,6 +147,7 @@ def _kpi(spec: ViewSpec, kpi: KpiSpec, params: Mapping[str, JsonValue], metrics:
         reference_comparison=None if reference is None else reference.comparison,
         reference_value=against,
         reference_status=None if reference is None or value is None or against is None else _held(kpi, value, against, reference.comparison),
+        reference_delta=None if reference is None or reference.comparison != "was" or value is None or against is None else value - against,
     )
 
 
@@ -140,9 +160,9 @@ def _param_limit(spec: ViewSpec, kpi: KpiSpec, name: str, params: Mapping[str, J
     return limit / 1e4 if limit is not None and kpi.format.kind == "bps" and counts else limit
 
 
-def _held(kpi: KpiSpec, value: float, against: float, comparison: str) -> RuleStatus | None:
-    """Whether a KPI keeps to its reference. A value best near zero is held by its size, and one that is neither better high
-    nor low has no verdict against an `equal` reference: that is where it was, not where it should be."""
+def _held(kpi: KpiSpec, value: float, against: float, comparison: ReferenceComparison) -> RuleStatus | None:
+    """Whether a KPI keeps to its reference. A value best near zero is held by its size. What a number was is no limit, and one
+    that is neither better high nor low has no verdict against a target."""
     room = SLACK * max(1.0, abs(against))
     size = abs(value) if kpi.good == "target_zero" else value
     match comparison:
@@ -150,6 +170,8 @@ def _held(kpi: KpiSpec, value: float, against: float, comparison: str) -> RuleSt
             return "pass" if size <= against + room else "fail"
         case "at_least":
             return "pass" if size >= against - room else "fail"
+        case "was":
+            return None
         case _ if kpi.good == "neutral":
             return None
         case _:

@@ -172,7 +172,7 @@ function BlotterTable({ spec, run }: BlotterProps): ReactElement {
       <div className="flex flex-wrap items-center gap-3">
         <SearchInput
           aria-label="Search proposals"
-          className="w-60"
+          className="w-72"
           onValueChange={(text) => {
             set({ q: text === "" ? undefined : text });
           }}

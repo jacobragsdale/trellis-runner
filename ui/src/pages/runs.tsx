@@ -12,6 +12,7 @@ import {
   Page,
   QueryState,
   RelativeTime,
+  SearchInput,
   Table,
   TableBody,
   TableCell,
@@ -27,6 +28,7 @@ import type { ReactElement } from "react";
 import { useListModels, useListRuns } from "#api/client.ts";
 import type { RunSummary } from "#api/client.ts";
 import { runStatuses } from "#format/labels.ts";
+import { useDebounced } from "#format/debounced.ts";
 import { Pager } from "#format/pager.tsx";
 import { missing } from "#format/value-text.ts";
 import { isActive, listInterval } from "#runs/active.ts";
@@ -68,15 +70,18 @@ function RunRow({
         </TextLink>
       </TableCell>
       <TableCell>{model}</TableCell>
-      <TableCell>{run.label}</TableCell>
+      <TableCell>
+        <span className="block max-w-46 truncate" title={run.label}>
+          {run.label}
+        </span>
+      </TableCell>
       <TableCell>
         <RunStatusBadge status={run.status} />
       </TableCell>
       <TableCell variant="numeric">
         <Num value={run.accepted_count} />
         <span className="text-muted-foreground">
-          {" "}
-          / <Num value={run.portfolio_count} />
+          /<Num value={run.portfolio_count} />
         </span>
       </TableCell>
       <TableCell variant="numeric">
@@ -92,14 +97,14 @@ function RunRow({
         <Num value={run.active_order_count} />
       </TableCell>
       <TableCell variant="numeric">
-        <Money abbreviate="M" decimals={1} value={run.gross_notional_usd} />
+        <Money abbreviate="M" decimals={0} value={run.gross_notional_usd} />
       </TableCell>
       <TableCell>
         <RelativeTime value={run.created_at} />
       </TableCell>
       <TableCell>
         {run.has_results ? (
-          <span className="flex gap-1">
+          <span className="flex">
             <ButtonLink
               render={<Link params={params} to="/models/$modelId/runs/$runId/blotter" />}
               size="xs"
@@ -130,7 +135,8 @@ function RunRow({
 }
 
 function RunsPage(): ReactElement {
-  const { model, status, page = 1 } = useSearch({ from: "/runs" });
+  const { model, status, page = 1, q = "" } = useSearch({ from: "/runs" });
+  const settled = useDebounced(q.trim());
   const navigate = useNavigate({ from: "/runs" });
   const models = useListModels();
   const runs = useListRuns(
@@ -139,6 +145,7 @@ function RunsPage(): ReactElement {
       offset: (page - 1) * pageSize,
       ...(model === undefined ? {} : { model_id: model }),
       ...(status === undefined ? {} : { status }),
+      ...(settled === "" ? {} : { search: settled }),
     },
     {
       query: {
@@ -159,13 +166,27 @@ function RunsPage(): ReactElement {
       title="Runs"
     >
       <div className="flex flex-wrap items-center gap-3">
+        <SearchInput
+          aria-label="Search runs"
+          className="w-56"
+          onValueChange={(text) => {
+            void navigate({ search: { model, q: text === "" ? undefined : text, status } });
+          }}
+          placeholder="Code or label"
+          size="sm"
+          value={q}
+        />
         <Label htmlFor="runs-model">Model</Label>
         <NativeSelect
           id="runs-model"
           onChange={(event) => {
             const chosen = event.currentTarget.value;
             void navigate({
-              search: { model: chosen === "" ? undefined : chosen, status },
+              search: {
+                model: chosen === "" ? undefined : chosen,
+                q: q === "" ? undefined : q,
+                status,
+              },
             });
           }}
           size="sm"
@@ -184,7 +205,11 @@ function RunsPage(): ReactElement {
           onChange={(event) => {
             const chosen = event.currentTarget.value;
             void navigate({
-              search: { model, status: runStatuses.find((each) => each === chosen) },
+              search: {
+                model,
+                q: q === "" ? undefined : q,
+                status: runStatuses.find((each) => each === chosen),
+              },
             });
           }}
           size="sm"
@@ -199,7 +224,7 @@ function RunsPage(): ReactElement {
         </NativeSelect>
       </div>
       <QueryState
-        emptyDescription="Try another model or status."
+        emptyDescription="Try another search, model or status."
         emptyTitle="No runs match"
         isEmpty={({ items }) => items.length === 0}
         query={runs}
@@ -235,7 +260,9 @@ function RunsPage(): ReactElement {
                   count={count}
                   noun="runs"
                   onPage={(next) => {
-                    void navigate({ search: { model, page: next, status } });
+                    void navigate({
+                      search: { model, page: next, q: q === "" ? undefined : q, status },
+                    });
                   }}
                   page={page}
                   pageSize={pageSize}

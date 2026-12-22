@@ -1,6 +1,6 @@
 /* A model's latest run in the catalogue: how it ended, and the three numbers its spec leads with. */
 
-import { MetricStrip, Num, RelativeTime, TextLink } from "@basis/ui";
+import { Num, RelativeTime, TextLink } from "@basis/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
@@ -39,13 +39,18 @@ function LatestRun({
         </span>
         <RelativeTime value={run.created_at} />
       </p>
-      <MetricStrip
-        metrics={run.kpis.slice(0, leading).map((kpi) => ({
-          key: kpi.key,
-          label: kpi.label,
-          value: <Figure format={kpi.format} value={kpi.value} />,
-        }))}
-      />
+      <dl className="grid grid-cols-3 gap-3">
+        {run.kpis.slice(0, leading).map((kpi) => (
+          <div className="min-w-0" key={kpi.key}>
+            <dt className="truncate text-xs text-muted-foreground" title={kpi.label}>
+              {kpi.label}
+            </dt>
+            <dd className="truncate font-display text-lg font-(--font-weight-heading)">
+              <Figure format={kpi.format} headline value={kpi.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }

@@ -1,19 +1,12 @@
-/* The run's headline numbers, each against what its spec holds it to. A limit takes its status's tone; what a number was
- * before is only a mark to read it against, and takes none. */
+/* The run's headline numbers, each against what its spec reads it by. A limit is a badge in the tone of whether it holds,
+ * with its sign: `Cap ≤ 40.0%`. What a number was before the run is no limit, so it is plain text with how far the
+ * number has moved from it: `Before 33.6 bp`, `-12.4 bp`. */
 
-import {
-  Badge,
-  Button,
-  InfoIcon,
-  StatCard,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@basis/ui";
+import { Badge } from "@basis/ui";
 import type { ReactElement } from "react";
 
 import type { KpiSpec, KpiValue } from "#api/client.ts";
-import { Figure } from "#format/figure.tsx";
+import { HeadlineCard, HeadlineRow, Moved } from "#format/headline-card.tsx";
 import { ruleTones } from "#format/labels.ts";
 import { valueText } from "#format/value-text.ts";
 
@@ -27,10 +20,20 @@ function Reference({ kpi }: { readonly kpi: KpiValue }): ReactElement | null {
   if (label === null || value === null) {
     return null;
   }
+  if (comparison === "was") {
+    return (
+      <>
+        <span>
+          {label} {valueText(value, kpi.format)}
+        </span>
+        <Moved after={kpi.value} before={value} format={kpi.format} good={kpi.good} />
+      </>
+    );
+  }
   const status = kpi.reference_status;
   const text = `${label} ${comparisons[comparison ?? "equal"]}${valueText(value, kpi.format)}`;
   return status === null ? (
-    <Badge variant="neutral">{text}</Badge>
+    <Badge variant="outline">{text}</Badge>
   ) : (
     <Badge dot variant={ruleTones[status]}>
       {text}
@@ -39,58 +42,40 @@ function Reference({ kpi }: { readonly kpi: KpiValue }): ReactElement | null {
   );
 }
 
-function Help({ kpi }: { readonly kpi: KpiValue }): ReactElement | null {
-  return kpi.help === "" ? null : (
-    <Tooltip>
-      <TooltipTrigger
-        render={<Button aria-label={`About ${kpi.label}`} size="icon-xs" variant="ghost" />}
-      >
-        <InfoIcon />
-      </TooltipTrigger>
-      <TooltipContent className="max-w-72">{kpi.help}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-const strip = { "--kpi-columns": "repeat(auto-fit, minmax(11rem, 1fr))" };
-
 function KpiStrip({ kpis }: { readonly kpis: readonly KpiValue[] }): ReactElement {
   return (
-    <section
-      aria-label="Headline numbers"
-      className="grid grid-cols-(--kpi-columns) gap-3"
-      style={strip}
-    >
+    <HeadlineRow>
       {kpis.map((kpi) => (
-        <StatCard
-          footnote={
-            <span className="flex min-h-6 items-center gap-1">
-              <Reference kpi={kpi} />
-              <Help kpi={kpi} />
-            </span>
-          }
+        <HeadlineCard
+          format={kpi.format}
+          help={kpi.help}
           key={kpi.key}
           label={kpi.label}
-          size="sm"
-          value={<Figure format={kpi.format} value={kpi.value} />}
-        />
+          name={kpi.key}
+          value={kpi.value}
+        >
+          <Reference kpi={kpi} />
+        </HeadlineCard>
       ))}
-    </section>
+    </HeadlineRow>
   );
 }
 
 /** The same cards while the run is under way, so that nothing moves when it is solved. */
 function PendingKpis({ kpis }: { readonly kpis: readonly KpiSpec[] }): ReactElement {
   return (
-    <section
-      aria-label="Headline numbers"
-      className="grid grid-cols-(--kpi-columns) gap-3"
-      style={strip}
-    >
+    <HeadlineRow>
       {kpis.map((kpi) => (
-        <StatCard key={kpi.key} label={kpi.label} loading size="sm" value="" />
+        <HeadlineCard
+          format={kpi.format}
+          key={kpi.key}
+          label={kpi.label}
+          loading
+          name={kpi.key}
+          value={null}
+        />
       ))}
-    </section>
+    </HeadlineRow>
   );
 }
 

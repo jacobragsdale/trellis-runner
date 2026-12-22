@@ -11,6 +11,7 @@ import {
   Num,
   OctagonXIcon,
   Progress,
+  RefreshCwIcon,
   RelativeTime,
   TriangleAlertIcon,
 } from "@basis/ui";
@@ -56,9 +57,21 @@ interface RunAlertsProps {
   /** What the desk calls one of the model's portfolios. */
   readonly noun: string;
   readonly onInspect: (status: PortfolioStatus) => void;
+  /** Opens the launch sheet on this run's own params: on its own inputs, or on today's where it has none saved. */
+  readonly onTweak: () => void;
 }
 
-function RunAlerts({ run, noun, onInspect }: RunAlertsProps): ReactElement {
+/** The way on from a run that did not turn out: its params, open to change, over the inputs it had. */
+function Tweak({ onTweak }: Pick<RunAlertsProps, "onTweak">): ReactElement {
+  return (
+    <Button onClick={onTweak} size="sm">
+      <RefreshCwIcon data-icon="inline-start" />
+      Tweak params &amp; replay
+    </Button>
+  );
+}
+
+function RunAlerts({ run, noun, onInspect, onTweak }: RunAlertsProps): ReactElement {
   const faults = run.top_rejection_reasons.filter((reason) => reason.is_fault);
   const refusals = run.top_rejection_reasons.filter((reason) => !reason.is_fault);
   return (
@@ -72,6 +85,11 @@ function RunAlerts({ run, noun, onInspect }: RunAlertsProps): ReactElement {
               ? "It accepted no portfolio, and at least one met a fault."
               : run.message}
           </AlertDescription>
+          {run.fault_count > 0 ? null : (
+            <AlertAction>
+              <Tweak onTweak={onTweak} />
+            </AlertAction>
+          )}
         </Alert>
       ) : null}
       {run.fault_count > 0 ? (
@@ -108,15 +126,18 @@ function RunAlerts({ run, noun, onInspect }: RunAlertsProps): ReactElement {
             <Reasons reasons={refusals} />
           </AlertDescription>
           <AlertAction>
-            <Button
-              onClick={() => {
-                onInspect("rejected");
-              }}
-              size="sm"
-              variant="outline"
-            >
-              Inspect the rejected
-            </Button>
+            <span className="flex flex-wrap items-center gap-2">
+              <Button
+                onClick={() => {
+                  onInspect("rejected");
+                }}
+                size="sm"
+                variant="outline"
+              >
+                Inspect the rejected
+              </Button>
+              <Tweak onTweak={onTweak} />
+            </span>
           </AlertAction>
         </Alert>
       ) : null}

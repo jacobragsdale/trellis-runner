@@ -19,13 +19,13 @@
       "status": "Completed",
       "message": "",
       "variant_count": 3,
-      "created_at": "2026-12-22T07:47:12.032366Z",
-      "started_at": "2026-12-22T07:47:12.044116Z",
-      "finished_at": "2026-12-22T07:47:14.472026Z",
+      "created_at": "2026-12-22T08:40:47.295948Z",
+      "started_at": "2026-12-22T08:40:47.296396Z",
+      "finished_at": "2026-12-22T08:40:49.037127Z",
       "variants": [
         {
           "variant_index": 0,
-          "label": "Share of offers to count on 40%",
+          "label": "40%",
           "params": {
             "allocation_policy": "waves",
             "line_up": "assigned",
@@ -46,7 +46,7 @@
         },
         {
           "variant_index": 1,
-          "label": "Share of offers to count on 70%",
+          "label": "70%",
           "params": {
             "allocation_policy": "waves",
             "line_up": "assigned",
@@ -67,7 +67,7 @@
         },
         {
           "variant_index": 2,
-          "label": "Share of offers to count on 100%",
+          "label": "100%",
           "params": {
             "allocation_policy": "waves",
             "line_up": "assigned",
@@ -90,7 +90,7 @@
       "points": [
         {
           "variant_index": 0,
-          "label": "Share of offers to count on 40%",
+          "label": "40%",
           "params": {
             "allocation_policy": "waves",
             "line_up": "assigned",
@@ -121,13 +121,13 @@
           "accepted_count": 2,
           "rejected_count": 2,
           "fault_count": 0,
-          "seconds": 0.7324858212377876,
+          "seconds": 0.5181796706747264,
           "is_frontier": true,
           "promoted_run_id": null
         },
         {
           "variant_index": 1,
-          "label": "Share of offers to count on 70%",
+          "label": "70%",
           "params": {
             "allocation_policy": "waves",
             "line_up": "assigned",
@@ -158,13 +158,13 @@
           "accepted_count": 4,
           "rejected_count": 0,
           "fault_count": 0,
-          "seconds": 0.585952936206013,
+          "seconds": 0.42811664403416216,
           "is_frontier": false,
           "promoted_run_id": null
         },
         {
           "variant_index": 2,
-          "label": "Share of offers to count on 100%",
+          "label": "100%",
           "params": {
             "allocation_policy": "waves",
             "line_up": "assigned",
@@ -195,7 +195,7 @@
           "accepted_count": 4,
           "rejected_count": 0,
           "fault_count": 0,
-          "seconds": 0.9482372680213302,
+          "seconds": 0.6865951393265277,
           "is_frontier": true,
           "promoted_run_id": null
         }
@@ -207,7 +207,8 @@
           "kind": "currency",
           "decimals": 2,
           "abbreviate": "millions",
-          "signed": false
+          "signed": false,
+          "change_in": "points"
         },
         "rollup": "sum",
         "weight": null,
@@ -220,7 +221,8 @@
           "kind": "bps",
           "decimals": 1,
           "abbreviate": null,
-          "signed": false
+          "signed": true,
+          "change_in": "points"
         },
         "rollup": "weighted_mean",
         "weight": "account_usd",
@@ -236,7 +238,8 @@
             "kind": "currency",
             "decimals": 2,
             "abbreviate": "millions",
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "rollup": "sum",
           "weight": null,
@@ -249,7 +252,8 @@
             "kind": "percent",
             "decimals": 0,
             "abbreviate": null,
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "rollup": "weighted_mean",
           "weight": "asked_usd",
@@ -262,7 +266,8 @@
             "kind": "bps",
             "decimals": 1,
             "abbreviate": null,
-            "signed": false
+            "signed": true,
+            "change_in": "points"
           },
           "rollup": "weighted_mean",
           "weight": "account_usd",
@@ -275,7 +280,8 @@
             "kind": "bps",
             "decimals": 1,
             "abbreviate": null,
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "rollup": "weighted_mean",
           "weight": "account_usd",
@@ -288,7 +294,8 @@
             "kind": "ratio",
             "decimals": 2,
             "abbreviate": null,
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "rollup": "weighted_mean",
           "weight": "account_usd",
@@ -301,7 +308,8 @@
             "kind": "percent",
             "decimals": 1,
             "abbreviate": null,
-            "signed": false
+            "signed": false,
+            "change_in": "points"
           },
           "rollup": "weighted_mean",
           "weight": "account_usd",

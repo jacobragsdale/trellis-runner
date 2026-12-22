@@ -63,7 +63,8 @@ year to maturity. Below it the discount is taxed as ordinary income, and buyers 
 **Rejects** a client whose rungs whole lots cannot fill, whose cash is not invested enough, or whose ladder yields less than
 `min_tey_pct`. The presets `strict_yield` and `institutional_lots` reject about a fifth and a half of the book.
 
-**Tables.** `ladder_rungs`: each rung's target and what filled it.
+**Tables.** `ladder_rungs`: each rung's target and what filled it. In the analysis tables each client also has a `tax_band`,
+which is what its yield turns on and the color of its dot.
 
 **Limit.** Rungs are filled one at a time, not solved together, which takes under a millisecond a client. With the caps
 moved from their defaults, a few of the smallest accounts can miss a ladder that exists.
@@ -302,7 +303,7 @@ def build_analysis_datasets(run: SavedRun) -> dict[str, pyarrow.Table]: ...
 | `uses_plan`, `uses_state`, `recommended_workers`, `portfolio_noun` | How it runs |
 | `presets` | Named params. `expects_rejections` marks one that is tight by design |
 | `params_ui` | Groups of controls: a slider, number, toggle or select for every `Params` field, with help, unit and sweep values |
-| `kpis` | Headline cards. `rollup` says how many portfolios' metrics become one number, and `reference` what it is held against |
+| `kpis` | Headline cards. `rollup` says how many portfolios' metrics become one number, and `reference` what it is read against |
 | `datasets` | Each Arrow table: its grain, key, and every column's type, role and format |
 | `views` | Two to four tabs of panels on a twelve-column page |
 | `sweep` | The param to vary, the two metrics it trades off, and which corner is best |
@@ -322,6 +323,21 @@ def build_analysis_datasets(run: SavedRun) -> dict[str, pyarrow.Table]: ...
 The first three hold a Parallax layout (version 3) as is, so the page passes it on. `variants` offers other layouts of the
 same card, and `cross_filter_column` makes a click filter the tab.
 
+A click filters by a column the panel shows: the groups or series of a chart, or a column of a grid. A grid whose layout has
+more columns than its card opens on those its builder names in `brief`, and offers the rest as *Every column*.
+
+**Formats.** A percentage or a spread is a fraction in every table, metric and param. A `ValueFormat` says how it reads, and
+`change_in: "bps"` that its changes read in basis points, as a yield's do. `b.yields()` is that format. A metric has one unit
+and one sign wherever the spec shows it, and the same unit in every table with a column of its name.
+
+**References.** A KPI's `reference` comes from a param, another metric or a fixed value. `at_most` and `at_least` are limits, and
+the API gives their status. `equal` is a target. `was` is what the metric was before the trades: it has no status, and the API
+gives `reference_delta`, the change. `b.limit_param` and `b.before` write them.
+
+**Sweeps and comparisons.** A sweep over one param labels each variant with its value in the param's own format, `0.45%`; one
+over presets uses their titles. In a comparison's trades, a column of text is written once, as `A → B` where the runs differ,
+and a number is written for both.
+
 **Analysis tables.** `build_analysis_datasets` joins what a saved run returned with its inputs, so no panel joins anything.
 Each text column that repeats is dictionary-encoded, and each number carries `basis.format` metadata, which Parallax reads.
 A run that accepted nobody yields the same tables with no rows.
@@ -334,6 +350,11 @@ checks that:
 - every preset is a set of params the model accepts
 - each table's columns, types, formats, nulls and key are what the spec says
 - each layout is one Parallax can read, and draws few enough groups and series to show
+- each table's first look fits its card at 1440px, with every number, id and title whole (`views/fit.py`)
+- each chart has eight colored series at most, cuts none of its names, and gives a column's values the colors they have in the
+  spec's other charts
+- a metric reads in one unit and one sign everywhere
+- a click on a panel that filters its tab chooses a value
 - `uses_plan`, `uses_state` and the blotter's sides agree with the model
 
 The tests run it for every model on real tables, and pass every layout to Parallax's own check where Node and the `basis-ui`

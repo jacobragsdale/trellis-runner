@@ -22,6 +22,8 @@ Ladder = Literal["1-5Y", "1-7Y", "1-10Y", "2-12Y", "Other"]
 LADDERS: tuple[str, ...] = choices(Ladder)
 CashBand = Literal["Under $500k", "$500k-$1M", "$1M-$2M", "Over $2M"]
 CASH_BANDS: tuple[str, ...] = choices(CashBand)
+TaxBand = Literal["Under 40% tax", "40% to 50%", "50% and over"]
+TAX_BANDS: tuple[str, ...] = choices(TaxBand)
 
 
 class ProposalView(LadderTrade):
@@ -69,6 +71,7 @@ class ClientView(Row):
     cash_usd: Usd
     combined_rate: Annotated[float, Field(ge=0, le=1), Format("pct", 1)]
     """Federal, net-investment and state tax together, on a taxable bond's income."""
+    tax_band: TaxBand
     amt_sensitive: bool
     invested_usd: Usd | None
     invested_pct: Weight | None
@@ -112,9 +115,10 @@ def _share(frame: pd.DataFrame, column: str) -> pd.Series:
 
 def _clients(listing: pd.DataFrame) -> pd.DataFrame:
     ladder = listing["first_rung"].astype(str) + "-" + listing["last_rung"].astype(str) + "Y"
-    cash = listing["cash_usd"]
+    cash, rate = listing["cash_usd"], listing["federal_rate"] + listing["niit_rate"] + listing["state_rate"]
     return listing.assign(
         ladder=ladder.where(ladder.isin(LADDERS), "Other"),
         cash_band=np.select([cash < 5e5, cash < 1e6, cash < 2e6], CASH_BANDS[:3], CASH_BANDS[3]),
-        combined_rate=listing["federal_rate"] + listing["niit_rate"] + listing["state_rate"],
+        combined_rate=rate,
+        tax_band=np.select([rate < 0.4, rate < 0.5], TAX_BANDS[:2], TAX_BANDS[2]),
     )

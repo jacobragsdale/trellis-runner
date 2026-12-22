@@ -15,6 +15,18 @@ interface CrossFilter {
   readonly source: string;
 }
 
+/** What a panel has to do with the tab's cross-filters. */
+interface PanelFilter {
+  /** What of it a click chooses from, or `menu` where only its menu does; none for a panel that narrows nothing. */
+  readonly by?: "bar" | "dot" | "menu" | "row" | "slice" | undefined;
+  /** What a choice is of, as it reads in a sentence. */
+  readonly chooses?: string;
+  /** Whether a choice made in it is narrowing the others. */
+  readonly chosen?: boolean;
+  /** Whether a choice made elsewhere narrows it. */
+  readonly narrowed?: boolean;
+}
+
 /** The filters with `chosen` in place of any on its column, or without it when it was already chosen there. */
 function toggled(filters: readonly CrossFilter[], chosen: CrossFilter): readonly CrossFilter[] {
   const others = filters.filter(({ column }) => column !== chosen.column);
@@ -49,5 +61,20 @@ function narrowedBy(
     .length;
 }
 
-export { filtersFor, narrowedBy, toggled };
-export type { CrossFilter };
+/** The panel's part in the tab's filters. `by` is how a choice is made in it, and `label` what its column is called. */
+function partOf(
+  { spec, tab, filters }: { spec: ViewSpec; tab: ViewTabSpec; filters: readonly CrossFilter[] },
+  panel: PanelSpec,
+  { by, column, label }: { by: PanelFilter["by"]; column: string | undefined; label: string },
+): PanelFilter {
+  const narrows = column !== undefined && narrowedBy(spec, tab, { column, source: panel.id }) > 0;
+  return {
+    by: narrows ? by : undefined,
+    chooses: label,
+    chosen: filters.some(({ source }) => source === panel.id),
+    narrowed: filtersFor(spec, panel, filters).length > 0,
+  };
+}
+
+export { filtersFor, narrowedBy, partOf, toggled };
+export type { CrossFilter, PanelFilter };

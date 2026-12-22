@@ -27,6 +27,7 @@ def test_a_grid_sweep_finds_the_frontier(grid: dict[str, Any]) -> None:
     spec = registry.view_spec("taxable_rebalance").sweep
     assert grid["status"] == "Completed"
     assert grid["param_label"]
+    assert [point["label"] for point in grid["points"]] == ["5%", "10%", "20%", "30%"]
     assert [point["param_value"] for point in grid["points"]] == [0.05, 0.1, 0.2, 0.3]
     assert [point["params"]["max_turnover_pct"] for point in grid["points"]] == [0.05, 0.1, 0.2, 0.3]
     assert (grid["x_axis"]["metric"], grid["y_axis"]["metric"], grid["frontier"]) == (spec.x.metric, spec.y.metric, spec.frontier)
@@ -53,7 +54,7 @@ def test_a_point_is_promoted_to_a_run_that_can_be_ordered_from(api: Api, grid: d
     run = api.finished("/runs", receipt["id"])
     assert run["params"] == point["params"]
     assert (run["parent_run_id"], run["sweep_id"], run["variant_index"]) == (grid["base_run_id"], grid["id"], 0)
-    assert run["label"] == point["label"]
+    assert run["label"] == f"{grid['param_label']} {point['label']}"
     assert next(kpi["value"] for kpi in run["kpis"] if kpi["key"] == "turnover_pct") == pytest.approx(point["x_value"])
     assert api.get(f"/sweeps/{grid['id']}")["points"][0]["promoted_run_id"] == run["id"]
     assert api.post("/orders/from-filter", {"run_id": run["id"]}, 201)["ticket_count"] == run["proposal_count"]

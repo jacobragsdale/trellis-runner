@@ -315,7 +315,7 @@
           "runs"
         ],
         "summary": "List Runs",
-        "description": "Runs, newest first, with their headline numbers and none of their proposals.",
+        "description": "Runs, newest first, with their headline numbers and none of their proposals. `search` looks in a run's code and label.",
         "operationId": "list_runs",
         "parameters": [
           {
@@ -351,6 +351,25 @@
               ],
               "title": "Status"
             }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Text to find anywhere in an item, whatever its case.",
+              "title": "Search"
+            },
+            "description": "Text to find anywhere in an item, whatever its case."
           },
           {
             "name": "limit",
@@ -2615,9 +2634,16 @@
             "default": "md"
           },
           "empty_message": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Empty Message",
-            "default": "Nothing to show for this run."
+            "description": "What it says over a table with no rows; without one, the app says whether anything was accepted."
           },
           "layout": {
             "$ref": "#/components/schemas/Layout"
@@ -3015,9 +3041,16 @@
             "default": "md"
           },
           "empty_message": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Empty Message",
-            "default": "Nothing to show for this run."
+            "description": "What it says over a table with no rows; without one, the app says whether anything was accepted."
           },
           "type": {
             "type": "string",
@@ -3476,9 +3509,16 @@
             "default": "md"
           },
           "empty_message": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Empty Message",
-            "default": "Nothing to show for this run."
+            "description": "What it says over a table with no rows; without one, the app says whether anything was accepted."
           },
           "layout": {
             "$ref": "#/components/schemas/Layout"
@@ -3878,18 +3918,13 @@
           "reference_comparison": {
             "anyOf": [
               {
-                "type": "string",
-                "enum": [
-                  "at_most",
-                  "at_least",
-                  "equal"
-                ]
+                "$ref": "#/components/schemas/ReferenceComparison"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Reference Comparison"
+            "description": "`at_most` and `at_least` are limits, `equal` a target, and `was` where the number stood before the run."
           },
           "reference_value": {
             "anyOf": [
@@ -3912,7 +3947,19 @@
                 "type": "null"
               }
             ],
-            "description": "`pass` or `fail` against a limit. Against an `equal` reference, `pass` within 5% of it and `warn` beyond, or None where\nthe KPI is neutral: the reference is then only where it was before."
+            "description": "`pass` or `fail` against a limit. Against an `equal` target, `pass` within 5% of it and `warn` beyond, or None where the\nKPI is neutral. Always None against what the number was: that is a baseline, which nothing passes or fails."
+          },
+          "reference_delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Delta",
+            "description": "How far the value moved from what it was; None against a limit or a target."
           }
         },
         "type": "object",
@@ -3926,7 +3973,8 @@
           "reference_label",
           "reference_comparison",
           "reference_value",
-          "reference_status"
+          "reference_status",
+          "reference_delta"
         ],
         "title": "KpiValue",
         "description": "A headline number: a KPI of the model's spec, rolled up over the run's accepted portfolios."
@@ -5406,9 +5454,16 @@
             "default": "md"
           },
           "empty_message": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Empty Message",
-            "default": "Nothing to show for this run."
+            "description": "What it says over a table with no rows; without one, the app says whether anything was accepted."
           },
           "layout": {
             "$ref": "#/components/schemas/Layout"
@@ -5520,9 +5575,16 @@
             "default": "md"
           },
           "empty_message": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Empty Message",
-            "default": "Nothing to show for this run."
+            "description": "What it says over a table with no rows; without one, the app says whether anything was accepted."
           },
           "type": {
             "type": "string",
@@ -6118,13 +6180,8 @@
             "title": "Key"
           },
           "comparison": {
-            "type": "string",
-            "enum": [
-              "at_most",
-              "at_least",
-              "equal"
-            ],
-            "title": "Comparison"
+            "$ref": "#/components/schemas/ReferenceComparison",
+            "description": "`at_most` and `at_least` are limits, and `equal` a target. `was` is where the number stood before the run, which it\nmay move from either way: a baseline, with no verdict."
           }
         },
         "additionalProperties": false,
@@ -6135,7 +6192,16 @@
           "comparison"
         ],
         "title": "Reference",
-        "description": "What a KPI is held against: a fixed value, one of the run's params, or another of the model's metrics."
+        "description": "What a KPI is read against: a fixed value, one of the run's params, or another of the model's metrics."
+      },
+      "ReferenceComparison": {
+        "type": "string",
+        "enum": [
+          "at_most",
+          "at_least",
+          "equal",
+          "was"
+        ]
       },
       "RejectionReason": {
         "properties": {
@@ -8035,6 +8101,16 @@
             "title": "Signed",
             "description": "Writes a plus sign on a gain, as a change does.",
             "default": false
+          },
+          "change_in": {
+            "type": "string",
+            "enum": [
+              "points",
+              "bps"
+            ],
+            "title": "Change In",
+            "description": "How far apart two percentages are reads in: a yield moves by basis points, and a share of something by points.",
+            "default": "points"
           }
         },
         "additionalProperties": false,

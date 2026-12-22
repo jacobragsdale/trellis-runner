@@ -40,6 +40,7 @@ const runsRoute = createRoute({
   validateSearch: z.object({
     model: z.string().optional().catch(undefined),
     page: recordId.optional().catch(undefined),
+    q: z.string().optional().catch(undefined),
     status: z
       .enum(["Queued", "Running", "Completed", "Partial", "Rejected", "Failed"])
       .optional()

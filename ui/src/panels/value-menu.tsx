@@ -88,7 +88,7 @@ function Values({
         {found.slice(0, shownAtOnce).map((choice) => (
           <li key={choice.label}>
             <button
-              className="w-full cursor-pointer rounded-sm px-2 py-1 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted"
+              className="w-full cursor-pointer rounded-sm px-2 py-1 text-left text-sm outline-none hover:bg-muted focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline focus-visible:outline-ring"
               onClick={() => {
                 onChoose(choice);
               }}

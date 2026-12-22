@@ -63,5 +63,6 @@ tables = registry.extract_analysis_datasets("inst_ldi", trellis.open_run(run.run
 
 - [docs/models-and-views.md](docs/models-and-views.md): what each model decides and why, the Trellis patterns it uses, and
   the `ViewSpec` contract
+- [docs/ui-design.md](docs/ui-design.md): how the app looks and behaves, and why
 - [docs/porting.md](docs/porting.md): what to change to run on real data
 - [AGENTS.md](AGENTS.md): how the repo is laid out, and how to check a change

@@ -124,7 +124,7 @@ function CatalogPage(): ReactElement {
         />
         <SearchInput
           aria-label="Search models"
-          className="w-64"
+          className="w-72"
           onValueChange={(text) => {
             set({ q: text === "" ? undefined : text });
           }}

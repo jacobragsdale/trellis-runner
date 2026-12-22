@@ -10,6 +10,8 @@ import { RunStatus } from './runStatus.zod.ts';
 
 export const listRunsParamsModelIdOneMax = 64;
 
+export const listRunsParamsSearchOneMax = 100;
+
 export const listRunsParamsLimitDefault = 50;
 export const listRunsParamsLimitMax = 500;
 
@@ -20,6 +22,7 @@ export const listRunsParamsOffsetMin = 0;
 export const ListRunsParams = zod.object({
   "model_id": zod.union([zod.string().min(1).max(listRunsParamsModelIdOneMax),zod.null()]).exactOptional(),
   "status": zod.union([RunStatus,zod.null()]).exactOptional(),
+  "search": zod.union([zod.string().max(listRunsParamsSearchOneMax),zod.null()]).exactOptional().describe('Text to find anywhere in an item, whatever its case.'),
   "limit": zod.int().min(1).max(listRunsParamsLimitMax).default(listRunsParamsLimitDefault).describe('The most items to return.'),
   "offset": zod.int().min(listRunsParamsOffsetMin).default(listRunsParamsOffsetDefault).describe('How many matching items to skip.')
 })

@@ -1,6 +1,7 @@
 /* The catalogue as a table, for a reader who knows the models and wants their latest runs side by side. */
 
 import {
+  ButtonLink,
   Card,
   CardContent,
   Num,
@@ -21,7 +22,27 @@ import { directionLabels, mandateLabels } from "#format/labels.ts";
 import { missing, valueText } from "#format/value-text.ts";
 import { RunStatusDot } from "#runs/run-status.tsx";
 
-import { ModelActions } from "./model-card.tsx";
+/** What the row's own link does not open. */
+function RowActions({ modelId }: { readonly modelId: string }): ReactElement {
+  return (
+    <span className="flex justify-end gap-1">
+      <ButtonLink
+        render={<Link params={{ modelId }} search={{ launch: "new" }} to="/models/$modelId" />}
+        size="xs"
+        variant="ghost"
+      >
+        New run
+      </ButtonLink>
+      <ButtonLink
+        render={<Link params={{ modelId }} to="/models/$modelId/diff" />}
+        size="xs"
+        variant="ghost"
+      >
+        Compare
+      </ButtonLink>
+    </span>
+  );
+}
 
 function ModelTable({ models }: { readonly models: readonly ModelEntry[] }): ReactElement {
   return (
@@ -51,7 +72,7 @@ function ModelTable({ models }: { readonly models: readonly ModelEntry[] }): Rea
                     <TextLink
                       render={<Link params={{ modelId: model.model_id }} to="/models/$modelId" />}
                     >
-                      {model.title}
+                      {model.short_title}
                     </TextLink>
                   </TableCell>
                   <TableCell>{mandateLabels[model.mandate]}</TableCell>
@@ -82,7 +103,7 @@ function ModelTable({ models }: { readonly models: readonly ModelEntry[] }): Rea
                     <Num value={model.run_count} />
                   </TableCell>
                   <TableCell>
-                    <ModelActions model={model} />
+                    <RowActions modelId={model.model_id} />
                   </TableCell>
                 </TableRow>
               );

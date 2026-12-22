@@ -32,11 +32,17 @@ router = APIRouter(prefix="/runs", tags=["runs"])
 
 
 @router.get("")
-def list_runs(studio: CurrentStudio, model_id: Identifier | None = None, status: RunStatus | None = None, limit: Limit = 50, offset: Offset = 0) -> RunPage:
-    """Runs, newest first, with their headline numbers and none of their proposals."""
+def list_runs(
+    studio: CurrentStudio, *, model_id: Identifier | None = None, status: RunStatus | None = None, search: Search = None, limit: Limit = 50, offset: Offset = 0
+) -> RunPage:
+    """Runs, newest first, with their headline numbers and none of their proposals. `search` looks in a run's code and label."""
     given = {"model_id": model_id, "status": status}
     wanted = {name: value for name, value in given.items() if value is not None}
-    where = f" WHERE {' AND '.join(f'runs.{name} = :{name}' for name in wanted)}" if wanted else ""
+    clauses = [f"runs.{name} = :{name}" for name in wanted]
+    if search is not None:
+        clauses.append("instr(lower(printf('TS-%04d ', runs.id) || runs.label), :search) > 0")
+        wanted["search"] = search.lower()
+    where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
     with studio.db.read() as db:
         total = db.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
         matching = db.execute(f"SELECT COUNT(*) FROM runs{where}", wanted).fetchone()[0]  # noqa: S608 -- the names are above, and every value is bound

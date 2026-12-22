@@ -20,32 +20,35 @@ import { useId, useState } from "react";
 import type { ReactElement } from "react";
 
 import { useGetStateBefore } from "#api/client.ts";
-import type { SharedResource, StateBefore } from "#api/client.ts";
+import type { SharedResource, StateBefore, ValueFormat } from "#api/client.ts";
 import { Figure } from "#format/figure.tsx";
 import { missing } from "#format/value-text.ts";
-import { unitFormat } from "#spec/units.ts";
 
-function Resources({ resources }: { readonly resources: readonly SharedResource[] }): ReactElement {
+interface ResourcesProps {
+  readonly resources: readonly SharedResource[];
+  readonly format: ValueFormat;
+}
+
+function Resources({ resources, format }: ResourcesProps): ReactElement {
   return (
     <div className="max-h-80 overflow-y-auto rounded-md border border-border">
       <Table density="condensed" striped>
         <TableHeader>
           <TableRow>
             <TableHead>Resource</TableHead>
-            <TableHead variant="numeric">At the start</TableHead>
-            <TableHead variant="numeric">Taken before</TableHead>
+            <TableHead variant="numeric">Start</TableHead>
+            <TableHead variant="numeric">Taken</TableHead>
             <TableHead variant="numeric">Left</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {resources.map((resource) => {
-            const { value: format } = unitFormat(resource.unit);
             const taken = resource.at_start - resource.left;
             return (
               <TableRow key={resource.id}>
                 <TableCell>
-                  <span className="font-medium">{resource.id}</span>{" "}
-                  <span className="text-xs text-muted-foreground">{resource.label}</span>
+                  <span className="block font-medium">{resource.id}</span>
+                  <span className="block text-xs text-muted-foreground">{resource.label}</span>
                 </TableCell>
                 <TableCell variant="numeric">
                   <Figure format={format} value={resource.at_start} />
@@ -59,7 +62,7 @@ function Resources({ resources }: { readonly resources: readonly SharedResource[
                 </TableCell>
                 <TableCell variant="numeric">
                   {resource.left === 0 ? (
-                    <Badge variant="warning">None left</Badge>
+                    <Badge variant="warning">None</Badge>
                   ) : (
                     <Figure format={format} value={resource.left} />
                   )}
@@ -73,7 +76,13 @@ function Resources({ resources }: { readonly resources: readonly SharedResource[
   );
 }
 
-function State({ state }: { readonly state: StateBefore }): ReactElement {
+function State({
+  state,
+  format,
+}: {
+  readonly state: StateBefore;
+  readonly format: ValueFormat;
+}): ReactElement {
   const switchId = useId();
   const touched = state.resources.filter(({ at_start: start, left }) => start !== left);
   const [onlyTouched, setOnlyTouched] = useState(false);
@@ -100,13 +109,15 @@ function State({ state }: { readonly state: StateBefore }): ReactElement {
         />
         <Label htmlFor={switchId}>Only what had been drawn on</Label>
       </div>
-      <Resources resources={only ? touched : state.resources} />
+      <Resources format={format} resources={only ? touched : state.resources} />
     </div>
   );
 }
 
 interface StateInspectorProps {
   readonly runId: number;
+  /** How an amount of what is shared is written. */
+  readonly format: ValueFormat;
   readonly portfolios: readonly string[];
   readonly chosen: string;
   readonly onChoose: (portfolioId: string) => void;
@@ -114,6 +125,7 @@ interface StateInspectorProps {
 
 function StateInspector({
   runId,
+  format,
   portfolios,
   chosen,
   onChoose,
@@ -123,11 +135,12 @@ function StateInspector({
     query: { placeholderData: keepPreviousData },
   });
   return (
-    <section aria-label="State before a portfolio" className="flex min-w-0 flex-col gap-3">
+    <section
+      aria-label="State before a portfolio"
+      className="flex min-w-0 flex-col gap-3 xl:col-span-4"
+    >
       <div className="flex flex-wrap items-center gap-2">
-        <Label htmlFor={selectId}>
-          Inspect <code className="font-mono text-xs">state_before</code>
-        </Label>
+        <Label htmlFor={selectId}>What was left for</Label>
         <NativeSelect
           id={selectId}
           onChange={(event) => {
@@ -143,7 +156,7 @@ function StateInspector({
           ))}
         </NativeSelect>
       </div>
-      <QueryState query={state}>{(data) => <State state={data} />}</QueryState>
+      <QueryState query={state}>{(data) => <State format={format} state={data} />}</QueryState>
     </section>
   );
 }

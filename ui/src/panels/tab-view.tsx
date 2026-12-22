@@ -1,6 +1,15 @@
 /* One tab of a model's workspace, as its spec lays it out on twelve columns, with the filters its panels share. */
 
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@basis/ui";
+import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+  RefreshCwIcon,
+  useShortcut,
+} from "@basis/ui";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
@@ -17,17 +26,30 @@ import { PivotPanel } from "./pivot-panel.tsx";
 import { PlanPanel } from "./plan-panel.tsx";
 import type { PanelContext } from "./types.ts";
 
-/** What a panel over a table with no rows says in its place. */
-function EmptyPanel({ panel }: { readonly panel: PanelSpec }): ReactElement {
+/** What a panel over a table with no rows says in its place: why it has none, and the way on. */
+function EmptyPanel({
+  panel,
+  run,
+  spec,
+  onTweak,
+}: Pick<PanelContext, "onTweak" | "run" | "spec"> & { readonly panel: PanelSpec }): ReactElement {
+  const why =
+    run.accepted_count === 0
+      ? `No ${spec.portfolio_noun ?? "portfolio"} was accepted, so there is nothing to draw.`
+      : "Nothing to show for this run.";
   return (
     <PanelCard panel={panel}>
       <Empty>
         <EmptyHeader>
           <EmptyTitle>Nothing here</EmptyTitle>
-          <EmptyDescription>
-            {panel.empty_message ?? "Nothing to show for this run."}
-          </EmptyDescription>
+          <EmptyDescription>{panel.empty_message ?? why}</EmptyDescription>
         </EmptyHeader>
+        <EmptyContent>
+          <Button onClick={onTweak} size="sm" variant="outline">
+            <RefreshCwIcon data-icon="inline-start" />
+            Tweak params &amp; replay
+          </Button>
+        </EmptyContent>
       </Empty>
     </PanelCard>
   );
@@ -36,7 +58,7 @@ function EmptyPanel({ panel }: { readonly panel: PanelSpec }): ReactElement {
 function Panel({ panel, ...context }: PanelContext & { readonly panel: PanelSpec }): ReactElement {
   const table = context.run.available_datasets.find(({ name }) => name === panel.dataset);
   if (table?.row_count === 0) {
-    return <EmptyPanel panel={panel} />;
+    return <EmptyPanel {...context} panel={panel} />;
   }
   switch (panel.type) {
     case "chart": {
@@ -61,15 +83,26 @@ function Panel({ panel, ...context }: PanelContext & { readonly panel: PanelSpec
   }
 }
 
+/** Escape, while the tab is narrowed. A menu or a drawer over the page takes the key first, and closes. */
+function ClearKey({ onClear }: { readonly onClear: () => void }): null {
+  useShortcut("escape", "Clear the tab's filters", onClear);
+  return null;
+}
+
 interface TabViewProps {
   readonly spec: ViewSpec;
   readonly run: RunDetail;
   readonly tab: ViewTabSpec;
+  readonly onTweak: () => void;
 }
 
-function TabView({ spec, run, tab }: TabViewProps): ReactElement {
+function TabView({ spec, run, tab, onTweak }: TabViewProps): ReactElement {
   const [filters, setFilters] = useState<readonly CrossFilter[]>([]);
   const [resets, setResets] = useState(0);
+  const clear = (): void => {
+    setFilters([]);
+    setResets((count) => count + 1);
+  };
   const context: PanelContext = {
     filters,
     onFilter: (chosen) => {
@@ -78,6 +111,7 @@ function TabView({ spec, run, tab }: TabViewProps): ReactElement {
     onUnfilter: (source) => {
       setFilters((held) => held.filter((filter) => filter.source !== source));
     },
+    onTweak,
     resets,
     run,
     spec,
@@ -85,15 +119,11 @@ function TabView({ spec, run, tab }: TabViewProps): ReactElement {
   };
   return (
     <div className="flex flex-col gap-3">
-      {tab.description === undefined || tab.description === "" ? null : (
-        <p className="max-w-5xl text-sm text-muted-foreground">{tab.description}</p>
-      )}
+      {filters.length === 0 ? null : <ClearKey onClear={clear} />}
       <FilterBar
         filters={filters}
-        onClear={() => {
-          setFilters([]);
-          setResets((count) => count + 1);
-        }}
+        hasRows={(run.accepted_count ?? 0) > 0}
+        onClear={clear}
         onRemove={(removed) => {
           setFilters((held) => held.filter((filter) => filter !== removed));
           setResets((count) => count + 1);

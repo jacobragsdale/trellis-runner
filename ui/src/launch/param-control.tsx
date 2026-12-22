@@ -1,18 +1,12 @@
 /* One param's control, as its spec describes it: a slider with a field beside it, a field alone, a switch or a list. */
 
-import {
-  AmountInput,
-  Button,
-  NativeSelect,
-  NativeSelectOption,
-  Switch,
-  Undo2Icon,
-} from "@basis/ui";
+import { Button, NativeSelect, NativeSelectOption, Switch, Undo2Icon } from "@basis/ui";
 import { useId } from "react";
 import type { ReactElement } from "react";
 
 import type { ParamFieldSpec } from "#api/client.ts";
-import { paramText } from "#format/value-text.ts";
+import { AmountField, unreadable } from "#format/amount-field.tsx";
+import { entryText, paramText } from "#format/value-text.ts";
 
 import type { DraftValue } from "./draft.ts";
 import { ParamSlider } from "./param-slider.tsx";
@@ -37,7 +31,8 @@ interface InputProps {
   readonly onChange: (value: DraftValue) => void;
 }
 
-/** The field that takes a number. A rate is typed with its unit, `4.6%` or `460bp`. */
+/** The field that takes a number. A rate is typed with its unit, `4.6%` or `460bp`, and reads as its spec writes it once
+ * the field is left. */
 function NumberInput({
   id,
   describedBy,
@@ -47,23 +42,17 @@ function NumberInput({
   onChange,
 }: InputProps): ReactElement {
   return (
-    <div className="flex w-32 items-center gap-1.5">
-      <AmountInput
-        aria-describedby={describedBy}
-        aria-invalid={invalid}
-        className="flex-1"
-        id={id}
-        onValueChange={onChange}
-        size="sm"
-        suffixes={suffixesOf(field)}
-        value={typeof value === "boolean" ? null : value}
-      />
-      {isRate(field) || field.unit === null || field.unit === undefined ? null : (
-        <span aria-hidden="true" className="w-6 text-xs text-muted-foreground">
-          {field.unit}
-        </span>
-      )}
-    </div>
+    <AmountField
+      aria-describedby={describedBy}
+      className="w-38"
+      id={id}
+      invalid={invalid}
+      onValueChange={onChange}
+      suffixes={suffixesOf(field)}
+      unit={isRate(field) ? undefined : (field.unit ?? undefined)}
+      value={typeof value === "boolean" ? null : value}
+      written={(amount) => entryText(amount, field.format)}
+    />
   );
 }
 
@@ -120,6 +109,10 @@ function ParamControl({
   const id = useId();
   const helpId = `${id}-help`;
   const { min, max } = field;
+  // What the API refuses, once it has; a number that does not read as one says why in the field's own terms.
+  const typed = typeof value === "string" && field.control !== "select";
+  const unread = typed && errors.length > 0 ? unreadable(value, suffixesOf(field)) : undefined;
+  const wrong = unread === undefined ? errors : [unread];
   const slides = field.control === "slider" && typeof min === "number" && typeof max === "number";
   return (
     <div className="flex flex-col gap-1" data-param={field.name}>
@@ -163,7 +156,7 @@ function ParamControl({
       <p className="text-xs text-muted-foreground" id={helpId}>
         {field.help}
       </p>
-      {errors.map((error) => (
+      {wrong.map((error) => (
         <p className="text-xs text-destructive" key={error} role="alert">
           {error}
         </p>

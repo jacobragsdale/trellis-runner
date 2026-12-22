@@ -751,7 +751,7 @@ export const getListRunsUrl = (params?: ListRunsParams,) => {
 }
 
 /**
- * Runs, newest first, with their headline numbers and none of their proposals.
+ * Runs, newest first, with their headline numbers and none of their proposals. `search` looks in a run's code and label.
  * @summary List Runs
  */
 export const listRuns = async (params?: ListRunsParams, options?: Parameters<typeof apiFetch>[1]): Promise<listRunsResponseSuccess> => {

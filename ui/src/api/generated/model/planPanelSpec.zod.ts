@@ -18,7 +18,6 @@ export const planPanelSpecSpanMin = 3;
 export const planPanelSpecSpanMax = 12;
 
 export const planPanelSpecHeightDefault = `md`;
-export const planPanelSpecEmptyMessageDefault = `Nothing to show for this run.`;
 export const planPanelSpecTypeDefault = `plan`;
 export const planPanelSpecPortfolioColumnDefault = `portfolio_id`;
 
@@ -29,7 +28,7 @@ export const PlanPanelSpec = zod.object({
   "dataset": zod.string(),
   "span": zod.int().min(planPanelSpecSpanMin).max(planPanelSpecSpanMax).default(planPanelSpecSpanDefault).describe('Columns of a twelve-column page.'),
   "height": zod.enum(['sm', 'md', 'lg', 'xl']).default(planPanelSpecHeightDefault),
-  "empty_message": zod.string().default(planPanelSpecEmptyMessageDefault),
+  "empty_message": zod.union([zod.string(),zod.null()]).exactOptional().describe('What it says over a table with no rows; without one, the app says whether anything was accepted.'),
   "type": zod.enum(['plan']).default(planPanelSpecTypeDefault),
   "portfolio_column": zod.string().default(planPanelSpecPortfolioColumnDefault),
   "wave_column": zod.string(),

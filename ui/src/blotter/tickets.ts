@@ -7,6 +7,7 @@ import { roundToTick, sumPrecise } from "@basis/ui/numbers";
 import { z } from "zod";
 
 import type { BlotterSpec, Proposal, Ticket } from "#api/client.ts";
+import type { Entry } from "#format/amount-field.tsx";
 
 /** The finest price an order may name: a ten-thousandth of a point. */
 const priceTick = 0.0001;
@@ -16,9 +17,6 @@ const cent = 0.01;
 
 /** The most tickets one batch takes. */
 const mostTickets = 1000;
-
-/** What a field holds: a number, nothing, or text that is no number yet. */
-type Entry = number | string | null;
 
 interface Draft {
   readonly proposal: Proposal;
@@ -185,4 +183,4 @@ export {
   ticketsOf,
   totalsOf,
 };
-export type { BatchTotals, Draft, Entry, Refusal, TicketField, TicketProblems };
+export type { BatchTotals, Draft, Refusal, TicketField, TicketProblems };

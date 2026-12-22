@@ -104,6 +104,7 @@ export * from './problem.zod.ts';
 export * from './proposal.zod.ts';
 export * from './proposalPage.zod.ts';
 export * from './reference.zod.ts';
+export * from './referenceComparison.zod.ts';
 export * from './rejectionReason.zod.ts';
 export * from './rollup.zod.ts';
 export * from './ruleStatus.zod.ts';

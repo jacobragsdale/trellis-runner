@@ -7,8 +7,8 @@ import type { LayoutInput, View } from "@basis/ui/analytics";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import type { ColumnSpec, PlanPanelSpec, RunPlan, ValueFormat } from "#api/client.ts";
-import { datasetOf } from "#spec/layouts.ts";
+import type { ColumnSpec, PlanPanelSpec, RunPlan, ValueFormat, ViewSpec } from "#api/client.ts";
+import { columnLabel, datasetOf } from "#spec/layouts.ts";
 
 import { PanelCard } from "./panel-card.tsx";
 import { useRunDataset } from "./run-dataset.ts";
@@ -20,18 +20,37 @@ import type { Usage } from "./wave-diagram.tsx";
 /** The most portfolios whose use is added up for the diagram. */
 const mostPortfolios = 1_000;
 
-/** A row for each time a portfolio took something, by wave, with what it found and what it left. */
-function takenLayout(panel: PlanPanelSpec): LayoutInput {
+/** A row for each time a portfolio took something, by wave, with what it found and what it left. Dollars are in
+ * millions, so that the row reads across its card without a scroll. */
+function takenLayout(spec: ViewSpec, panel: PlanPanelSpec): LayoutInput {
   const { portfolio_column: portfolio = "portfolio_id", before_column: before } = panel;
   const { wave_column: wave, resource_column: resource } = panel;
   const { taken_column: taken, after_column: after } = panel;
+  const amounts = [before, taken, after];
+  const format = { abbreviate: "millions", decimals: 1 } as const;
+  const sums = { aggregate: "sum", column: taken } as const;
+  const inDollars = taken.endsWith("_usd");
   return {
-    columns: [wave, portfolio, resource, before, taken, after],
-    filters: [{ column: taken, columns: [], op: "ne", value: 0, values: [] }],
+    // A header of each, with the mark of its sort: the names of what was shared take the rest.
+    column_widths: { [after]: 84, [before]: 84, [portfolio]: 116, [taken]: 100, [wave]: 100 },
+    columns: [wave, portfolio, resource, ...amounts],
+    ...(inDollars ? { formats: Object.fromEntries(amounts.map((name) => [name, format])) } : {}),
     sort: [{ column: wave }, { column: taken, descending: true }],
-    titles: { [after]: "Left", [before]: "Found", [taken]: "Took" },
-    totals: [{ aggregate: "sum", column: taken }],
+    titles: {
+      [after]: "Left",
+      [before]: "Found",
+      [portfolio]: columnLabel(spec, panel.dataset, portfolio),
+      [resource]: columnLabel(spec, panel.dataset, resource),
+      [taken]: "Took",
+      [wave]: columnLabel(spec, panel.dataset, wave),
+    },
+    totals: [inDollars ? { ...sums, format } : sums],
   };
+}
+
+/** Leaves out what a portfolio met and took nothing of. The panel asks for it, so it is no chip the user could lose. */
+function tookSome({ taken_column: taken }: PlanPanelSpec): NonNullable<LayoutInput["filters"]> {
+  return [{ column: taken, op: "ne", value: 0 }];
 }
 
 /** What each portfolio met, took and left, added over everything it shares with the others. */
@@ -100,14 +119,18 @@ function Planned({
         plan={plan}
         usage={usageIn(usage)}
       />
-      <div className="grid gap-5 xl:grid-cols-2">
-        <section aria-label="What each step took" className="flex min-w-0 flex-col gap-2">
+      <div className="grid gap-5 xl:grid-cols-12">
+        <section
+          aria-label="What each step took"
+          className="flex min-w-0 flex-col gap-2 xl:col-span-8"
+        >
           <h2 className="text-sm font-semibold">What each step took, wave by wave</h2>
           <div className="h-96">
             <Grid
               asOf={run.as_of_date}
               dataset={dataset}
-              defaultLayout={takenLayout(panel)}
+              defaultLayout={takenLayout(spec, panel)}
+              externalFilters={tookSome(panel)}
               label="What each step took, wave by wave"
               toolbar={{ group: false }}
             />
@@ -116,6 +139,7 @@ function Planned({
         {spec.uses_state === true ? (
           <StateInspector
             chosen={chosen}
+            format={sharedFormat(taken)}
             onChoose={setPicked}
             portfolios={portfolios}
             runId={run.id}

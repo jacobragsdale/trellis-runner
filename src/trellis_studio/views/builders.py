@@ -5,6 +5,7 @@ once.
 Pure: the standard library and pydantic. A row or params class is read through pydantic alone, and a display marker
 through the `to_wire` it carries, so nothing here imports trellis or fi-core."""
 
+import re
 import types
 import typing
 from collections.abc import Iterable, Mapping, Sequence
@@ -14,6 +15,7 @@ from typing import Annotated, Literal, TypeAliasType, Union, cast, get_args, get
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 
+from trellis_studio.views import fit
 from trellis_studio.views.layout import (
     BadgeCell,
     BarCell,
@@ -23,6 +25,7 @@ from trellis_studio.views.layout import (
     CellStyle,
     ChartSettings,
     Condition,
+    Filter,
     GroupSort,
     HeatCell,
     Layout,
@@ -70,7 +73,13 @@ def currency(decimals: int = 0, *, abbreviate: Literal["thousands", "millions", 
 
 
 def percent(decimals: int = 2, *, signed: bool = False) -> ValueFormat:
+    """A share of something, whose change reads in points: `+1.2 pp`."""
     return ValueFormat(kind="percent", decimals=decimals, signed=signed)
+
+
+def yields(decimals: int = 2) -> ValueFormat:
+    """A yield, a return or a rate, whose change a desk reads in basis points: 4.58%, down 31.1 bp."""
+    return ValueFormat(kind="percent", decimals=decimals, change_in="bps")
 
 
 def bps(decimals: int = 0, *, signed: bool = False) -> ValueFormat:
@@ -102,11 +111,38 @@ BP = LayoutFormat(bps=True, decimals=0)
 BP1 = LayoutFormat(bps=True, decimals=1)
 DOLLARS = LayoutFormat(decimals=0)
 DOLLARS_K = LayoutFormat(abbreviate="thousands", decimals=0)
+DOLLARS_K1 = LayoutFormat(abbreviate="thousands", decimals=1)
+DOLLARS_M0 = LayoutFormat(abbreviate="millions", decimals=0)
 DOLLARS_M = LayoutFormat(abbreviate="millions", decimals=1)
+DOLLARS_M2 = LayoutFormat(abbreviate="millions", decimals=2)
 YEAR = LayoutFormat(thousands=False, decimals=0)
 WHOLE = LayoutFormat(decimals=0)
 TWO_DP = LayoutFormat(decimals=2)
 THREE_DP = LayoutFormat(decimals=3)
+
+TREE = "__tree"
+"""Where a layout keeps the width of a pivot's first column."""
+
+SHORT: dict[str, str] = {
+    "limit_price": "Price",
+    "net_money_usd": "Net",
+    "effective_duration": "Duration",
+    "maturity_date": "Maturity",
+    "bond_id": "Bond",
+    "lot_id": "Lot",
+    "held_days": "Days held",
+    "account_usd": "Account",
+    "roll_down": "Roll",
+    "expected_return": "Return",
+    "weight_change": "Weight",
+    "cost_usd": "Cost",
+    "tracking_error_before": "TE before",
+    "tracking_error": "TE after",
+    "duration_gap": "Dur. gap",
+    "dts_ratio_before": "Risk before",
+    "dts_ratio": "Credit risk",
+}
+"""What a grid calls the columns most models have, where the full name is longer than any value."""
 
 GOOD_BAD: dict[str, Tone] = {"pass": "positive", "warn": "warning", "fail": "negative"}
 SIDES: dict[str, Tone] = {"Buy": "positive", "Sell": "negative"}
@@ -187,17 +223,31 @@ def bars(
     )
 
 
-def heatmap(column: str, row: str, measure: Measure, *, orders: Orders | None = None) -> Layout:
-    return Layout(group_by=(column,), split_by=(row,), measures=(measure,), orders=_orders(orders), chart=ChartSettings(kind="heatmap"))
+def heatmap(column: str, row: str, measure: Measure, *, orders: Orders | None = None, where: Filter | None = None) -> Layout:
+    """A cell for each `column` and `row`. `where` leaves out the rows it does not keep, so that a cell of nothing is blank rather
+    than the palest colour, and a name with nothing in it takes no line."""
+    return Layout(group_by=(column,), split_by=(row,), measures=(measure,), orders=_orders(orders), filters=() if where is None else (where,), chart=ChartSettings(kind="heatmap"))
+
+
+def without(column: str, value: str) -> Filter:
+    return Filter(column=column, op="ne", value=value)
+
+
+def some(column: str) -> Filter:
+    """The rows on which a number is not zero."""
+    return Filter(column=column, op="ne", value=0)
 
 
 def donut(group_by: str, measure: Measure, *, orders: Orders | None = None, sort: GroupSort | None = None, top_n: TopN | None = None) -> Layout:
     return Layout(group_by=(group_by,), measures=(measure,), orders=_orders(orders), group_sort=sort or GroupSort(), top_n=top_n, chart=ChartSettings(kind="pie"))
 
 
-def waterfall(group_by: str, measure: Measure, *, orders: Orders, rising: Literal["gain", "loss"] | None = None) -> Layout:
-    """Steps in the order given, ending on their total."""
-    return Layout(group_by=(group_by,), measures=(measure,), orders=_orders(orders), chart=ChartSettings(kind="waterfall", rising=rising))
+def waterfall(group_by: str, measure: Measure, *, orders: Orders, rising: Literal["gain", "loss"] | None = None, where: Filter | None = None) -> Layout:
+    """Steps in the order given, ending on their total. `where` leaves out a step so large that the others beside it would show
+    as lines."""
+    return Layout(
+        group_by=(group_by,), measures=(measure,), orders=_orders(orders), filters=() if where is None else (where,), chart=ChartSettings(kind="waterfall", rising=rising)
+    )
 
 
 def lines(
@@ -221,18 +271,46 @@ def lines(
     )
 
 
-def dots(x: str, y: str, *, id: str, series: str | None = None, size: str | None = None, tooltip: Sequence[str] = (), fit: str | None = None) -> Layout:  # noqa: A002 -- the layout's name for it
-    return Layout(chart=ChartSettings(kind="scatter", x=x, y=(y,), series=series, size=size, id=id, tooltip=tuple(tooltip) or None, fit=fit))
+def dots(
+    x: str,
+    y: str,
+    *,
+    id: str,  # noqa: A002 -- the layout's name for it
+    series: str | None = None,
+    size: str | None = None,
+    tooltip: Sequence[str] = (),
+    fit: str | None = None,
+    orders: Orders | None = None,
+) -> Layout:
+    """A dot for each row. Give the series the order the model's other charts give it, so that each keeps its colour."""
+    return Layout(orders=_orders(orders), chart=ChartSettings(kind="scatter", x=x, y=(y,), series=series, size=size, id=id, tooltip=tuple(tooltip) or None, fit=fit))
 
 
-def histogram(x: str, *, series: str | None = None) -> Layout:
-    return Layout(chart=ChartSettings(kind="histogram", x=x, series=series))
+def histogram(x: str, *, series: str | None = None, orders: Orders | None = None) -> Layout:
+    return Layout(orders=_orders(orders), chart=ChartSettings(kind="histogram", x=x, series=series))
 
 
 def pivot(
-    group_by: Sequence[str], measures: Sequence[Measure], *, split_by: Sequence[str] = (), orders: Orders | None = None, expand_depth: int = 0, sort: GroupSort | None = None
+    group_by: Sequence[str],
+    measures: Sequence[Measure],
+    *,
+    split_by: Sequence[str] = (),
+    orders: Orders | None = None,
+    expand_depth: int = 0,
+    sort: GroupSort | None = None,
+    tree: int | None = None,
 ) -> Layout:
-    return Layout(group_by=tuple(group_by), split_by=tuple(split_by), measures=tuple(measures), orders=_orders(orders), expand_depth=expand_depth, group_sort=sort or GroupSort())
+    """Groups down the side and `measures` across. `tree` is how wide the groups' own column is, in pixels: give it where a
+    group's name is longer than the headings."""
+    return Layout(
+        group_by=tuple(group_by),
+        split_by=tuple(split_by),
+        measures=tuple(measures),
+        orders=_orders(orders),
+        expand_depth=expand_depth,
+        group_sort=sort or GroupSort(),
+        column_widths={} if tree is None else {TREE: tree},
+    )
 
 
 def table(
@@ -245,18 +323,38 @@ def table(
     totals: Sequence[str] = (),
     orders: Orders | None = None,
     group_by: Sequence[str] = (),
+    dollars: LayoutFormat | None = None,
+    formats: Mapping[str, LayoutFormat] | None = None,
+    widths: Mapping[str, int] | None = None,
 ) -> Layout:
-    """A grid of `columns`. A `sort` column led by `-` sorts largest first."""
+    """A grid of `columns`. A `sort` column led by `-` sorts largest first. `dollars` is how every amount in it reads, such as
+    `DOLLARS_M`, but for those `formats` names, and `widths` gives a column of text a width other than its longest value's."""
+    written = ({} if dollars is None else {name: dollars for name in columns if name.endswith("_usd")}) | dict(formats or {})
     return Layout(
         columns=tuple(columns),
         pinned=tuple(pinned),
         sort=tuple(Sort(column=name.removeprefix("-"), descending=name.startswith("-")) for name in sort),
         cells=None if cells is None else dict(cells),
         rules={name: tuple(found) for name, found in rules.items()} if rules is not None else None,
-        totals=tuple(Measure(aggregate="sum", column=name) for name in totals),
+        totals=tuple(Measure(aggregate="sum", column=name, format=written.get(name)) for name in totals),
+        formats=written,
+        column_widths=dict(widths or {}),
         orders=_orders(orders),
         group_by=tuple(group_by),
         detail=bool(group_by),
+    )
+
+
+def narrowed(layout: Layout, columns: Sequence[str]) -> Layout:
+    """`layout` with only `columns` shown, in that order, and only what styles them. It sorts and filters as before."""
+    return layout.model_copy(
+        update={
+            "columns": tuple(columns),
+            "pinned": tuple(name for name in layout.pinned if name in columns),
+            "cells": {name: cell for name, cell in (layout.cells or {}).items() if name in columns} or None,
+            "rules": {name: rules for name, rules in (layout.rules or {}).items() if name in columns} or None,
+            "totals": tuple(total for total in layout.totals if total.column in columns),
+        }
     )
 
 
@@ -319,7 +417,7 @@ def param(
         name=name,
         label=label,
         control=chosen,
-        help=help or info.description or label,
+        help=help or _prose(info.description or label, {choice: labels.get(choice, humanize(choice)) for choice in choices}),
         default=cast("ParamValue", info.default),
         unit={"percent": "%", "bps": "bp", "currency": "$", "years": "yrs"}.get(fmt.kind) if fmt is not None else None,
         min=None if kind is bool else least,
@@ -330,6 +428,12 @@ def param(
         sweepable=bool(sweep),
         default_sweep_values=tuple(sweep),
     )
+
+
+def _prose(docstring: str, options: Mapping[str, str]) -> str:
+    """A field's docstring as a page shows it: a choice it quotes as code reads as the control calls it, and the backticks of
+    any other code go."""
+    return " ".join(re.sub(r"`([^`]*)`", lambda code: f"“{options[code[1]]}”" if code[1] in options else code[1], docstring).split())
 
 
 def _param_kind(info: FieldInfo) -> tuple[type, tuple[str, ...]]:
@@ -359,11 +463,12 @@ class _Marker(typing.Protocol):
 
 _TYPES: dict[object, ColumnType] = {str: "string", int: "int", float: "float", bool: "bool", date: "date", datetime: "datetime"}
 _UPPER = {"tey", "ytw", "ytm", "oas", "dts", "krd", "dv01", "naic", "rbc", "imr", "avr", "alm", "amt", "id", "mv", "te", "adv", "usd", "ltcg", "stcg", "aum", "roc"}
-_DROPPED = {"usd", "pct", "bps", "pts"}
+_DROPPED = {"usd", "pct", "bps", "pts", "name"}
 
 
 def humanize(name: str) -> str:
-    """A column's or choice's name as words: `net_money_usd` is `Net money`, and `avg_tey` is `Avg TEY`."""
+    """A column's or choice's name as words: `net_money_usd` is `Net money`, `issuer_name` is `Issuer`, and `avg_tey` is
+    `Avg TEY`."""
     words = name.split("_")
     if len(words) > 1 and words[-1] in _DROPPED:
         words = words[:-1]
@@ -440,10 +545,12 @@ def layout_format(wire: Mapping[str, object]) -> LayoutFormat:
 
 
 class Panels:
-    """Builds the panels of one model over its datasets, filling in what a layout can take from them."""
+    """Builds the panels of one model over its datasets, filling in what a layout can take from them. `short` is what a grid
+    calls a column whose own name would take more of its card than its values do."""
 
-    def __init__(self, datasets: Iterable[DatasetSpec]) -> None:
+    def __init__(self, datasets: Iterable[DatasetSpec], short: Mapping[str, str] | None = None) -> None:
         self._datasets = {found.name: found for found in datasets}
+        self._short = SHORT | dict(short or {})
 
     def chart(self, id: str, title: str, dataset: str, layout: Layout, **more: typing.Unpack[_LaidOutOptions]) -> ChartPanelSpec:  # noqa: A002
         return ChartPanelSpec(id=id, title=title, dataset=dataset, layout=self._labelled(dataset, layout), **self._options(dataset, more))
@@ -451,7 +558,22 @@ class Panels:
     def pivot(self, id: str, title: str, dataset: str, layout: Layout, **more: typing.Unpack[_LaidOutOptions]) -> PivotPanelSpec:  # noqa: A002
         return PivotPanelSpec(id=id, title=title, dataset=dataset, layout=self._labelled(dataset, layout), **self._options(dataset, more))
 
-    def grid(self, id: str, title: str, dataset: str, layout: Layout, *, row_key: str | None = None, **more: typing.Unpack[_LaidOutOptions]) -> GridPanelSpec:  # noqa: A002
+    def grid(
+        self,
+        id: str,  # noqa: A002
+        title: str,
+        dataset: str,
+        layout: Layout,
+        *,
+        row_key: str | None = None,
+        brief: Sequence[str] = (),
+        **more: typing.Unpack[_LaidOutOptions],
+    ) -> GridPanelSpec:
+        """A grid of `layout`. Where that has more columns than its card shows at once, `brief` names the ones it opens with, and
+        the rest are a perspective away."""
+        if brief:
+            more = {"layout_label": "Key columns", **more, "variants": {"Every column": layout, **more.get("variants", {})}}
+            layout = narrowed(layout, brief)
         return GridPanelSpec(id=id, title=title, dataset=dataset, layout=self._labelled(dataset, layout), row_key=row_key, **self._options(dataset, more))
 
     def compliance(
@@ -484,14 +606,50 @@ class Panels:
         used = dict.fromkeys(column for place, column in layout.references() if place not in {"measures", "formats", "titles"})
         if layout.chart is not None:
             used |= dict.fromkeys(layout.chart.columns())
-        titles = {column: labels[column] for column in used if column in labels}
-        return layout.model_copy(update={"measures": measures, "titles": titles | layout.titles})
+        if layout.chart is None and not layout.measures:
+            labels |= {column: title for column, title in self._short.items() if column in labels}
+        titles = {column: labels[column] for column in used if column in labels} | layout.titles
+        found = layout.model_copy(update={"measures": measures, "titles": titles})
+        return found if layout.chart is not None else _sized(found, {column.name: column for column in spec.columns})
 
     @staticmethod
     def _titled(measure: Measure, labels: Mapping[str, str]) -> Measure:
         if measure.title is not None or measure.column is None or measure.column not in labels:
             return measure
         return measure.model_copy(update={"title": labels[measure.column]})
+
+
+def _sized(layout: Layout, columns: Mapping[str, ColumnSpec]) -> Layout:
+    """The table with a width for each number, date and id, and for text whose every value the layout names, which Parallax
+    would give more room than they need. It measures any other text itself."""
+    if layout.measures:
+        by = layout.group_sort.by
+        sorted_by = by.measure if isinstance(by, ByMeasure) else None
+        measures = tuple(
+            measure
+            if measure.width is not None
+            else measure.model_copy(
+                update={"width": fit.measure_width(measure, None if measure.column is None else columns.get(measure.column), split=bool(layout.split_by), sorts=place == sorted_by)}
+            )
+            for place, measure in enumerate(layout.measures)
+        )
+        titles = [layout.titles.get(name, name) for name in layout.group_by]
+        return layout.model_copy(update={"measures": measures, "column_widths": {TREE: fit.tree(titles)} | layout.column_widths})
+    sorts = [sort.column for sort in layout.sort]
+    widths = {
+        name: max(usual, fit.titled(layout.titles.get(name, name), pinned=name in layout.pinned, sorts=len(sorts) if name in sorts else 0))
+        for name in dict.fromkeys((*layout.pinned, *layout.columns))
+        if name in columns and (usual := fit.usual_width(columns[name], layout.formats.get(name, columns[name].format)) or _named_width(layout, name)) is not None
+    }
+    return layout.model_copy(update={"column_widths": widths | layout.column_widths})
+
+
+def _named_width(layout: Layout, name: str) -> int | None:
+    """Room for the longest value a layout names for a column, in an order or as a badge; None where it names none."""
+    order, cell = (layout.orders or {}).get(name), (layout.cells or {}).get(name)
+    badge = isinstance(cell, BadgeCell)
+    values = [*(order.values if isinstance(order, ListedOrder) else ()), *(cell.values if badge else ())]
+    return max((fit.held(str(value), badge=badge) for value in values), default=None)
 
 
 class _LaidOutOptions(typing.TypedDict, total=False):
@@ -553,13 +711,21 @@ def axis(metric: str, label: str, fmt: ValueFormat, good: GoodDirection = "neutr
     return MetricAxis(metric=metric, label=label, format=fmt, good=good, rollup=how, weight=weight)
 
 
-def limit_param(key: str, label: str, comparison: Literal["at_most", "at_least", "equal"] = "at_most") -> Reference:
+type Bound = Literal["at_most", "at_least", "equal"]
+
+
+def before(key: str, label: str = "Before") -> Reference:
+    """Where the number stood before the run, as another metric has it: a baseline, not a limit."""
+    return Reference(source="metric", key=key, label=label, comparison="was")
+
+
+def limit_param(key: str, label: str, comparison: Bound = "at_most") -> Reference:
     return Reference(source="param", key=key, label=label, comparison=comparison)
 
 
-def limit_metric(key: str, label: str, comparison: Literal["at_most", "at_least", "equal"] = "equal") -> Reference:
+def limit_metric(key: str, label: str, comparison: Bound = "equal") -> Reference:
     return Reference(source="metric", key=key, label=label, comparison=comparison)
 
 
-def limit_value(value: float, label: str, comparison: Literal["at_most", "at_least", "equal"] = "at_most") -> Reference:
+def limit_value(value: float, label: str, comparison: Bound = "at_most") -> Reference:
     return Reference(source="value", value=value, label=label, comparison=comparison)

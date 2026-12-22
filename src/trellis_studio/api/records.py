@@ -11,6 +11,7 @@ from typing import Any, cast
 
 from pydantic import Field, JsonValue, TypeAdapter
 
+from trellis_studio import registry
 from trellis_studio.api import problems, rollups
 from trellis_studio.api.schemas import (
     Answer,
@@ -134,14 +135,14 @@ def run_detail(row: sqlite3.Row) -> RunDetail:
 
 
 def _summary_fields(row: sqlite3.Row) -> dict[str, Any]:
-    started, finished = _moment(row["started_at"]), _moment(row["finished_at"])
+    started, finished, model = _moment(row["started_at"]), _moment(row["finished_at"]), registry.discover().get(row["model_id"])
     same = ("id", "model_id", "label", "preset_id", "status", "message", "portfolio_count", "accepted_count", "rejected_count", "fault_count", "proposal_count")
     also = ("active_order_count", "gross_notional_usd", "parent_run_id", "sweep_id", "variant_index")
     return {name: row[name] for name in (*same, *also)} | {
         "code": run_code(row["id"]),
         "params": json.loads(row["params"]),
         "as_of_date": date.fromisoformat(row["as_of_date"]),
-        "kpis": _KPIS.validate_json(row["kpis"]),
+        "kpis": rollups.restated(None if model is None else model.spec, json.loads(row["kpis"])),
         "has_results": row["snapshot_id"] is not None,
         "created_at": datetime.fromisoformat(row["created_at"]),
         "started_at": started,

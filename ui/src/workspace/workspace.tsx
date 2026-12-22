@@ -9,9 +9,10 @@ import {
   TabsList,
   TabsTrigger,
   usePageCommands,
+  useShortcut,
 } from "@basis/ui";
-import type { ReactElement } from "react";
-import { useState } from "react";
+import type { ReactElement, RefObject } from "react";
+import { useRef, useState } from "react";
 
 import type { ModelDetail, RunDetail, RunSummary } from "#api/client.ts";
 import { ModelBadges } from "#catalog/model-badges.tsx";
@@ -41,16 +42,31 @@ interface WorkspaceProps {
   readonly onLaunch: (mode: LaunchMode | undefined) => void;
 }
 
+/** The run's page, whose `/` goes to the search of the first table in view, as it goes to the search of any other page. */
+function useTableSearch(): RefObject<HTMLDivElement | null> {
+  const tabs = useRef<HTMLDivElement>(null);
+  useShortcut("/", "Search this tab's first table", () => {
+    const box = tabs.current?.querySelector<HTMLInputElement>(
+      "[role=tabpanel]:not([hidden]) input[type=search]",
+    );
+    box?.scrollIntoView({ block: "center" });
+    box?.focus();
+  });
+  return tabs;
+}
+
 /** The run's tabs. The tables of a tab once opened stay loaded while the run is shown. */
 function RunTabs({
   model,
   run,
   tab,
   onTab,
-}: Pick<WorkspaceProps, "model" | "onTab" | "run" | "tab">): ReactElement | null {
+  onLaunch,
+}: Pick<WorkspaceProps, "model" | "onLaunch" | "onTab" | "run" | "tab">): ReactElement | null {
   const spec = model.view_spec;
   const current = spec.views.find(({ id }) => id === tab) ?? spec.views[0];
   const [opened, setOpened] = useState<readonly string[]>([]);
+  const tabs = useTableSearch();
   if (current === undefined) {
     return null;
   }
@@ -60,7 +76,7 @@ function RunTabs({
       .flatMap((view) => view.panels.map((panel) => panel.dataset)),
   );
   return (
-    <>
+    <div ref={tabs}>
       <HeldDatasets datasets={[...held]} runId={run.id} />
       <Tabs
         onValueChange={(next) => {
@@ -80,11 +96,18 @@ function RunTabs({
         </TabsList>
         {spec.views.map((view) => (
           <TabsContent key={view.id} value={view.id}>
-            <TabView run={run} spec={spec} tab={view} />
+            <TabView
+              onTweak={() => {
+                onLaunch("replay");
+              }}
+              run={run}
+              spec={spec}
+              tab={view}
+            />
           </TabsContent>
         ))}
       </Tabs>
-    </>
+    </div>
   );
 }
 
@@ -116,7 +139,6 @@ function Workspace(props: WorkspaceProps): ReactElement {
   return (
     <Page
       actions={<RunActions modelId={spec.model_id} onLaunch={onLaunch} run={run} />}
-      description={spec.summary}
       meta={
         <>
           <ModelBadges direction={spec.direction} mandate={spec.mandate} />
@@ -136,7 +158,14 @@ function Workspace(props: WorkspaceProps): ReactElement {
         runs={runs}
       />
       <RunProgress noun={noun} run={run} />
-      <RunAlerts noun={noun} onInspect={setInspected} run={run} />
+      <RunAlerts
+        noun={noun}
+        onInspect={setInspected}
+        onTweak={() => {
+          onLaunch(run.has_results ? "replay" : "clone");
+        }}
+        run={run}
+      />
       {run.has_results ? (
         <>
           <KpiStrip kpis={run.kpis} />

@@ -1,4 +1,5 @@
-/* What can be done from a run: start another, solve it again, sweep a param, compare it, trade it or take it away. */
+/* What can be done from a run. In the page's header: trade it, solve it again or start another. Beside the run's name:
+ * sweep a param from it, compare it or take it away. */
 
 import {
   Button,
@@ -25,19 +26,20 @@ interface RunActionsProps {
   readonly onLaunch: (mode: LaunchMode) => void;
 }
 
-function SolvedActions({
-  modelId,
-  run,
-}: {
+interface SolvedRunProps {
   readonly modelId: string;
   readonly run: RunDetail;
-}): ReactElement {
+}
+
+/** What else to look at from a solved run. */
+function RunLinks({ modelId, run }: SolvedRunProps): ReactElement {
   return (
-    <>
+    <span className="ml-auto flex items-center gap-2">
       <ButtonLink
         render={
           <Link params={{ modelId }} search={{ base: run.id }} to="/models/$modelId/sweeps" />
         }
+        size="sm"
         variant="outline"
       >
         Sweep
@@ -46,19 +48,10 @@ function SolvedActions({
         render={
           <Link params={{ modelId }} search={{ compare: run.id }} to="/models/$modelId/diff" />
         }
+        size="sm"
         variant="outline"
       >
         Compare
-      </ButtonLink>
-      <ButtonLink
-        render={
-          <Link params={{ modelId, runId: run.id }} to="/models/$modelId/runs/$runId/blotter" />
-        }
-        variant="outline"
-      >
-        <span>
-          Blotter (<Num value={run.proposal_count} />)
-        </span>
       </ButtonLink>
       <ButtonLink
         render={
@@ -68,19 +61,34 @@ function SolvedActions({
             href={snapshotHref(run.id)}
           />
         }
-        size="icon"
+        size="icon-sm"
         variant="outline"
       >
         <DownloadIcon />
       </ButtonLink>
-    </>
+    </span>
+  );
+}
+
+function BlotterLink({ modelId, run }: SolvedRunProps): ReactElement {
+  return (
+    <ButtonLink
+      render={
+        <Link params={{ modelId, runId: run.id }} to="/models/$modelId/runs/$runId/blotter" />
+      }
+      variant="outline"
+    >
+      <span>
+        Blotter (<Num value={run.proposal_count} />)
+      </span>
+    </ButtonLink>
   );
 }
 
 function RunActions({ modelId, run, onLaunch }: RunActionsProps): ReactElement {
   return (
     <>
-      {run?.has_results === true ? <SolvedActions modelId={modelId} run={run} /> : null}
+      {run?.has_results === true ? <BlotterLink modelId={modelId} run={run} /> : null}
       {run === undefined ? null : (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" />}>
@@ -126,4 +134,4 @@ function RunActions({ modelId, run, onLaunch }: RunActionsProps): ReactElement {
   );
 }
 
-export { RunActions };
+export { RunActions, RunLinks };

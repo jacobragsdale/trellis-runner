@@ -18,7 +18,25 @@ DATASETS: tuple[DatasetSpec, ...] = (
     b.dataset("risk_shock", "Risk by day", "one row per account and day", ShockView, key=("day",)),
     COMPLIANCE,
 )
-PANELS = b.Panels(DATASETS)
+PANELS = b.Panels(
+    DATASETS,
+    short={
+        "prior_rating": "Was",
+        "held_usd": "Held",
+        "face_usd": "To sell",
+        "first_day_usd": "Today",
+        "last_day": "Last day",
+        "volume_days": "ADV days",
+        "impact_usd": "Impact",
+        "cost_pct": "Cost",
+        "cost_usd": "Cost in $",
+        "exit_usd": "To sell",
+        "exit_weight": "Share",
+        "proceeds_usd": "Proceeds",
+        "average_day": "Avg. day",
+        "worst_dts_drop": "Worst day",
+    },
+)
 SOLD = "exit_usd"
 BY_URGENCY = {"urgency": URGENCIES}
 URGENCY_BADGE = b.badges({"Restricted": "negative", "Fallen angel": "negative", "Watchlist": "warning", "Over issuer cap": "info"})
@@ -72,8 +90,16 @@ def view_spec(params: type[BaseModel]) -> ViewSpec:
             b.kpi("first_day_usd", "Sold today", b.USD_MILLIONS, help="The first day of the schedule, which is what goes to the desk now."),
             b.kpi("cost_pct", "Cost of the exits", b.bps(0), "down", weight=SOLD, reference=b.limit_param("max_cost_pct", "Cap"), help="The bid-ask spread and the market impact."),
             b.kpi("average_day", "Average day sold", b.number(1), "down", weight=SOLD),
-            b.kpi("worst_dts_drop", "Most credit risk shed in a day", b.percent(1), "down", rollup="max", reference=b.limit_param("max_dts_drop_pct", "Cap")),
-            b.kpi("dts_after", "Credit risk after", b.number(0), weight="account_usd", reference=b.limit_metric("dts_before", "Before", "at_most")),
+            b.kpi(
+                "worst_dts_drop",
+                "Largest daily risk cut",
+                b.percent(1),
+                "down",
+                rollup="max",
+                reference=b.limit_param("max_dts_drop_pct", "Cap"),
+                help="The most of an account's credit risk that leaves in one day.",
+            ),
+            b.kpi("dts_after", "Credit risk after", b.number(0), weight="account_usd", reference=b.before("dts_before"), help="Duration times spread, in basis points."),
         ),
         datasets=DATASETS,
         views=_tabs(),
@@ -173,7 +199,7 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "Proceeds by day",
             "exit_schedule",
             b.bars("day", b.total("proceeds_usd", fmt=b.DOLLARS_M), split_by="urgency", stacked=True, orders=BY_URGENCY),
-            subtitle="Restricted issuers leave first. A long tail is a bond whose volume limits the pace.",
+            subtitle="Restricted issuers go first. A long tail is a thinly traded bond.",
             span=7,
             layout_label="By urgency",
             variants={
@@ -197,15 +223,17 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "proposals",
             b.table(
                 (
-                    "portfolio_id", "issuer_name", "urgency", "sector", "rating", "prior_rating", "coupon", "maturity_date", "held_usd", "face_usd", "first_day_usd", "last_day",
-                    "volume_days", "limit_price", "net_money_usd", "cost_usd", "impact_usd", "cost_pct",
+                    "portfolio_id", "issuer_name", "bond_id", "urgency", "sector", "rating", "prior_rating", "coupon", "maturity_date", "held_usd", "face_usd", "first_day_usd",
+                    "last_day", "volume_days", "limit_price", "net_money_usd", "cost_usd", "impact_usd", "cost_pct",
                 ),
                 pinned=("portfolio_id", "issuer_name"),
                 sort=("urgency", "-net_money_usd"),
                 cells={"urgency": URGENCY_BADGE, "volume_days": b.BAR, "cost_pct": b.HEAT},
                 totals=("net_money_usd", "cost_usd", "impact_usd"),
                 orders=BY_URGENCY | {"rating": RATINGS, "prior_rating": RATINGS},
+                dollars=b.DOLLARS_K, widths={"urgency": 172},
             ),
+            brief=("portfolio_id", "issuer_name", "bond_id", "urgency", "rating", "face_usd", "first_day_usd", "last_day", "cost_pct"),
             span=12,
             height="lg",
             row_key="proposal_id",
@@ -235,7 +263,15 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "size_map",
             "Cost against size",
             "proposals",
-            b.dots("volume_days", "cost_pct", id="proposal_id", series="urgency", size="net_money_usd", tooltip=("portfolio_id", "issuer_name", "rating", "last_day")),
+            b.dots(
+                "volume_days",
+                "cost_pct",
+                id="proposal_id",
+                series="urgency",
+                orders=BY_URGENCY,
+                size="net_money_usd",
+                tooltip=("portfolio_id", "issuer_name", "rating", "last_day"),
+            ),
             subtitle="Exits far to the right are many days of volume, and need the most patience.",
             span=7,
         ),
@@ -249,6 +285,7 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
                 sort=("-exit_weight",),
                 cells={"exit_weight": b.BAR, "cost_pct": b.HEAT},
                 totals=("exit_usd", "proceeds_usd"),
+                dollars=b.DOLLARS_M,
             ),
             span=12,
             row_key="portfolio_id",
@@ -265,7 +302,7 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "risk_shock",
             b.lines("day", "dts_left", series="portfolio_id"),
             subtitle="Duration times spread, as a share of where each account began. A cliff is a shock.",
-            span=7,
+            span=6,
             layout_label="Credit risk",
             variants={
                 "Spread duration": b.lines("day", "spread_duration", series="portfolio_id"),
@@ -278,10 +315,15 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "Still to sell, by day",
             "risk_shock",
             b.pivot(
-                ("day",), (b.total("sold_usd", fmt=b.DOLLARS_M), b.total("left_usd", fmt=b.DOLLARS_M), b.average("dts_left", fmt=b.PCT1), b.average("cash_weight", fmt=b.PCT1))
+                ("day",),
+                (
+                    b.total("sold_usd", "Sold", fmt=b.DOLLARS_M),
+                    b.total("left_usd", "Left", fmt=b.DOLLARS_M),
+                    b.average("dts_left", title="Risk left", fmt=b.PCT1),
+                    b.average("cash_weight", title="Cash", fmt=b.PCT1),
+                ),
             ),
-            span=5,
-            height="lg",
+            span=6,
         ),
         PANELS.compliance(),
     )

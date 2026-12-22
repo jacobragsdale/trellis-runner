@@ -47,6 +47,11 @@ def test_two_presets_of_every_model_compare(api: Api, run_of: RunOf, model_id: s
     assert table["change_type"].to_pylist() == [trade["change_type"] for trade in trades]
     assert table["delta_face_usd"].to_pylist() == pytest.approx([trade["delta_face_usd"] for trade in trades])
     assert table.schema.field("compare_face_usd").metadata[b"basis.format"] == table.schema.field("base_face_usd").metadata[b"basis.format"]
+    for name in (name for name in spec.diff.trade_diff_columns if name in table.schema.names and name not in spec.diff.trade_key):
+        said = [tuple(side[name] for side in (trade["base"], trade["compare"]) if side is not None) for trade in trades]
+        assert table[name].to_pylist() == [" → ".join(dict.fromkeys(found)) for found in said], "text is shown once, unless it changed"
+    assert "issuer_name" in table.schema.names
+    assert "base_issuer_name" not in table.schema.names
     breakdown = api.table("/diffs/analysis", **runs, kind="breakdown")
     assert breakdown["delta"].to_pylist() == [row["delta"] for row in diff["breakdown_diffs"]]
     assert breakdown.schema.names == [spec.diff.dimension_column, "base_value", "compare_value", "delta"]

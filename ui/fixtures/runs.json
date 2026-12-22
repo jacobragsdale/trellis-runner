@@ -57,7 +57,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "",
@@ -65,102 +66,113 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "book_yield",
-              "label": "New-money book yield",
+              "label": "New-money yield",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
-              "help": "",
+              "help": "Book yield of the purchases, beside the whole account's before them.",
               "value": 0.04743261171128313,
-              "reference_label": "Account now",
-              "reference_comparison": "at_least",
+              "reference_label": "Book was",
+              "reference_comparison": "was",
               "reference_value": 0.04005045165765822,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": 0.007382160053624909
             },
             {
               "key": "spread_over_crediting",
-              "label": "Over the crediting rate",
+              "label": "Spread to crediting",
               "format": {
                 "kind": "bps",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "",
+              "help": "Book yield over the rate credited to policies.",
               "value": 0.012483772602926038,
               "reference_label": "Hurdle",
               "reference_comparison": "at_least",
               "reference_value": 0.008,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "return_on_capital",
-              "label": "Return on C-1 capital",
+              "label": "Return on capital",
               "format": {
                 "kind": "percent",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "Spread over the crediting rate, less expected loss, per dollar of capital.",
+              "help": "Spread over the crediting rate, less expected loss, per dollar of C-1 capital.",
               "value": 0.8656711472696231,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "new_c1_pct",
-              "label": "C-1 charge on new money",
+              "label": "New-money C-1",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
-              "help": "",
+              "help": "The capital charge on what is bought, as a share of it.",
               "value": 0.004172798811161486,
               "reference_label": "Ceiling",
               "reference_comparison": "at_most",
               "reference_value": 0.0045,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "duration_gap",
-              "label": "Duration gap to policies",
+              "label": "Duration gap",
               "format": {
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "target_zero",
-              "help": "",
+              "help": "The assets' duration less the policies'.",
               "value": 0.4342357341584795,
               "reference_label": "Band",
               "reference_comparison": "at_most",
               "reference_value": 0.6,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:47:03.280979Z",
-          "started_at": "2026-12-22T07:47:03.290884Z",
-          "finished_at": "2026-12-22T07:47:03.989668Z",
-          "seconds": 0.698784
+          "created_at": "2026-12-22T08:40:42.144452Z",
+          "started_at": "2026-12-22T08:40:42.144824Z",
+          "finished_at": "2026-12-22T08:40:42.657660Z",
+          "seconds": 0.512836
         },
         {
           "id": 13,
@@ -201,7 +213,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "",
@@ -209,16 +222,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "fill_ratio",
-              "label": "Filled of what was asked",
+              "label": "Asks filled",
               "format": {
                 "kind": "percent",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "Of what each account would buy with the offers to itself, the share it got.",
@@ -226,7 +241,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "contested_offers",
@@ -235,7 +251,8 @@
                 "kind": "integer",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "Offers a shared wave asked more of than there was.",
@@ -243,16 +260,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "net_gain_bps",
-              "label": "Return gained, net of cost",
+              "label": "Net return gained",
               "format": {
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -260,7 +279,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "tracking_error",
@@ -269,42 +289,46 @@
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
               "value": 0.0002198326678369873,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 0.003360392054151149,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -0.003140559386314162
             },
             {
               "key": "dts_ratio",
-              "label": "Credit risk to benchmark",
+              "label": "Credit risk ratio",
               "format": {
                 "kind": "ratio",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
-              "help": "",
+              "help": "Duration times spread, over the benchmark's.",
               "value": 0.9921683961657435,
               "reference_label": "Before",
-              "reference_comparison": "equal",
+              "reference_comparison": "was",
               "reference_value": 0.7420771163974843,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": 0.2500912797682592
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:47:02.288816Z",
-          "started_at": "2026-12-22T07:47:02.298588Z",
-          "finished_at": "2026-12-22T07:47:03.268688Z",
-          "seconds": 0.9701
+          "created_at": "2026-12-22T08:40:41.447164Z",
+          "started_at": "2026-12-22T08:40:41.447753Z",
+          "finished_at": "2026-12-22T08:40:42.143863Z",
+          "seconds": 0.69611
         },
         {
           "id": 12,
@@ -340,7 +364,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -348,24 +373,27 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "expected_return",
-              "label": "Expected return, 12 months",
+              "label": "12-month return",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
-              "help": "Yield and roll-down, less expected credit loss and buying cost.",
+              "help": "Expected over a year. Yield and roll-down, less expected credit loss and buying cost.",
               "value": 0.04582424772141383,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "purchase_oas",
@@ -374,7 +402,8 @@
                 "kind": "bps",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -382,7 +411,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "tracking_error",
@@ -391,15 +421,17 @@
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "Yearly volatility from key-rate gaps.",
               "value": 0.0009103578301515083,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 0.01027130052197351,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -0.009360942691822001
             },
             {
               "key": "duration_gap",
@@ -408,7 +440,8 @@
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "target_zero",
               "help": "",
@@ -416,34 +449,37 @@
               "reference_label": "Band",
               "reference_comparison": "at_most",
               "reference_value": 0.2,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "dts_ratio",
-              "label": "Credit risk to benchmark",
+              "label": "Credit risk ratio",
               "format": {
                 "kind": "ratio",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
-              "help": "",
+              "help": "Duration times spread, over the benchmark's.",
               "value": 0.9435261442524331,
               "reference_label": "Cap",
               "reference_comparison": "at_most",
               "reference_value": 1.2,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:47:00.886406Z",
-          "started_at": "2026-12-22T07:47:00.896098Z",
-          "finished_at": "2026-12-22T07:47:02.272867Z",
-          "seconds": 1.376769
+          "created_at": "2026-12-22T08:40:40.461992Z",
+          "started_at": "2026-12-22T08:40:40.462546Z",
+          "finished_at": "2026-12-22T08:40:41.446224Z",
+          "seconds": 0.983678
         },
         {
           "id": 11,
@@ -483,7 +519,8 @@
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
               "help": "What a taxable bond would have to yield to leave as much after tax.",
@@ -491,7 +528,8 @@
               "reference_label": "Floor",
               "reference_comparison": "at_least",
               "reference_value": 0.03,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "invested_usd",
@@ -500,7 +538,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -508,7 +547,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "effective_duration",
@@ -517,7 +557,8 @@
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "Call-adjusted, across every client.",
@@ -525,7 +566,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "in_state_pct",
@@ -534,7 +576,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "The share whose interest the client's own state exempts too.",
@@ -542,7 +585,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "max_rung_drift_pct",
@@ -551,7 +595,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
@@ -559,34 +604,37 @@
               "reference_label": "Limit",
               "reference_comparison": "at_most",
               "reference_value": 0.4,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "annual_income_usd",
-              "label": "Tax-exempt income a year",
+              "label": "Tax-exempt income",
               "format": {
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "",
+              "help": "What the ladders pay in a year, free of federal tax.",
               "value": 52930550.0,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:55.185384Z",
-          "started_at": "2026-12-22T07:46:55.195345Z",
-          "finished_at": "2026-12-22T07:47:00.874535Z",
-          "seconds": 5.67919
+          "created_at": "2026-12-22T08:40:36.365868Z",
+          "started_at": "2026-12-22T08:40:36.366228Z",
+          "finished_at": "2026-12-22T08:40:40.461032Z",
+          "seconds": 4.094804
         },
         {
           "id": 10,
@@ -626,20 +674,22 @@
           "kpis": [
             {
               "key": "income_change_usd",
-              "label": "Added income, a year",
+              "label": "Added income",
               "format": {
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "Yield bought less yield sold, and what the IMR returns or takes.",
+              "help": "A year's. Yield bought less yield sold, and what the IMR returns or takes.",
               "value": 6465495.154011338,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "book_yield",
@@ -648,15 +698,17 @@
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
               "help": "",
               "value": 0.04084065746186211,
               "reference_label": "Before",
-              "reference_comparison": "at_least",
+              "reference_comparison": "was",
               "reference_value": 0.039872062308315026,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": 0.0009685951535470805
             },
             {
               "key": "imr_change_usd",
@@ -665,7 +717,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "Interest-related gains less losses.",
@@ -673,7 +726,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "avr_change_usd",
@@ -682,7 +736,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "Credit-related gains less losses, which surplus bears.",
@@ -690,7 +745,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "c1_budget_used",
@@ -699,7 +755,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
@@ -707,34 +764,37 @@
               "reference_label": "Ceiling",
               "reference_comparison": "at_most",
               "reference_value": 1.0,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "surplus_at_risk",
-              "label": "Surplus at risk, 100 bp",
+              "label": "Surplus at risk",
               "format": {
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
-              "help": "",
+              "help": "The share of surplus a parallel move of 100 bp would take.",
               "value": 0.0486995480693786,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 0.08867056479841243,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -0.039971016729033824
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:54.347495Z",
-          "started_at": "2026-12-22T07:46:54.357695Z",
-          "finished_at": "2026-12-22T07:46:55.168172Z",
-          "seconds": 0.810477
+          "created_at": "2026-12-22T08:40:35.762558Z",
+          "started_at": "2026-12-22T08:40:35.762987Z",
+          "finished_at": "2026-12-22T08:40:36.365232Z",
+          "seconds": 0.602245
         },
         {
           "id": 9,
@@ -774,7 +834,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "",
@@ -782,102 +843,113 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "book_yield",
-              "label": "New-money book yield",
+              "label": "New-money yield",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
-              "help": "",
+              "help": "Book yield of the purchases, beside the whole account's before them.",
               "value": 0.04852263319729595,
-              "reference_label": "Account now",
-              "reference_comparison": "at_least",
+              "reference_label": "Book was",
+              "reference_comparison": "was",
               "reference_value": 0.04005047869693866,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": 0.008472154500357293
             },
             {
               "key": "spread_over_crediting",
-              "label": "Over the crediting rate",
+              "label": "Spread to crediting",
               "format": {
                 "kind": "bps",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "",
+              "help": "Book yield over the rate credited to policies.",
               "value": 0.01357389502814484,
               "reference_label": "Hurdle",
               "reference_comparison": "at_least",
               "reference_value": 0.008,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "return_on_capital",
-              "label": "Return on C-1 capital",
+              "label": "Return on capital",
               "format": {
                 "kind": "percent",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "Spread over the crediting rate, less expected loss, per dollar of capital.",
+              "help": "Spread over the crediting rate, less expected loss, per dollar of C-1 capital.",
               "value": 0.7549805386804898,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "new_c1_pct",
-              "label": "C-1 charge on new money",
+              "label": "New-money C-1",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
-              "help": "",
+              "help": "The capital charge on what is bought, as a share of it.",
               "value": 0.005619420577359146,
               "reference_label": "Ceiling",
               "reference_comparison": "at_most",
               "reference_value": 0.0075,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "duration_gap",
-              "label": "Duration gap to policies",
+              "label": "Duration gap",
               "format": {
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "target_zero",
-              "help": "",
+              "help": "The assets' duration less the policies'.",
               "value": 0.4325839330800778,
               "reference_label": "Band",
               "reference_comparison": "at_most",
               "reference_value": 0.6,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:53.660103Z",
-          "started_at": "2026-12-22T07:46:53.669704Z",
-          "finished_at": "2026-12-22T07:46:54.300037Z",
-          "seconds": 0.630333
+          "created_at": "2026-12-22T08:40:35.270453Z",
+          "started_at": "2026-12-22T08:40:35.270897Z",
+          "finished_at": "2026-12-22T08:40:35.738410Z",
+          "seconds": 0.467513
         },
         {
           "id": 8,
@@ -920,7 +992,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -928,7 +1001,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "hedge_ratio",
@@ -937,7 +1011,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "The assets' dollar duration over the liability's.",
@@ -945,24 +1020,27 @@
               "reference_label": "Glide path",
               "reference_comparison": "equal",
               "reference_value": 0.7741349194254068,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "funded_volatility",
-              "label": "Funded status volatility",
+              "label": "Funded volatility",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
-              "help": "A year's move from rates alone.",
+              "help": "A year's move in the funded status from rates alone.",
               "value": 0.012859481330616915,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 0.014147305010306248,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -0.001287823679689333
             },
             {
               "key": "surplus_duration_gap",
@@ -971,7 +1049,8 @@
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "target_zero",
               "help": "",
@@ -979,51 +1058,56 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "credit_carry",
-              "label": "Carry over Treasuries",
+              "label": "Credit carry",
               "format": {
                 "kind": "bps",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "Spread less expected loss, over the matching portfolio.",
+              "help": "Spread over Treasuries less expected loss, on the matching portfolio.",
               "value": 0.0029234571350286137,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "matching_yield",
-              "label": "Matching portfolio yield",
+              "label": "Matching yield",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
               "help": "",
               "value": 0.045082333831762585,
               "reference_label": "Before",
-              "reference_comparison": "at_least",
+              "reference_comparison": "was",
               "reference_value": 0.04397347013555056,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": 0.0011088636962120271
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:51.168176Z",
-          "started_at": "2026-12-22T07:46:51.178313Z",
-          "finished_at": "2026-12-22T07:46:53.615117Z",
-          "seconds": 2.436804
+          "created_at": "2026-12-22T08:40:33.469981Z",
+          "started_at": "2026-12-22T08:40:33.470700Z",
+          "finished_at": "2026-12-22T08:40:35.245532Z",
+          "seconds": 1.774832
         },
         {
           "id": 7,
@@ -1064,7 +1148,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "",
@@ -1072,16 +1157,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "fill_ratio",
-              "label": "Filled of what was asked",
+              "label": "Asks filled",
               "format": {
                 "kind": "percent",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "Of what each account would buy with the offers to itself, the share it got.",
@@ -1089,7 +1176,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "contested_offers",
@@ -1098,7 +1186,8 @@
                 "kind": "integer",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "Offers a shared wave asked more of than there was.",
@@ -1106,16 +1195,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "net_gain_bps",
-              "label": "Return gained, net of cost",
+              "label": "Net return gained",
               "format": {
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -1123,7 +1214,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "tracking_error",
@@ -1132,42 +1224,46 @@
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
               "value": 0.0002588747385378964,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 0.003360392054151149,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -0.003101517315613253
             },
             {
               "key": "dts_ratio",
-              "label": "Credit risk to benchmark",
+              "label": "Credit risk ratio",
               "format": {
                 "kind": "ratio",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
-              "help": "",
+              "help": "Duration times spread, over the benchmark's.",
               "value": 1.0004870516262616,
               "reference_label": "Before",
-              "reference_comparison": "equal",
+              "reference_comparison": "was",
               "reference_value": 0.7420771163974843,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": 0.2584099352287773
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:49.972092Z",
-          "started_at": "2026-12-22T07:46:49.981502Z",
-          "finished_at": "2026-12-22T07:46:51.129082Z",
-          "seconds": 1.14758
+          "created_at": "2026-12-22T08:40:32.582350Z",
+          "started_at": "2026-12-22T08:40:32.583054Z",
+          "finished_at": "2026-12-22T08:40:33.447626Z",
+          "seconds": 0.864572
         },
         {
           "id": 6,
@@ -1207,7 +1303,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "",
@@ -1215,7 +1312,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "first_day_usd",
@@ -1224,7 +1322,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "The first day of the schedule, which is what goes to the desk now.",
@@ -1232,7 +1331,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "cost_pct",
@@ -1241,7 +1341,8 @@
                 "kind": "bps",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "The bid-ask spread and the market impact.",
@@ -1249,7 +1350,8 @@
               "reference_label": "Cap",
               "reference_comparison": "at_most",
               "reference_value": 0.03,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "average_day",
@@ -1258,7 +1360,8 @@
                 "kind": "number",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
@@ -1266,24 +1369,27 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "worst_dts_drop",
-              "label": "Most credit risk shed in a day",
+              "label": "Largest daily risk cut",
               "format": {
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
-              "help": "",
+              "help": "The most of an account's credit risk that leaves in one day.",
               "value": 0.14992810255169453,
               "reference_label": "Cap",
               "reference_comparison": "at_most",
               "reference_value": 0.15,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "dts_after",
@@ -1292,25 +1398,27 @@
                 "kind": "number",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
-              "help": "",
+              "help": "Duration times spread, in basis points.",
               "value": 107.33304593975316,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 255.83205280178223,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -148.49900686202906
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:49.379878Z",
-          "started_at": "2026-12-22T07:46:49.390436Z",
-          "finished_at": "2026-12-22T07:46:49.921097Z",
-          "seconds": 0.530661
+          "created_at": "2026-12-22T08:40:32.152820Z",
+          "started_at": "2026-12-22T08:40:32.153554Z",
+          "finished_at": "2026-12-22T08:40:32.554471Z",
+          "seconds": 0.400917
         },
         {
           "id": 5,
@@ -1344,12 +1452,13 @@
           "kpis": [
             {
               "key": "net_gain_bps",
-              "label": "Return gained, net of cost",
+              "label": "Net return gained",
               "format": {
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "up",
               "help": "A year's change in yield, roll-down and expected loss, less trading cost.",
@@ -1357,24 +1466,27 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "return_after",
-              "label": "Expected return, 12 months",
+              "label": "12-month return",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
-              "help": "",
+              "help": "Expected over a year on an unchanged curve.",
               "value": 0.04634073515889263,
               "reference_label": "Before",
-              "reference_comparison": "at_least",
+              "reference_comparison": "was",
               "reference_value": 0.044326767472669,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": 0.002013967686223632
             },
             {
               "key": "tracking_error",
@@ -1383,15 +1495,17 @@
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
               "value": 0.0012101018461110056,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 0.0067921145558658275,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -0.005582012709754822
             },
             {
               "key": "turnover_pct",
@@ -1400,7 +1514,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
@@ -1408,24 +1523,27 @@
               "reference_label": "Cap",
               "reference_comparison": "at_most",
               "reference_value": 0.2,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "dts_ratio",
-              "label": "Credit risk to benchmark",
+              "label": "Credit risk ratio",
               "format": {
                 "kind": "ratio",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
-              "help": "",
+              "help": "Duration times spread, over the benchmark's.",
               "value": 1.3288971093087547,
               "reference_label": "Cap",
               "reference_comparison": "at_most",
               "reference_value": 1.5,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "cost_usd",
@@ -1434,7 +1552,8 @@
                 "kind": "currency",
                 "decimals": 1,
                 "abbreviate": "thousands",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
@@ -1442,17 +1561,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:47.808300Z",
-          "started_at": "2026-12-22T07:46:47.818253Z",
-          "finished_at": "2026-12-22T07:46:49.345481Z",
-          "seconds": 1.527228
+          "created_at": "2026-12-22T08:40:30.839642Z",
+          "started_at": "2026-12-22T08:40:30.840084Z",
+          "finished_at": "2026-12-22T08:40:32.136107Z",
+          "seconds": 1.296023
         },
         {
           "id": 4,
@@ -1488,7 +1608,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -1496,24 +1617,27 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "expected_return",
-              "label": "Expected return, 12 months",
+              "label": "12-month return",
               "format": {
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
-              "help": "Yield and roll-down, less expected credit loss and buying cost.",
+              "help": "Expected over a year. Yield and roll-down, less expected credit loss and buying cost.",
               "value": 0.04811331977637851,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "purchase_oas",
@@ -1522,7 +1646,8 @@
                 "kind": "bps",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -1530,7 +1655,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "tracking_error",
@@ -1539,15 +1665,17 @@
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "Yearly volatility from key-rate gaps.",
               "value": 0.002136084974038095,
               "reference_label": "Before",
-              "reference_comparison": "at_most",
+              "reference_comparison": "was",
               "reference_value": 0.01027130052197351,
-              "reference_status": "pass"
+              "reference_status": null,
+              "reference_delta": -0.008135215547935415
             },
             {
               "key": "duration_gap",
@@ -1556,7 +1684,8 @@
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "target_zero",
               "help": "",
@@ -1564,34 +1693,37 @@
               "reference_label": "Band",
               "reference_comparison": "at_most",
               "reference_value": 0.35,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "dts_ratio",
-              "label": "Credit risk to benchmark",
+              "label": "Credit risk ratio",
               "format": {
                 "kind": "ratio",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
-              "help": "",
+              "help": "Duration times spread, over the benchmark's.",
               "value": 1.1880839608484157,
               "reference_label": "Cap",
               "reference_comparison": "at_most",
               "reference_value": 1.5,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:47.034529Z",
-          "started_at": "2026-12-22T07:46:47.044940Z",
-          "finished_at": "2026-12-22T07:46:47.774826Z",
-          "seconds": 0.729886
+          "created_at": "2026-12-22T08:40:30.098481Z",
+          "started_at": "2026-12-22T08:40:30.099181Z",
+          "finished_at": "2026-12-22T08:40:30.816719Z",
+          "seconds": 0.717538
         },
         {
           "id": 3,
@@ -1627,7 +1759,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "",
@@ -1635,7 +1768,8 @@
               "reference_label": "Needed",
               "reference_comparison": "at_least",
               "reference_value": 5916000.0,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "tax_usd",
@@ -1644,7 +1778,8 @@
                 "kind": "currency",
                 "decimals": 1,
                 "abbreviate": "thousands",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "Negative where losses save more tax than the gains owe.",
@@ -1652,7 +1787,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "tax_avoided_usd",
@@ -1661,7 +1797,8 @@
                 "kind": "currency",
                 "decimals": 1,
                 "abbreviate": "thousands",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "Beside selling the same share of every lot.",
@@ -1669,7 +1806,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "total_cost_bps",
@@ -1678,15 +1816,17 @@
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
               "value": 0.0019882467295378498,
-              "reference_label": "Review above",
+              "reference_label": "Soft cap",
               "reference_comparison": "at_most",
               "reference_value": 0.06,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "rung_drift_pct",
@@ -1695,15 +1835,17 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
               "value": 0.07167381504084694,
-              "reference_label": "Warn above",
+              "reference_label": "Soft cap",
               "reference_comparison": "at_most",
               "reference_value": 0.25,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "overshoot_usd",
@@ -1712,7 +1854,8 @@
                 "kind": "currency",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "target_zero",
               "help": "",
@@ -1720,17 +1863,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:46.370964Z",
-          "started_at": "2026-12-22T07:46:46.381149Z",
-          "finished_at": "2026-12-22T07:46:46.999762Z",
-          "seconds": 0.618613
+          "created_at": "2026-12-22T08:40:29.433477Z",
+          "started_at": "2026-12-22T08:40:29.434171Z",
+          "finished_at": "2026-12-22T08:40:30.072908Z",
+          "seconds": 0.638737
         },
         {
           "id": 2,
@@ -1770,7 +1914,8 @@
                 "kind": "currency",
                 "decimals": 1,
                 "abbreviate": "thousands",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "Tax saved and losses carried forward, less trading cost.",
@@ -1778,16 +1923,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "alpha_bps",
-              "label": "Tax alpha on assets",
+              "label": "Alpha on assets",
               "format": {
                 "kind": "bps",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -1795,7 +1942,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "short_loss_usd",
@@ -1804,7 +1952,8 @@
                 "kind": "currency",
                 "decimals": 1,
                 "abbreviate": "thousands",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "These offset gains taxed at the highest rate.",
@@ -1812,7 +1961,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "long_loss_usd",
@@ -1821,7 +1971,8 @@
                 "kind": "currency",
                 "decimals": 1,
                 "abbreviate": "thousands",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "",
@@ -1829,7 +1980,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "harvested_pct",
@@ -1838,7 +1990,8 @@
                 "kind": "percent",
                 "decimals": 0,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "The share of harvestable losses taken.",
@@ -1846,7 +1999,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "turnover_pct",
@@ -1855,7 +2009,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
@@ -1863,7 +2018,8 @@
               "reference_label": "Cap",
               "reference_comparison": "at_most",
               "reference_value": 0.4,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "duration_change",
@@ -1872,7 +2028,8 @@
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": true
+                "signed": true,
+                "change_in": "points"
               },
               "good": "target_zero",
               "help": "",
@@ -1880,17 +2037,18 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:45.916071Z",
-          "started_at": "2026-12-22T07:46:45.925394Z",
-          "finished_at": "2026-12-22T07:46:46.335003Z",
-          "seconds": 0.409609
+          "created_at": "2026-12-22T08:40:28.961137Z",
+          "started_at": "2026-12-22T08:40:28.961862Z",
+          "finished_at": "2026-12-22T08:40:29.414629Z",
+          "seconds": 0.452767
         },
         {
           "id": 1,
@@ -1930,7 +2088,8 @@
                 "kind": "percent",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "bps"
               },
               "good": "up",
               "help": "What a taxable bond would have to yield to leave as much after tax.",
@@ -1938,7 +2097,8 @@
               "reference_label": "Floor",
               "reference_comparison": "at_least",
               "reference_value": 0.03,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "invested_usd",
@@ -1947,7 +2107,8 @@
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "",
@@ -1955,7 +2116,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "effective_duration",
@@ -1964,7 +2126,8 @@
                 "kind": "years",
                 "decimals": 2,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "neutral",
               "help": "Call-adjusted, across every client.",
@@ -1972,7 +2135,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "in_state_pct",
@@ -1981,7 +2145,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
               "help": "The share whose interest the client's own state exempts too.",
@@ -1989,7 +2154,8 @@
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             },
             {
               "key": "max_rung_drift_pct",
@@ -1998,7 +2164,8 @@
                 "kind": "percent",
                 "decimals": 1,
                 "abbreviate": null,
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "down",
               "help": "",
@@ -2006,34 +2173,37 @@
               "reference_label": "Limit",
               "reference_comparison": "at_most",
               "reference_value": 0.4,
-              "reference_status": "pass"
+              "reference_status": "pass",
+              "reference_delta": null
             },
             {
               "key": "annual_income_usd",
-              "label": "Tax-exempt income a year",
+              "label": "Tax-exempt income",
               "format": {
                 "kind": "currency",
                 "decimals": 2,
                 "abbreviate": "millions",
-                "signed": false
+                "signed": false,
+                "change_in": "points"
               },
               "good": "up",
-              "help": "",
+              "help": "What the ladders pay in a year, free of federal tax.",
               "value": 54627162.5,
               "reference_label": null,
               "reference_comparison": null,
               "reference_value": null,
-              "reference_status": null
+              "reference_status": null,
+              "reference_delta": null
             }
           ],
           "parent_run_id": null,
           "sweep_id": null,
           "variant_index": null,
           "has_results": true,
-          "created_at": "2026-12-22T07:46:41.102924Z",
-          "started_at": "2026-12-22T07:46:41.113862Z",
-          "finished_at": "2026-12-22T07:46:45.883249Z",
-          "seconds": 4.769387
+          "created_at": "2026-12-22T08:40:24.309884Z",
+          "started_at": "2026-12-22T08:40:24.310800Z",
+          "finished_at": "2026-12-22T08:40:28.935662Z",
+          "seconds": 4.624862
         }
       ]
     }

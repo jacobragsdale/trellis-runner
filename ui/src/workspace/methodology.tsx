@@ -28,6 +28,7 @@ function Methodology({ model }: { readonly model: ModelDetail }): ReactElement {
         <PopoverHeader>
           <PopoverTitle>{spec.title}</PopoverTitle>
         </PopoverHeader>
+        <p className="text-sm font-medium">{spec.summary}</p>
         <p className="text-sm">{spec.methodology}</p>
         <div className="flex flex-wrap gap-1.5">
           {capabilitiesOf(summary).map((capability) => (

@@ -106,6 +106,11 @@ function inSentence(label: string): string {
   return /^[A-Z][a-z]/u.test(label) ? `${label.charAt(0).toLowerCase()}${label.slice(1)}` : label;
 }
 
+/** A run's code, for a run known only by its id: as the API writes it. */
+function runCode(id: number): string {
+  return `TS-${String(id).padStart(4, "0")}`;
+}
+
 export {
   changeLabels,
   changeTone,
@@ -115,6 +120,7 @@ export {
   mandateLabels,
   mandates,
   plural,
+  runCode,
   portfolioLabels,
   portfolioTones,
   ruleLabels,

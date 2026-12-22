@@ -1,7 +1,6 @@
 /* The form that starts a sweep. */
 
 import {
-  AmountInput,
   Button,
   Card,
   CardContent,
@@ -24,8 +23,9 @@ import type { ReactElement } from "react";
 
 import { useCreateSweep } from "#api/client.ts";
 import type { ParamFieldSpec, RunSummary, ViewSpec } from "#api/client.ts";
+import { AmountField, unreadable } from "#format/amount-field.tsx";
 import { plural } from "#format/labels.ts";
-import { paramText } from "#format/value-text.ts";
+import { entryText, paramText } from "#format/value-text.ts";
 import type { DraftValue } from "#launch/draft.ts";
 import { atPath } from "#launch/draft.ts";
 import { suffixesOf } from "#launch/suffixes.ts";
@@ -68,19 +68,23 @@ function OptionValues({ field, values, onChange }: ValuesProps): ReactElement {
 /** The numbers of a param that takes any. */
 function NumberValues({ field, values, onChange }: ValuesProps): ReactElement {
   const next = values.reduce((most, { id }) => (id > most ? id : most), 0) + 1;
+  const [unread] = values.flatMap(({ value }) =>
+    typeof value === "string" ? (unreadable(value, suffixesOf(field)) ?? []) : [],
+  );
   return (
     <div className="flex flex-wrap items-start gap-3">
       {values.map(({ id, value }, place) => (
-        <div className="flex w-40 items-start gap-1" key={id}>
-          <AmountInput
+        <div className="flex w-37 items-center gap-1" key={id}>
+          <AmountField
             aria-label={`Value ${String(place + 1)} of ${field.label}`}
             className="flex-1"
+            invalid={typeof value === "string"}
             onValueChange={(typed) => {
               onChange(values.map((held) => (held.id === id ? { id, value: typed } : held)));
             }}
-            size="sm"
             suffixes={suffixesOf(field)}
             value={typeof value === "boolean" ? null : value}
+            written={(amount) => entryText(amount, field.format)}
           />
           <Button
             aria-label={`Take value ${String(place + 1)} away`}
@@ -105,6 +109,11 @@ function NumberValues({ field, values, onChange }: ValuesProps): ReactElement {
         <PlusIcon data-icon="inline-start" />
         Add a value
       </Button>
+      {unread === undefined ? null : (
+        <p className="basis-full text-xs text-destructive" role="alert">
+          {unread}
+        </p>
+      )}
     </div>
   );
 }
@@ -232,7 +241,7 @@ function SweepForm({ spec, runs, baseId, onBase }: SweepFormProps): ReactElement
   const change = (changes: Partial<SweepPlan>): void => {
     setPlan((held) => ({ ...held, ...changes }));
   };
-  const reason = heldBack(plan, base?.id);
+  const reason = heldBack(spec, plan, base?.id);
   const count = plan.mode === "grid" ? plan.values.length : plan.presets.length;
   return (
     <Card size="sm">
@@ -246,7 +255,7 @@ function SweepForm({ spec, runs, baseId, onBase }: SweepFormProps): ReactElement
       <CardContent>
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-end gap-5">
-            <div className="flex w-80 flex-col gap-1.5">
+            <div className="flex w-96 flex-col gap-1.5">
               <Label htmlFor={id}>Run to start from</Label>
               <RunSelect id={id} onChange={onBase} runs={runs} value={base?.id} />
             </div>

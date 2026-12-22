@@ -1,51 +1,72 @@
 /* A chart panel: Parallax's Chart over one of the run's tables, in any of the perspectives its spec declares. */
 
 import { Chart, useView } from "@basis/ui/analytics";
-import type { ChartSelection, Dataset } from "@basis/ui/analytics";
+import type { ChartSelection, Dataset, LayoutInput } from "@basis/ui/analytics";
 import { useState } from "react";
 import type { ComponentProps, ReactElement } from "react";
 
 import type { ChartPanelSpec, Layout } from "#api/client.ts";
+import { inSentence } from "#format/labels.ts";
 import { columnLabel, firstPerspective, parallaxLayout, perspectivesOf } from "#spec/layouts.ts";
 
-import { filtersFor, narrowedBy } from "./cross-filter.ts";
+import { filtersFor, narrowedBy, partOf } from "./cross-filter.ts";
+import type { PanelFilter } from "./cross-filter.ts";
 import { PanelCard } from "./panel-card.tsx";
 import { PerspectiveSwitch } from "./perspective-switch.tsx";
 import { useRunDataset } from "./run-dataset.ts";
 import type { PanelProps } from "./types.ts";
 import { ValueMenu } from "./value-menu.tsx";
 
-/** The kinds whose marks stand for a group, which a click chooses. */
-const groupKinds: ReadonlySet<string> = new Set(["bar", "pie", "waterfall"]);
+/** The kinds whose marks stand for a group, which a click chooses, and what each mark is called. */
+const groupMarks: ReadonlyMap<string, "bar" | "slice"> = new Map([
+  ["bar", "bar"],
+  ["pie", "slice"],
+  ["waterfall", "bar"],
+]);
 
-/** Whether a click on one of the layout's marks chooses a value of `column`. */
-function clickChooses({ chart, group_by: groups }: Layout, column: string): boolean {
-  if (chart === null || chart === undefined) {
-    return false;
+/** How a value of `column` is chosen from the layout: by a click on a mark that stands for one, or from the menu. */
+function chosenBy({ chart, group_by: groups }: Layout, column: string): PanelFilter["by"] {
+  if (chart?.kind === "scatter" && chart.id === column) {
+    return "dot";
   }
-  return chart.kind === "scatter"
-    ? chart.id === column
-    : groupKinds.has(chart.kind) && groups?.[0] === column;
+  const mark = groupMarks.get(chart?.kind ?? "");
+  return mark !== undefined && groups?.[0] === column ? mark : "menu";
 }
 
-/** The most rows a heatmap's card grows for. */
+/** The most names a card grows for. */
 const mostRows = 60;
 
-/** The card of a heatmap, whose rows each write their name down its side: it is as tall as they need. */
-function HeatmapCard({
+/** The column whose values are named down the chart's side: a heatmap's rows, or the groups of bars that run across. */
+function namedDown({ chart, group_by: groups, split_by: rows }: Layout): string | undefined {
+  if (chart?.kind === "heatmap") {
+    return rows?.[0];
+  }
+  return chart?.kind === "bar" && chart.horizontal === true ? groups?.[0] : undefined;
+}
+
+/** The card of a chart with names down its side: it is as tall as they need, since a chart short of room leaves out every
+ * other one. */
+function NamedRowsCard({
   dataset,
+  layout,
   rowsBy,
   ...card
 }: ComponentProps<typeof PanelCard> & {
   readonly dataset: Dataset;
+  readonly layout: LayoutInput;
   readonly rowsBy: string;
 }): ReactElement {
   const { frame } = useView(
     dataset,
-    { group_by: [rowsBy], measures: [{ aggregate: "count", column: rowsBy }] },
+    {
+      filters: layout.filters ?? [],
+      group_by: [rowsBy],
+      measures: [{ aggregate: "count", column: rowsBy }],
+    },
     { viewport: { columnCount: 1, firstColumn: 0, firstRow: 0, rowCount: mostRows } },
   );
-  return <PanelCard {...card} rows={frame?.rowCount ?? 0} />;
+  const most = layout.top_n?.n ?? mostRows;
+  return <PanelCard {...card} rows={Math.min(most, frame?.rowCount ?? 0)} />;
 }
 
 function ChartPanel(props: PanelProps<ChartPanelSpec>): ReactElement {
@@ -55,6 +76,10 @@ function ChartPanel(props: PanelProps<ChartPanelSpec>): ReactElement {
   const perspectives = perspectivesOf(panel);
   const layout = perspectives.find(({ id }) => id === perspective)?.layout ?? panel.layout;
   const column = panel.cross_filter_column ?? undefined;
+  const label = columnLabel(spec, panel.dataset, column ?? "");
+  const by = column === undefined ? undefined : chosenBy(layout, column);
+  const part = partOf(props, panel, { by, column, label: inSentence(label) });
+  const drawn = parallaxLayout(layout, filtersFor(spec, panel, filters));
   const choose = (selection: ChartSelection | null): void => {
     if (selection === null) {
       onUnfilter(panel.id);
@@ -70,11 +95,11 @@ function ChartPanel(props: PanelProps<ChartPanelSpec>): ReactElement {
         perspectives={perspectives}
         title={panel.title}
       />
-      {column === undefined || clickChooses(layout, column) ? null : (
+      {column === undefined || part.by === undefined ? null : (
         <ValueMenu
           column={column}
           dataset={dataset}
-          label={columnLabel(spec, panel.dataset, column)}
+          label={label}
           onChoose={(choice) => {
             onFilter({ ...choice, column, source: panel.id });
           }}
@@ -88,19 +113,26 @@ function ChartPanel(props: PanelProps<ChartPanelSpec>): ReactElement {
       dataset={dataset}
       key={`${perspective} ${String(resets)}`}
       label={panel.title}
-      layout={parallaxLayout(layout, filtersFor(spec, panel, filters))}
+      layout={drawn}
       {...(column === undefined ? {} : { onSelect: choose })}
     />
   );
-  const rowsBy = layout.chart?.kind === "heatmap" ? layout.split_by?.[0] : undefined;
+  const rowsBy = namedDown(layout);
   return rowsBy === undefined ? (
-    <PanelCard actions={actions} panel={panel}>
+    <PanelCard actions={actions} filter={part} panel={panel}>
       {chart}
     </PanelCard>
   ) : (
-    <HeatmapCard actions={actions} dataset={dataset} panel={panel} rowsBy={rowsBy}>
+    <NamedRowsCard
+      actions={actions}
+      dataset={dataset}
+      filter={part}
+      layout={drawn}
+      panel={panel}
+      rowsBy={rowsBy}
+    >
       {chart}
-    </HeatmapCard>
+    </NamedRowsCard>
   );
 }
 

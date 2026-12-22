@@ -13,12 +13,14 @@ export const valueFormatDecimalsMin = 0;
 export const valueFormatDecimalsMax = 6;
 
 export const valueFormatSignedDefault = false;
+export const valueFormatChangeInDefault = `points`;
 
 export const ValueFormat = zod.object({
   "kind": FormatKind,
   "decimals": zod.int().min(valueFormatDecimalsMin).max(valueFormatDecimalsMax).default(valueFormatDecimalsDefault),
   "abbreviate": zod.union([zod.enum(['thousands', 'millions', 'billions']),zod.null()]).exactOptional(),
-  "signed": zod.boolean().default(valueFormatSignedDefault).describe('Writes a plus sign on a gain, as a change does.')
+  "signed": zod.boolean().default(valueFormatSignedDefault).describe('Writes a plus sign on a gain, as a change does.'),
+  "change_in": zod.enum(['points', 'bps']).default(valueFormatChangeInDefault).describe('How far apart two percentages are reads in: a yield moves by basis points, and a share of something by points.')
 }).describe('How one number outside a Parallax view reads: a KPI, a parameter, an axis of the sweep.');
 
 export type ValueFormat = zod.input<typeof ValueFormat>;

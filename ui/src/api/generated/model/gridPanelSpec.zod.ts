@@ -20,7 +20,6 @@ export const gridPanelSpecSpanMin = 3;
 export const gridPanelSpecSpanMax = 12;
 
 export const gridPanelSpecHeightDefault = `md`;
-export const gridPanelSpecEmptyMessageDefault = `Nothing to show for this run.`;
 export const gridPanelSpecLayoutLabelDefault = `Default`;
 
 export const gridPanelSpecVariantsDefault = [];
@@ -33,7 +32,7 @@ export const GridPanelSpec = zod.object({
   "dataset": zod.string(),
   "span": zod.int().min(gridPanelSpecSpanMin).max(gridPanelSpecSpanMax).default(gridPanelSpecSpanDefault).describe('Columns of a twelve-column page.'),
   "height": zod.enum(['sm', 'md', 'lg', 'xl']).default(gridPanelSpecHeightDefault),
-  "empty_message": zod.string().default(gridPanelSpecEmptyMessageDefault),
+  "empty_message": zod.union([zod.string(),zod.null()]).exactOptional().describe('What it says over a table with no rows; without one, the app says whether anything was accepted.'),
   "layout": Layout,
   "layout_label": zod.string().min(1).default(gridPanelSpecLayoutLabelDefault).describe('What the first variant is called beside the others.'),
   "variants": zod.array(LayoutVariant).default(gridPanelSpecVariantsDefault),

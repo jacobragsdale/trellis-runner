@@ -13,8 +13,9 @@ from typing import Any, Literal, Protocol, TypeAliasType, Union, get_args, get_o
 from pydantic import BaseModel, ValidationError
 from pydantic.fields import FieldInfo
 
-from trellis_studio.views.builders import layout_format
-from trellis_studio.views.layout import GROUPED_KINDS, BadgeCell, BarCell, HeatCell, Layout, ListedOrder, SparklineCell
+from trellis_studio.views import fit
+from trellis_studio.views.builders import TREE, layout_format
+from trellis_studio.views.layout import GROUPED_KINDS, BadgeCell, BarCell, ChartSettings, Filter, HeatCell, Layout, LayoutFormat, ListedOrder, SparklineCell
 from trellis_studio.views.spec import (
     ChartPanelSpec,
     ColumnSpec,
@@ -33,6 +34,8 @@ from trellis_studio.views.spec import (
 NUMERIC = frozenset({"int", "float"})
 ORDERED = frozenset({"int", "float", "date", "datetime"})
 MAX_GROUPS = 2_000
+COLOURS = 8
+"""How many series a chart tells apart: any more are all drawn in the grey of its last colour."""
 MAX_SERIES = 400
 """The most groups and series Parallax draws in a grouped chart; past them it draws a message instead."""
 SIDES = {"buy_only": {"Buy"}, "sell_only": {"Sell"}, "mixed": {"Buy", "Sell"}}
@@ -69,6 +72,8 @@ def view_spec_problems(model: object, spec: ViewSpec, sample_datasets: Mapping[s
     yield from _presets(model, spec)
     metrics, group_metrics = _fields(model, "Metrics"), _fields(model, "GroupMetrics")
     yield from _kpis(spec, metrics, group_metrics)
+    yield from _units(spec)
+    yield from _colours(spec)
     yield from _datasets(spec, sample_datasets)
     for tab in spec.views:
         yield from _tab(tab, spec, sample_datasets)
@@ -192,6 +197,27 @@ def _kpis(spec: ViewSpec, metrics: set[str], group_metrics: set[str]) -> Iterato
             yield f"KPI {kpi.key}: its reference {reference.key!r} is not a param"
 
 
+def _units(spec: ViewSpec) -> Iterator[str]:
+    """A metric reads in one unit wherever it is shown: a yield of 4.58% on its card is never 458 bp in a comparison."""
+    shown: dict[str, dict[str, list[str]]] = {}
+    places = [
+        *((kpi.key, kpi.format, "the KPIs") for kpi in spec.kpis if kpi.source == "metrics"),
+        *((axis.metric, axis.format, "the sweep") for axis in (spec.sweep.x, spec.sweep.y, *spec.sweep.table_metrics)),
+        *((axis.metric, axis.format, "the diff") for axis in spec.diff.headline_metrics),
+    ]
+    metrics = {metric: form for metric, form, _ in places}
+    for dataset in spec.datasets:
+        for column in dataset.columns:
+            if (form := metrics.get(column.name)) is not None and (column.format or LayoutFormat()).bps is not (True if form.kind == "bps" else None):
+                yield f"{column.name} reads as {form.kind} among the metrics, and in {dataset.name} does not: give its field there the same unit"
+    for metric, form, place in places:
+        unit = (f"{form.kind}, changing in {form.change_in}" if form.kind == "percent" else form.kind) + (", signed" if form.signed else "")
+        shown.setdefault(metric, {}).setdefault(unit, []).append(place)
+    for metric, units in shown.items():
+        if len(units) > 1:
+            yield f"{metric} reads in more than one unit: {'; '.join(f'{unit} in {" and ".join(dict.fromkeys(found))}' for unit, found in units.items())}"
+
+
 def _axis(axis: MetricAxis, metrics: set[str], where: str) -> Iterator[str]:
     yield from (f"{where}: {name!r} is not a field of Metrics" for name in (axis.metric, axis.weight) if name is not None and name not in metrics)
 
@@ -272,6 +298,8 @@ def _tab(tab: ViewTabSpec, spec: ViewSpec, samples: Mapping[str, ArrowTable]) ->
                 for name, layout in panel.layouts():
                     yield from check_layout(f"{where}.{name}", layout, dataset, samples.get(panel.dataset))
                 yield from _cross_filter(where, panel, tab, spec, dataset)
+                if (sample := samples.get(panel.dataset)) is not None:
+                    yield from _plots(where, panel, dataset, sample) if isinstance(panel, ChartPanelSpec) else _fits(where, panel, dataset, sample)
                 if isinstance(panel, GridPanelSpec) and panel.row_key is not None and dataset.column(panel.row_key) is None:
                     yield f"{where}: {panel.dataset} has no column {panel.row_key!r} to key its rows by"
 
@@ -287,7 +315,8 @@ def _cross_filter(where: str, panel: ChartPanelSpec | PivotPanelSpec | GridPanel
         yield f"{where}: it cross-filters by {column!r}, and no other panel of the tab has that column"
     layout, chart = panel.layout, panel.layout.chart
     if isinstance(panel, GridPanelSpec):
-        chosen = {column.name for column in dataset.columns}
+        # Parallax names a clicked row by a column it shows, so one that is hidden makes every click do nothing
+        chosen = set.intersection(*({*shown.columns, *shown.pinned} if shown.columns else {column.name for column in dataset.columns} for _, shown in panel.layouts()))
     elif chart is None or chart.kind in GROUPED_KINDS:
         chosen = {*layout.group_by, *layout.split_by}
     else:
@@ -299,6 +328,134 @@ def _cross_filter(where: str, panel: ChartPanelSpec | PivotPanelSpec | GridPanel
 def _has(spec: ViewSpec, panel: PanelSpec, column: str) -> bool:
     dataset = spec.dataset(panel.dataset)
     return dataset is not None and dataset.column(column) is not None
+
+
+def _plots(where: str, panel: ChartPanelSpec, dataset: DatasetSpec, sample: ArrowTable) -> Iterator[str]:
+    """What a chart cannot tell apart, having no more colours, and the names it cuts."""
+    known = {column.name for column in dataset.columns}
+    for name, layout in panel.layouts():
+        chart = layout.chart
+        if chart is None or not {name for _, name in layout.references()} <= known:
+            continue
+        used = {*layout.group_by, *layout.split_by, *(one.column for one in layout.filters), *([] if chart.series is None else [chart.series])}
+        kept = [row for row in _rows(sample, sorted(used)) if all(_keeps(row, one) for one in layout.filters)]
+
+        def texts(column: str, kept: Sequence[Mapping[str, Any]] = kept) -> list[str]:
+            return sorted({str(row[column]) for row in kept if row[column] is not None})
+
+        hued = _coloured_by(layout)
+        if hued is not None and chart.kind != "pie" and len(found := texts(hued)) > COLOURS:
+            yield f"{where}.{name}: {hued} has {len(found)} values and a chart {COLOURS} colours: draw them as a heatmap, or colour by something coarser"
+        if chart.kind not in {"bar", "waterfall", "heatmap"} or layout.top_n is not None:
+            continue
+        groups = texts(layout.group_by[0])
+        if chart.kind == "heatmap":
+            rows = texts(layout.split_by[0])
+            cut = fit.beside(rows, panel.span, kind="heatmap")
+            side = min(fit.room(panel.span) / 3, max((len(row) * fit.LABEL for row in rows), default=0) + fit.LABEL_GAP)
+            cut += fit.beneath(groups, fit.room(panel.span) - side)
+        elif chart.horizontal:
+            cut = fit.beside(groups, panel.span, kind="bar")
+        else:
+            cut = fit.beneath([*groups, *(["Total"] if chart.kind == "waterfall" else [])], fit.room(panel.span) - fit.AXIS)
+        if cut:
+            yield f"{where}.{name}: cuts {cut[:3]} short in a card of {panel.span} columns: widen it, or shorten the names"
+
+
+def _rows(sample: ArrowTable, names: Sequence[str]) -> list[dict[str, Any]]:
+    return [dict(zip(names, values, strict=True)) for values in zip(*(sample.column(name).to_pylist() for name in names), strict=True)]
+
+
+def _keeps(row: Mapping[str, Any], one: Filter) -> bool:
+    """Whether a layout's own filter keeps a row, for the filters a builder writes: what is not one value."""
+    return one.op != "ne" or bool(row[one.column] != one.value)
+
+
+def _coloured_by(layout: Layout) -> str | None:
+    """The column whose values a chart tells apart by colour; None for one of several measures, or a heatmap."""
+    match layout.chart:
+        case ChartSettings(kind="bar") if layout.split_by:
+            return layout.split_by[0]
+        case ChartSettings(kind="pie"):
+            return layout.group_by[0]
+        case ChartSettings(series=str(series)):
+            return series
+        case _:
+            return None
+
+
+def _colours(spec: ViewSpec) -> Iterator[str]:
+    """A name keeps its colour from chart to chart, which it does while each gives its column the same order."""
+    orders: dict[str, dict[str, list[str]]] = {}
+    for tab in spec.views:
+        for panel in tab.panels:
+            for name, layout in panel.layouts() if isinstance(panel, ChartPanelSpec) else ():
+                if (column := _coloured_by(layout)) is not None:
+                    order = (layout.orders or {}).get(column)
+                    found = "by size" if order is None and layout.group_sort.by != "key" else str(order)
+                    orders.setdefault(column, {}).setdefault(found, []).append(f"{tab.id}.{panel.id}.{name}")
+    for column, places in orders.items():
+        if len(places) > 1:
+            yield f"{column} is coloured in more than one order, so its values change colour: {'; '.join(' and '.join(found) for found in places.values())}"
+
+
+def _fits(where: str, panel: PivotPanelSpec | GridPanelSpec, dataset: DatasetSpec, sample: ArrowTable) -> Iterator[str]:
+    """What the panel's first look cuts off, or pushes past the edge of its card, on the screen the studio is laid out for."""
+    layout, columns = panel.layout, {column.name: column for column in dataset.columns}
+    if not {name for _, name in layout.references()} <= columns.keys():
+        return  # a missing column has its own complaint
+    if isinstance(panel, PivotPanelSpec):
+        widths, cut = _pivot_widths(layout, columns, sample)
+    else:
+        widths, cut = _grid_widths(layout, columns, sample)
+    yield from (f"{where}: {complaint}" for complaint in cut)
+    across, room = sum(widths.values()), fit.room(panel.span, pivot=isinstance(panel, PivotPanelSpec))
+    if across > room:
+        each = ", ".join(f"{name} {width}" for name, width in widths.items())
+        yield f"{where}: its columns are {across}px across and its card shows {room}px of them at {fit.SCREEN}px: drop, shorten or abbreviate some ({each})"
+
+
+def _grid_widths(layout: Layout, columns: Mapping[str, ColumnSpec], sample: ArrowTable) -> tuple[dict[str, int], list[str]]:
+    widths, cut, sorts = dict[str, int](), list[str](), [sort.column for sort in layout.sort]
+    totals = {total.column for total in layout.totals}
+    for name in dict.fromkeys((*layout.pinned, *layout.columns)):
+        texts = _texts(sample, columns[name], layout.formats.get(name, columns[name].format), adds=name in totals)
+        needs = max((fit.held(text, badge=isinstance((layout.cells or {}).get(name), BadgeCell)) for text in texts), default=0)
+        fitted = fit.titled(layout.titles.get(name, name), pinned=name in layout.pinned) + fit.FITTED
+        widths[name] = layout.column_widths.get(name, min(fit.WIDEST, max(needs, fitted)))
+        if (columns[name].dtype != "string" or columns[name].role == "identifier") and needs > widths[name]:
+            cut.append(f"{name} is {widths[name]}px, and {max(texts, key=len)!r} needs {needs}px")
+        if (title := fit.titled(layout.titles.get(name, name), pinned=name in layout.pinned, sorts=len(sorts) if name in sorts else 0)) > widths[name]:
+            cut.append(f"{name} is {widths[name]}px, and its title needs {title}px: give it one in `widths`, or a shorter title")
+    return widths, cut
+
+
+def _pivot_widths(layout: Layout, columns: Mapping[str, ColumnSpec], sample: ArrowTable) -> tuple[dict[str, int], list[str]]:
+    widths, cut = {"the groups": layout.column_widths.get(TREE, 260)}, list[str]()
+    labels = [(depth, str(value)) for depth, name in enumerate(layout.group_by) for value in _values(sample, name)]
+    if (needs := fit.tree([layout.titles.get(name, name) for name in layout.group_by], labels)) > widths["the groups"]:
+        cut.append(f"its groups' column is {widths['the groups']}px, and {max(labels, key=lambda one: len(one[1]) + 2 * one[0])[1]!r} or its heading needs {needs}px")
+    splits = [*(str(value) for value in _values(sample, layout.split_by[0])), "Total"] if layout.split_by else [""]
+    for place, measure in enumerate(layout.measures):
+        width = measure.width or 140
+        needs = max(fit.titled(f"{split} | {measure.title}" if split else measure.title or "") for split in splits)
+        if measure.column is not None and measure.aggregate not in {"count", "distinct_count"}:
+            texts = _texts(sample, columns[measure.column], measure.format or columns[measure.column].format, adds=measure.aggregate == "sum")
+            needs = max(needs, *(fit.held(text) for text in texts))
+        if needs > width:
+            cut.append(f"{measure.title} is {width}px, and needs {needs}px")
+        widths |= {f"{split} | {measure.title} ({place})" if split else f"{measure.title} ({place})": width for split in splits}
+    return widths, cut
+
+
+def _texts(sample: ArrowTable, column: ColumnSpec, form: LayoutFormat | None, *, adds: bool) -> list[str]:
+    """What a column writes in its cells: every text, or the numbers at its ends, with what they add up to where it is totalled."""
+    values: list[Any] = [value for value in sample.column(column.name).to_pylist() if value is not None]
+    if column.dtype not in NUMERIC:
+        return ["2026-10-16"] if column.dtype in {"date", "datetime"} else sorted({str(value) for value in values})
+    found = [min(values), max(values)] if values else []
+    whole = LayoutFormat(decimals=0) if column.dtype == "int" and form is None else form
+    return [fit.written(value, whole) for value in ([*found, sum(values)] if adds else found)]
 
 
 def check_layout(where: str, layout: Layout, dataset: DatasetSpec, sample: ArrowTable | None) -> Iterator[str]:

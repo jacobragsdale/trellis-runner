@@ -295,13 +295,26 @@ def breakdown_table(compared: Compared, source: pa.Field, dimension: str) -> pa.
 
 
 def trades_table(compared: Compared, source: pa.Schema) -> pa.Table:
-    """Every trade of either run, flat: `change_type`, the key, `base_` and `compare_` beside each other for each column, and
-    `delta_face_usd`, with each number in its own format and repeated text dictionary-encoded."""
+    """Every trade of either run, flat: `change_type`, the key, `base_` and `compare_` beside each other for each number, and
+    `delta_face_usd`, with each number in its own format. Text says what a trade is, so it has one column under its own name,
+    dictionary-encoded: `A → B` where the runs differ."""
     trades = compared.trades
+    texts = {name: _either(trades, name) for name in trades.columns if is_text(source.field(name).type)}
     fields = [pa.field("change_type", pa.dictionary(pa.int32(), pa.string())), *(source.field(name) for name in trades.key)]
-    fields += [source.field(name).with_name(f"{side}_{name}").with_nullable(True) for name in trades.columns for side in BOTH]
+    fields += [source.field(name).with_nullable(True) for name in texts]
+    fields += [source.field(name).with_name(f"{side}_{name}").with_nullable(True) for name in trades.columns if name not in texts for side in BOTH]
     fields.append(source.field("face_usd").with_name("delta_face_usd"))
-    return pa.Table.from_arrays([_column(trades.rows[field.name], field.type) for field in fields], schema=pa.schema(fields))
+    return pa.Table.from_arrays([_column(texts.get(field.name, trades.rows.get(field.name)), field.type) for field in fields], schema=pa.schema(fields))
+
+
+def is_text(kind: pa.DataType) -> bool:
+    return bool(pa.types.is_string(kind.value_type if pa.types.is_dictionary(kind) else kind))
+
+
+def _either(trades: Trades, name: str) -> pd.Series:
+    """What either run says of each trade, and both where they say different things of it."""
+    before, after = trades.rows[f"base_{name}"], trades.rows[f"compare_{name}"]
+    return after.where(after.notna(), before).where(~trades.changed[name], before.astype(str) + " → " + after.astype(str))
 
 
 def _column(values: pd.Series, kind: pa.DataType) -> pa.Array:

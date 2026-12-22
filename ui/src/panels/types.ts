@@ -5,6 +5,8 @@ import type { PanelSpec, RunDetail, ViewSpec, ViewTabSpec } from "#api/client.ts
 import type { CrossFilter } from "./cross-filter.ts";
 
 interface PanelContext {
+  /** Opens the launch sheet on the run's own params, for a panel its results left empty. */
+  readonly onTweak: () => void;
   readonly spec: ViewSpec;
   readonly run: RunDetail;
   readonly tab: ViewTabSpec;

@@ -18,10 +18,11 @@ import pytest
 from api_client import Api, copied, install
 from fastapi.testclient import TestClient
 from helpers import MODELS
+from pydantic import JsonValue
 
 import trellis_studio.api
 from trellis_studio import registry
-from trellis_studio.api import catalog, create_app, seeding
+from trellis_studio.api import catalog, create_app, rollups, seeding
 from trellis_studio.api.app import ROOT
 from trellis_studio.api.db import Database, now
 from trellis_studio.api.openapi import document, main
@@ -92,6 +93,18 @@ def test_records_of_another_version_are_refused(tmp_path: Path) -> None:
     connection.close()
     with pytest.raises(RuntimeError, match="version 99"):
         Database(path).create()
+
+
+def test_a_run_recorded_before_a_spec_changed_reads_in_its_present_words() -> None:
+    spec = registry.view_spec("taxable_cash")
+    kpi = next(kpi for kpi in spec.kpis if kpi.reference is not None and kpi.reference.comparison == "was")
+    old: dict[str, JsonValue] = {"key": kpi.key, "label": "An old name", "format": {"kind": "number"}, "good": "up", "help": "", "value": 0.004, "reference_label": "Before"}
+    old |= {"reference_value": 0.001, "reference_comparison": "at_most", "reference_status": "fail"}
+    new, gone = rollups.restated(spec, [old, old | {"key": "no_longer_a_kpi"}])
+    assert (new.label, new.format, new.reference_comparison, new.reference_status) == (kpi.label, kpi.format, "was", None)
+    assert new.reference_delta == pytest.approx(0.003)
+    assert (gone.label, gone.reference_status, gone.reference_delta) == ("An old name", "fail", None)
+    assert rollups.restated(None, [old])[0].label == "An old name"
 
 
 def test_the_records_are_kept_as_promised(tmp_path: Path) -> None:

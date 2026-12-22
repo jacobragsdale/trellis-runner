@@ -19,7 +19,7 @@ import type { ReactElement } from "react";
 
 import { usePromoteSweepPoint } from "#api/client.ts";
 import type { SweepDetail } from "#api/client.ts";
-import { plural } from "#format/labels.ts";
+import { plural, runCode } from "#format/labels.ts";
 import { isActive } from "#runs/active.ts";
 import { useRunsChanged } from "#runs/queries.ts";
 import { SweepStatusBadge } from "#runs/run-status.tsx";
@@ -113,7 +113,7 @@ function SweepPage(): ReactElement {
                 />
               }
             >
-              run {sweep.base_run_id}
+              {runCode(sweep.base_run_id)}
             </TextLink>
           </>
         )

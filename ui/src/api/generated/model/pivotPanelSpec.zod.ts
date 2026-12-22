@@ -20,7 +20,6 @@ export const pivotPanelSpecSpanMin = 3;
 export const pivotPanelSpecSpanMax = 12;
 
 export const pivotPanelSpecHeightDefault = `md`;
-export const pivotPanelSpecEmptyMessageDefault = `Nothing to show for this run.`;
 export const pivotPanelSpecLayoutLabelDefault = `Default`;
 
 export const pivotPanelSpecVariantsDefault = [];
@@ -33,7 +32,7 @@ export const PivotPanelSpec = zod.object({
   "dataset": zod.string(),
   "span": zod.int().min(pivotPanelSpecSpanMin).max(pivotPanelSpecSpanMax).default(pivotPanelSpecSpanDefault).describe('Columns of a twelve-column page.'),
   "height": zod.enum(['sm', 'md', 'lg', 'xl']).default(pivotPanelSpecHeightDefault),
-  "empty_message": zod.string().default(pivotPanelSpecEmptyMessageDefault),
+  "empty_message": zod.union([zod.string(),zod.null()]).exactOptional().describe('What it says over a table with no rows; without one, the app says whether anything was accepted.'),
   "layout": Layout,
   "layout_label": zod.string().min(1).default(pivotPanelSpecLayoutLabelDefault).describe('What the first variant is called beside the others.'),
   "variants": zod.array(LayoutVariant).default(pivotPanelSpecVariantsDefault),

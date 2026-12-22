@@ -30,6 +30,11 @@ def test_every_model_runs_and_is_read_back(api: Api, run_of: RunOf, model_id: st
     assert all(kpi["value"] is not None for kpi in run["kpis"])
     held = {kpi.key for kpi in spec.kpis if kpi.reference is not None}
     assert {kpi["key"] for kpi in run["kpis"] if kpi["reference_value"] is not None} == held
+    for kpi in run["kpis"]:
+        was = kpi["reference_comparison"] == "was"
+        unjudged = kpi["reference_comparison"] == "equal" and kpi["good"] == "neutral"
+        assert (kpi["reference_status"] is None) == (was or unjudged or kpi["reference_value"] is None), "what a number was is no limit on it"
+        assert kpi["reference_delta"] == (pytest.approx(kpi["value"] - kpi["reference_value"]) if was else None)
     assert all(rule["pass_count"] + rule["warn_count"] + rule["fail_count"] == run["portfolio_count"] for rule in run["compliance_summary"])
     assert (run["plan"] is not None) == spec.uses_plan
     assert [dataset["name"] for dataset in run["available_datasets"]] == [dataset.name for dataset in spec.datasets]
@@ -235,3 +240,13 @@ def test_unknown_runs_and_datasets_are_404s(api: Api, run_of: RunOf) -> None:
         api.get(f"/runs/999999{path}", 404)
     assert "nope" in api.get(f"/runs/{run_of('muni_tlh')['id']}/analysis/nope", 404)["detail"]
     api.get("/runs/abc", 422)
+
+
+def test_runs_are_found_by_code_or_label(api: Api, run_of: RunOf) -> None:
+    run = run_of("taxable_rebalance")
+    named = {item["code"] for item in api.get("/runs", search=run["code"].lower())["items"]}
+    assert run["code"] in named
+    assert run["code"] in {item["code"] for item in api.get("/runs", search=run["label"].upper(), model_id="taxable_rebalance")["items"]}
+    nothing = api.get("/runs", search="no run is called this")
+    assert (nothing["items"], nothing["filtered_count"]) == ([], 0)
+    assert nothing["total_count"] >= 1
