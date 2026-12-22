@@ -22,7 +22,7 @@ import trellis
 from pydantic import BaseModel, ConfigDict
 from trellis import models
 
-from trellis_studio.analysis import SavedRun
+from trellis_studio.analysis import Resource, SavedRun
 from trellis_studio.views import ParamPreset, ViewSpec
 from trellis_studio.views.spec import Direction, Mandate
 
@@ -104,6 +104,11 @@ class StudioModel:
             datasets=tuple(dataset.name for dataset in spec.datasets),
             has_fixture=self.fixture is not None,
         )
+
+    def resources(self, run: SavedRun, state: object) -> tuple[Resource, ...]:
+        """What `state` holds, named: what the `describe_state` of a stateful model's `model.py` says, if it has one."""
+        describe_state = cast("Callable[[SavedRun, object], tuple[Resource, ...]] | None", getattr(self.module, "describe_state", None))
+        return () if describe_state is None else describe_state(run, state)
 
     def params(self, preset_id: str = "default") -> trellis.Params:
         """The model's params as a preset sets them."""

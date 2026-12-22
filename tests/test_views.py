@@ -9,7 +9,8 @@ import pyarrow as pa
 import pytest
 from helpers import MODELS, decide_all, fixture, module, preset, spec_of
 
-from trellis_studio.views import ViewSpec, ViewSpecError, validate_view_spec
+from trellis_studio.views import Layout, ViewSpec, ViewSpecError, validate_view_spec
+from trellis_studio.views.layout import AxisRange
 
 type Analysed = Callable[[str], dict[str, pa.Table]]
 SMALL = [model_id for model_id in MODELS if model_id != "muni_ladder"]
@@ -25,6 +26,19 @@ def test_a_models_views_fit_it(model_id: str, analysed: Analysed) -> None:
 def test_a_spec_survives_the_trip_to_a_browser(model_id: str) -> None:
     spec = spec_of(model_id)
     assert ViewSpec.model_validate_json(spec.model_dump_json()) == spec
+    assert spec.model_dump_json(by_alias=True) == spec.model_dump_json(), "a web framework, which asks for aliases, sends another spec"
+
+
+def test_a_range_is_written_from_and_never_from_() -> None:
+    limits = AxisRange.model_validate({"from": 0.0, "to": 1.0})
+    assert limits.model_dump() == limits.model_dump(by_alias=True) == {"from": 0.0, "to": 1.0}
+
+
+def test_a_layout_s_schema_is_of_what_it_writes() -> None:
+    shapes = ViewSpec.model_json_schema(mode="serialization")["$defs"]
+    assert AxisRange.model_json_schema(mode="serialization")["properties"].keys() == {"from", "to"}
+    assert set(shapes["Layout"]["properties"]) == {field.serialization_alias or name for name, field in Layout.model_fields.items()}
+    assert "required" not in shapes["Layout"], "a layout leaves out what is at its default"
 
 
 @pytest.mark.parametrize("model_id", MODELS)

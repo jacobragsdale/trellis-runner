@@ -44,6 +44,7 @@ fi-core = { path = "../fi-core", editable = true }
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28",
     "pandas-stubs>=3.0.5.260914",
     "pytest>=9.2.0",
     "pytest-randomly>=5.0.0",
@@ -76,6 +77,7 @@ ignore = [
     "INP001",  # tests/ is not a package
     "S603",  # flags every subprocess call; these pass argument lists
 ]
+"src/trellis_studio/api/**" = ["EM101", "EM102", "TRY003"]  # a refusal's message is the sentence its caller reads, so it is written where it is raised
 "src/trellis_studio/models/*/tests/**" = ["S101"]  # each model's own tests
 "src/trellis_studio/models/*/model.py" = ["ARG001"]  # hooks share their signatures, so most leave an argument unused
 
@@ -106,5 +108,8 @@ addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
 testpaths = ["tests", "src/trellis_studio/models"]
 pythonpath = ["tests"]  # test modules share `helpers`
 xfail_strict = true
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    "ignore:Using `httpx` with:starlette.exceptions.StarletteDeprecationWarning", # Starlette's test client is moving to httpx2
+]
 markers = ["slow: runs a whole book of portfolios, or every model; run without them with -m 'not slow'"]

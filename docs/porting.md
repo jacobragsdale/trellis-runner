@@ -21,6 +21,19 @@ missing here with `git grep -n PORT:`.
 7. **Tax lots and recent trades**: `src/trellis_studio/market/muni_accounts.py`. The harvester needs *every* trade in the
    client's household for 30 days each side, in `tlh_trades`, or its wash-sale check is only as good as what it was given.
 8. **Parallax's layout check**: `tests/test_parallax_layouts.py`. Point it at the installed package.
+9. **What a run reads**: `src/trellis_studio/api/runner.py` and `api/catalog.py`. Each run reads the model's fixture, and
+   refuses any `as_of_date` but the fixture's. Drop `data=` from `trellis.run` and give it the environments file, as in
+   step 3; read the portfolio listing for the date asked for; then take the date check out of `api/launch.py`.
+10. **Sign-in and roles**: `src/trellis_studio/api/app.py`. There is none, so the server listens on 127.0.0.1 only. Put the
+    firm's sign-in in front, pass who is asking to the routes, and decide who may run a model, order and cancel. Add that
+    person to `runs`, `order_batches` and `compliance_audit` in `api/db.py`.
+11. **Records**: `src/trellis_studio/api/db.py`. SQLite in WAL mode suits one process on one machine with a local disk,
+    never a network share. For more, keep `Database`'s methods and move the tables to the internal SQL Server: `BEGIN
+    IMMEDIATE` becomes a serializable transaction, `RETURNING` becomes `OUTPUT`, and `uq_active_order` a filtered index.
+    The queue in `api/runner.py` is one process' own, so it must move to the database or a job runner at the same time.
+12. **Order routing**: `src/trellis_studio/api/orders.py`. Orders are on paper: recorded, and sent nowhere. Send a batch on
+    after it is recorded, never inside its transaction, with `batch_id` as the key that stops a resend; then add the
+    statuses the venue answers with.
 
 ## Confirm before relying on a result
 
@@ -34,4 +47,7 @@ These are choices, not placeholders, and someone who owns the subject should agr
   in each client's row.
 - **"Substantially identical"** in `muni_tlh`: the same issuer with a like coupon and maturity. The IRS does not define
   it, so use the firm's own policy.
+- **Order guardrails** are each model's `blotter`: sides, lot, least trade and price tolerance. They check a ticket against
+  its proposal, and not against today's holdings, limits or prices, which routing must check again.
+- **Net cash of an order** takes its share of the proposal's accrued interest, and moves the price with its limit.
 - **Expected loss, impact and spread** numbers in `market/` are made up. Load the desk's own.

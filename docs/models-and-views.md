@@ -268,6 +268,9 @@ These models use Trellis 0.8.0 as follows. `inst_allocator` uses them all.
 4. `next_state` subtracts a finished step's accepted purchases. A rejected account takes nothing, so its share stays for the
    next. It raises if a step took more than there was.
 5. `trellis.state_before(model, run_id, portfolio_id=...)` rebuilds what an account saw from the saved run, without solving.
+6. `describe_state(run, state)`, which is this repo's hook and not Trellis', names what a state holds as `analysis.Resource`s:
+   an id, a label, an amount and its unit. The API shows them beside the raw state. A model that leaves it out still has
+   its state shown, field by field.
 
 **Rejections.** An exception raised in a hook rejects that portfolio, with the exception as its reason, and the run goes on.
 That is right for production and hides bugs in development, so the tests fail on any reason that contains `Error`.
@@ -355,3 +358,6 @@ checkout are present.
    `environments.toml`.
 4. Run `uv run python -m trellis_studio.regenerate <id>`.
 5. Add `tests/test_contract.py` and `tests/test_model.py`. The tests in `tests/` pick the model up by its id.
+
+A stateful model can also define `describe_state` in its `model.py`. The API needs no change: it finds the model, its
+params, its presets and its order rules through the registry.

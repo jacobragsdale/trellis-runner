@@ -112,3 +112,13 @@ def test_a_run_that_accepts_nobody_still_has_every_table(model_id: str, tmp_path
     empty = registry.extract_analysis_datasets(model_id, trellis.open_run(saved_id(run), snapshots=tmp_path, env_file=None))
     assert {name: table.schema for name, table in empty.items()} == {name: table.schema for name, table in analysed(model_id).items()}
     assert empty["proposals"].num_rows == 0
+
+
+def test_only_a_model_that_describes_its_state_names_what_is_shared(saved: Saved, snapshots: Path) -> None:
+    allocator = registry.find("inst_allocator")
+    run = saved("inst_allocator")
+    portfolio = run.info.portfolios[0]
+    state = trellis.state_before(allocator.trellis, run.info.run_id, portfolio_id=portfolio, snapshots=snapshots, env_file=None)
+    offered = run.inputs["dealer_offers"].groupby("bond_id", observed=True)["offered_usd"].sum()
+    assert {one.id: one.amount for one in allocator.resources(run, state)} == offered.to_dict(), "before anyone buys, all that is offered is left"
+    assert registry.find("muni_tlh").resources(saved("muni_tlh"), None) == ()

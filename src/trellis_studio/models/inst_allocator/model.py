@@ -19,6 +19,7 @@ from numpy.typing import NDArray
 from pydantic import Field
 from trellis import Output, Table
 
+from trellis_studio.analysis import Resource, SavedRun
 from trellis_studio.compliance import Check
 from trellis_studio.datasets import trades
 from trellis_studio.datasets.benchmarks import BENCHMARK_SECTORS, BENCHMARKS
@@ -43,6 +44,7 @@ __all__ = [
     "Params",
     "Results",
     "build_analysis_datasets",
+    "describe_state",
     "describe_views",
     "initial_state",
     "next_state",
@@ -405,3 +407,12 @@ def _decision(account: Account, inputs: RunInputs, params: Params, chosen: Trade
 def describe_views() -> ViewSpec:
     """The model's workspace, as data."""
     return views.view_spec(Params)
+
+
+def describe_state(run: SavedRun, state: Inventory) -> tuple[Resource, ...]:
+    """The face dealers still show of each bond they offered, for a page to list by name."""
+    universe = run.inputs["taxable_universe"]
+    issuers = dict(zip(universe["bond_id"].astype(str), universe["issuer_name"].astype(str), strict=True))
+    offered = set(run.inputs["dealer_offers"]["bond_id"].astype(str))
+    left = zip(Bonds.of(universe).ids.tolist(), state.left, strict=True)
+    return tuple(Resource(bond, issuers[bond], lots * LOT, "USD face") for bond, lots in left if bond in offered)

@@ -1,7 +1,8 @@
 # Trellis Studio
 
 Ten portfolio models on [Trellis](../trellis), and a declared workspace for each: its parameters, headline numbers,
-charts, sweeps, run comparisons and order rules, as data an app can draw without knowing the model.
+charts, sweeps, run comparisons and order rules, as data an app can draw without knowing the model. An HTTP API runs them,
+compares them and keeps paper orders, the same way for each.
 
 | | Buys only | Buys and sells | Sells only |
 | --- | --- | --- | --- |
@@ -25,6 +26,16 @@ $ uv run trellis plan inst_allocator --fixture
 
 `--fixture` reads the model's committed synthetic data and needs no database. To run by date, and to compare your code
 with past runs through `trellis regress`, copy `.env.example` to `.env`; its `local` environment reads the same data.
+
+## Serve it
+
+```console
+$ uv run python -m trellis_studio.api
+```
+
+The API is at <http://127.0.0.1:8820/api>, with its documentation at `/api/docs`. The first start runs every model, which
+takes about twenty seconds, and later ones are ready at once. Runs, sweeps and paper orders are kept in `state/`; give
+`--state-dir` to keep them elsewhere. A built frontend in `dist/` is served beside the API.
 
 ## Use it from Python
 

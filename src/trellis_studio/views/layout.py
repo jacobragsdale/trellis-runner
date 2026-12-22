@@ -8,9 +8,11 @@ own `checkLayout`, so the two cannot drift.
 Pure: the standard library and pydantic, so a model's `describe_views` may import it."""
 
 from collections.abc import Iterator, Mapping
-from typing import Annotated, Literal, Self, cast
+from typing import Annotated, Literal, Self, cast, override
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer, model_validator
+from pydantic import BaseModel, ConfigDict, Field, GetJsonSchemaHandler, SerializerFunctionWrapHandler, model_serializer, model_validator
+from pydantic.json_schema import JsonSchemaValue
+from pydantic_core import CoreSchema
 
 type Scalar = str | float | int | bool | None
 type FilterOp = Literal["eq", "ne", "lt", "le", "gt", "ge", "in", "not_in", "is_null", "is_not_null", "contains", "not_contains", "starts_with", "ends_with"]
@@ -32,8 +34,28 @@ class LayoutPart(BaseModel):
 
     @model_serializer(mode="wrap")
     def _without_defaults(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
-        fields = type(self).model_fields
-        return {name: value for name, value in handler(self).items() if fields[name].is_required() or getattr(self, name) != fields[name].get_default(call_default_factory=True)}
+        """Every field is written by its alias, `from`, however it is dumped: Parallax knows no other name for it."""
+        written = cast("dict[str, object]", handler(self))
+        kept: dict[str, object] = {}
+        for name, field in type(self).model_fields.items():
+            if field.is_required() or getattr(self, name) != field.get_default(call_default_factory=True):
+                alias = field.serialization_alias or name
+                kept[alias] = written[alias] if alias in written else written[name]
+        return kept
+
+    @classmethod
+    @override
+    def __get_pydantic_json_schema__(cls, core_schema: CoreSchema, handler: GetJsonSchemaHandler) -> JsonSchemaValue:
+        """The schema of what is written: the same fields, those with a default optional. Without this, the serializer above
+        would make it an object of anything."""
+        return handler(cast("CoreSchema", _as_fields(cast("Mapping[str, object]", core_schema))))
+
+
+def _as_fields(core_schema: Mapping[str, object]) -> dict[str, object]:
+    """A model's core schema without its own serializer, found inside whatever validators wrap the model."""
+    inner = core_schema.get("schema")
+    found = {key: value for key, value in core_schema.items() if key != "serialization"}
+    return found if core_schema["type"] == "model" or not isinstance(inner, dict) else found | {"schema": _as_fields(cast("dict[str, object]", inner))}
 
 
 class LayoutFormat(LayoutPart):

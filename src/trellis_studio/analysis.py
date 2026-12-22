@@ -4,6 +4,7 @@ model's titles, descriptions and `basis.format` metadata, and its repeated text 
 Pure: it reads a run already opened, so a model may import it."""
 
 from collections.abc import Collection, Mapping
+from dataclasses import dataclass
 from typing import Protocol
 
 import pandas as pd
@@ -32,6 +33,16 @@ class SavedRun(Protocol):
     def portfolios(self) -> pd.DataFrame: ...
     @property
     def reasons(self) -> pd.DataFrame: ...
+
+
+@dataclass(frozen=True)
+class Resource:
+    """One thing the portfolios of a stateful run share, and how much of it a state holds."""
+
+    id: str
+    label: str
+    amount: float
+    unit: str
 
 
 def analysis_schema(row: type[Row], *, per_portfolio: bool = True) -> pa.Schema:
