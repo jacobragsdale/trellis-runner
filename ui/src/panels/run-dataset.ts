@@ -17,7 +17,9 @@ function sourceOf(name: string, url: string): DatasetSource {
   if (held !== undefined) {
     return held;
   }
-  const source: DatasetSource = async (load) => arrowResponse(url, load);
+  // Use the page's fetch rather than Parallax's worker fetch: in Firefox, WorkerFetches.#answer spreads
+  // `body: null` onto GET requests, which throws "HEAD or GET Request cannot have a body."
+  const source: DatasetSource = async ({ signal }) => arrowResponse(url, { signal });
   sources.set(name, source);
   return source;
 }
