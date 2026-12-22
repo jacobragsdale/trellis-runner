@@ -4,7 +4,9 @@ Every place that must change is marked `PORT:` in the code. This lists them in t
 missing here with `git grep -n PORT:`.
 
 1. **Package sources**: `pyproject.toml`. Replace the two path sources, `../trellis` and `../fi-core`, with the internal
-   package index, then run `uv lock`.
+   package index, then run `uv lock`. In `ui/`, `package.json` takes `@basis/ui` from the tarball in
+   `../basis-ui-dist`: give its version on the internal npm registry, name that registry in `.npmrc`, then run
+   `npx vp install`.
 2. **Ownership**: `src/trellis_studio/meta.py`. Name the team, contact and alert channel. Every model takes its `Meta`
    from here.
 3. **Environments**: `environments.toml`. Add an environment for each stage, with three things: a `warehouse` source, an
@@ -26,14 +28,17 @@ missing here with `git grep -n PORT:`.
    step 3; read the portfolio listing for the date asked for; then take the date check out of `api/launch.py`.
 10. **Sign-in and roles**: `src/trellis_studio/api/app.py`. There is none, so the server listens on 127.0.0.1 only. Put the
     firm's sign-in in front, pass who is asking to the routes, and decide who may run a model, order and cancel. Add that
-    person to `runs`, `order_batches` and `compliance_audit` in `api/db.py`.
+    person to `runs`, `order_batches` and `compliance_audit` in `api/db.py`. In the frontend, `ui/src/sign-in.ts` signs
+    everyone in as a guest: switch it to `windowsSignIn({ tokenUrl: ... })` once the API checks the token it brings.
 11. **Records**: `src/trellis_studio/api/db.py`. SQLite in WAL mode suits one process on one machine with a local disk,
     never a network share. For more, keep `Database`'s methods and move the tables to the internal SQL Server: `BEGIN
     IMMEDIATE` becomes a serializable transaction, `RETURNING` becomes `OUTPUT`, and `uq_active_order` a filtered index.
     The queue in `api/runner.py` is one process' own, so it must move to the database or a job runner at the same time.
 12. **Order routing**: `src/trellis_studio/api/orders.py`. Orders are on paper: recorded, and sent nowhere. Send a batch on
     after it is recorded, never inside its transaction, with `batch_id` as the key that stops a resend; then add the
-    statuses the venue answers with.
+    statuses the venue answers with. The frontend's order page has a tab per status, in `ui/src/pages/orders.tsx`, and
+    says that nothing has left the studio.
+13. **Environment badge**: `ui/src/shell/shell.tsx`. The bar over every page says Development. Name the deployment.
 
 ## Confirm before relying on a result
 

@@ -1,0 +1,14 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "get_analysis",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/runs/13/analysis/compliance"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/vnd.apache.arrow.stream",
+    "body_file": "data/analysis-compliance.arrows"
+  }
+}

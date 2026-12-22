@@ -1,0 +1,50 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "list_orders",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/orders",
+    "query": {
+      "limit": ["50"],
+      "offset": ["0"],
+      "status": ["Active"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "total_count": 1,
+      "filtered_count": 1,
+      "limit": 50,
+      "offset": 0,
+      "items": [
+        {
+          "id": 1,
+          "batch_id": 1,
+          "run_id": 13,
+          "run_code": "TS-0013",
+          "model_id": "inst_allocator",
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:C-15:S",
+          "bond_id": "C-15",
+          "issuer_name": "Fincher Machinery",
+          "side": "Sell",
+          "face_usd": 1000000,
+          "proposed_face_usd": 1000000,
+          "limit_price": 97.2412,
+          "proposed_price": 97.2412,
+          "est_net_usd": 987561.92,
+          "status": "Active",
+          "submitted_at": "2026-12-22T07:47:14.598414Z",
+          "cancelled_at": null
+        }
+      ],
+      "active_count": 1,
+      "cancelled_count": 0,
+      "active_gross_face_usd": 1000000,
+      "active_est_net_usd": 987561.92
+    }
+  }
+}

@@ -1,0 +1,2125 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "list_models",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/models"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": [
+      {
+        "model_id": "muni_ladder",
+        "title": "Muni SMA — Ladder Builder",
+        "short_title": "Muni Ladder",
+        "mandate": "muni_sma",
+        "direction": "buy_only",
+        "summary": "Invests a thousand clients' cash in muni ladders, each in the bonds that pay that client the most after tax.",
+        "description": "Builds a client's muni ladder: an equal share in each rung, in the bonds that pay that client the most after tax",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Municipal", "Tax-exempt", "Ladder", "1,000 accounts"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "client",
+        "recommended_workers": 4,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Standard ladder",
+            "description": "The house ladder: A- and better, with moderate issuer and state caps.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "high_quality",
+            "label": "High quality",
+            "description": "AA- and better, no AMT bonds, and a wider de minimis cushion, for cautious clients.",
+            "params": {
+              "min_rating": "AA-",
+              "allow_amt": false,
+              "de_minimis_buffer_pts": 1.0
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "strict_yield",
+            "label": "Yield floor",
+            "description": "Asks every ladder for a 4.6% tax-equivalent yield, which clients in low brackets cannot reach.",
+            "params": {
+              "min_tey_pct": 0.046
+            },
+            "expects_rejections": true
+          },
+          {
+            "id": "institutional_lots",
+            "label": "Institutional lots",
+            "description": "Lots of $100,000 or more for better prices, which small accounts cannot spread across their rungs.",
+            "params": {
+              "min_lot_usd": 100000
+            },
+            "expects_rejections": true
+          }
+        ],
+        "datasets": ["clients", "proposals", "ladder_rungs", "compliance"],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 11,
+          "code": "TS-0011",
+          "model_id": "muni_ladder",
+          "label": "High quality",
+          "preset_id": "high_quality",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "min_rating": "AA-",
+            "allow_amt": false,
+            "max_amt_pct": 0.2,
+            "de_minimis_buffer_pts": 1.0,
+            "max_issuer_pct": 0.25,
+            "max_state_pct": 0.45,
+            "min_lot_usd": 25000,
+            "bonds_per_rung": 1,
+            "max_rung_drift_pct": 0.4,
+            "min_invested_pct": 0.9,
+            "min_tey_pct": 0.03,
+            "liquidity_penalty_bps": 1.5
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 1000,
+          "accepted_count": 1000,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 8043,
+          "active_order_count": 0,
+          "gross_notional_usd": 1105235000.0,
+          "kpis": [
+            {
+              "key": "tey",
+              "label": "Tax-equivalent yield",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "What a taxable bond would have to yield to leave as much after tax.",
+              "value": 0.04582482397094716,
+              "reference_label": "Floor",
+              "reference_comparison": "at_least",
+              "reference_value": 0.03,
+              "reference_status": "pass"
+            },
+            {
+              "key": "invested_usd",
+              "label": "Cash put to work",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 1215034827.55,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "effective_duration",
+              "label": "Effective duration",
+              "format": {
+                "kind": "years",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "Call-adjusted, across every client.",
+              "value": 4.171733473813526,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "in_state_pct",
+              "label": "In-state share",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "The share whose interest the client's own state exempts too.",
+              "value": 0.21898180267515904,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "max_rung_drift_pct",
+              "label": "Worst rung drift",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.09213524894723801,
+              "reference_label": "Limit",
+              "reference_comparison": "at_most",
+              "reference_value": 0.4,
+              "reference_status": "pass"
+            },
+            {
+              "key": "annual_income_usd",
+              "label": "Tax-exempt income a year",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 52930550.0,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:46:55.185384Z",
+          "started_at": "2026-12-22T07:46:55.195345Z",
+          "finished_at": "2026-12-22T07:47:00.874535Z",
+          "seconds": 5.67919
+        },
+        "run_count": 2,
+        "completed_run_count": 2
+      },
+      {
+        "model_id": "muni_tlh",
+        "title": "Muni SMA — Tax-Loss Harvester",
+        "short_title": "Muni TLH",
+        "mandate": "muni_sma",
+        "direction": "mixed",
+        "summary": "Sells muni lots at a loss and swaps each into a bond that is not substantially identical, so the client banks the loss and keeps its exposure.",
+        "description": "Sells muni lots at a loss and replaces each with a bond that is not substantially identical, to save the client tax",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Municipal", "Tax alpha", "Wash-sale guard", "Tax lots"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "client",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Standard harvest",
+            "description": "Takes losses over 1.5% and $1,000, with close replacements.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "year_end",
+            "label": "Year-end sweep",
+            "description": "Takes smaller losses and trades more of the account, as the tax year closes.",
+            "params": {
+              "min_loss_pct": 0.0075,
+              "min_loss_usd": 500.0,
+              "max_turnover_pct": 0.65,
+              "max_duration_gap": 1.5
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "high_conviction",
+            "label": "Large losses only",
+            "description": "Trades only for losses over 4% that save at least $15,000, so many accounts are left alone.",
+            "params": {
+              "min_loss_pct": 0.04,
+              "min_loss_usd": 5000.0,
+              "min_tax_alpha_usd": 15000.0
+            },
+            "expects_rejections": true
+          }
+        ],
+        "datasets": [
+          "accounts",
+          "proposals",
+          "harvest_pairs",
+          "tax_lots_impact",
+          "alpha_bridge",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 2,
+          "code": "TS-0002",
+          "model_id": "muni_tlh",
+          "label": "Standard harvest",
+          "preset_id": "default",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "min_loss_pct": 0.015,
+            "min_loss_usd": 1000.0,
+            "min_tax_alpha_usd": 500.0,
+            "max_turnover_pct": 0.4,
+            "max_duration_gap": 1.0,
+            "max_duration_drift": 0.25,
+            "max_rating_drop": 2,
+            "keep_state": true,
+            "de_minimis_buffer_pts": 0.25,
+            "min_coupon_difference": 0.0025,
+            "min_maturity_difference": 1.5,
+            "carryforward_value": 0.4
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 12,
+          "accepted_count": 12,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 130,
+          "active_order_count": 0,
+          "gross_notional_usd": 27490000.0,
+          "kpis": [
+            {
+              "key": "tax_alpha_usd",
+              "label": "Tax alpha",
+              "format": {
+                "kind": "currency",
+                "decimals": 1,
+                "abbreviate": "thousands",
+                "signed": false
+              },
+              "good": "up",
+              "help": "Tax saved and losses carried forward, less trading cost.",
+              "value": 197806.56115199998,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "alpha_bps",
+              "label": "Tax alpha on assets",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.004666922984670285,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "short_loss_usd",
+              "label": "Short-term losses",
+              "format": {
+                "kind": "currency",
+                "decimals": 1,
+                "abbreviate": "thousands",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "These offset gains taxed at the highest rate.",
+              "value": 362756.15,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "long_loss_usd",
+              "label": "Long-term losses",
+              "format": {
+                "kind": "currency",
+                "decimals": 1,
+                "abbreviate": "thousands",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 507560.69999999995,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "harvested_pct",
+              "label": "Losses captured",
+              "format": {
+                "kind": "percent",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "The share of harvestable losses taken.",
+              "value": 0.617806929828499,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "turnover_pct",
+              "label": "Account sold",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.36436497338264046,
+              "reference_label": "Cap",
+              "reference_comparison": "at_most",
+              "reference_value": 0.4,
+              "reference_status": "pass"
+            },
+            {
+              "key": "duration_change",
+              "label": "Duration change",
+              "format": {
+                "kind": "years",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": true
+              },
+              "good": "target_zero",
+              "help": "",
+              "value": -0.0426881199685485,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:46:45.916071Z",
+          "started_at": "2026-12-22T07:46:45.925394Z",
+          "finished_at": "2026-12-22T07:46:46.335003Z",
+          "seconds": 0.409609
+        },
+        "run_count": 1,
+        "completed_run_count": 1
+      },
+      {
+        "model_id": "muni_liquidity",
+        "title": "Muni SMA — Client Withdrawal",
+        "short_title": "Muni Withdrawal",
+        "mandate": "muni_sma",
+        "direction": "sell_only",
+        "summary": "Raises the cash a client is withdrawing from its muni lots, at the least tax, trading cost and harm to the ladder.",
+        "description": "Raises a client's withdrawal from its muni lots at the least tax, trading cost and harm to the ladder",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Municipal", "Withdrawal", "Tax lots", "No dust"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "client",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Balanced",
+            "description": "Weighs tax against keeping the ladder's shape.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "lowest_tax",
+            "label": "Lowest tax",
+            "description": "Ignores the ladder's shape and sells whatever is taxed least.",
+            "params": {
+              "rung_drift_penalty_bps": 0.0,
+              "max_rung_drift_pct": 0.6
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "keep_ladder",
+            "label": "Keep the ladder",
+            "description": "Sells evenly across rungs, and pays more tax to do it.",
+            "params": {
+              "rung_drift_penalty_bps": 300.0,
+              "max_rung_drift_pct": 0.1
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "cost_review",
+            "label": "Cost review",
+            "description": "Rejects any withdrawal that costs over 0.3% of the cash raised, so a person sees it first.",
+            "params": {
+              "max_cost_pct": 0.003
+            },
+            "expects_rejections": true
+          }
+        ],
+        "datasets": [
+          "accounts",
+          "proposals",
+          "lot_liquidation",
+          "rung_impact",
+          "cost_bridge",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 3,
+          "code": "TS-0003",
+          "model_id": "muni_liquidity",
+          "label": "Balanced",
+          "preset_id": "default",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "min_remaining_lot_usd": 25000,
+            "min_sale_usd": 10000,
+            "max_overshoot_usd": 7500.0,
+            "cash_reserve_usd": 5000.0,
+            "rung_drift_penalty_bps": 40.0,
+            "max_rung_drift_pct": 0.25,
+            "carryforward_value": 0.4,
+            "max_cost_pct": 0.06
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 10,
+          "accepted_count": 10,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 65,
+          "active_order_count": 0,
+          "gross_notional_usd": 5380000.0,
+          "kpis": [
+            {
+              "key": "raised_usd",
+              "label": "Cash raised",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 5933576.549999999,
+              "reference_label": "Needed",
+              "reference_comparison": "at_least",
+              "reference_value": 5916000.0,
+              "reference_status": "pass"
+            },
+            {
+              "key": "tax_usd",
+              "label": "Tax on the sales",
+              "format": {
+                "kind": "currency",
+                "decimals": 1,
+                "abbreviate": "thousands",
+                "signed": false
+              },
+              "good": "down",
+              "help": "Negative where losses save more tax than the gains owe.",
+              "value": -6347.8358300000245,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "tax_avoided_usd",
+              "label": "Tax avoided",
+              "format": {
+                "kind": "currency",
+                "decimals": 1,
+                "abbreviate": "thousands",
+                "signed": false
+              },
+              "good": "up",
+              "help": "Beside selling the same share of every lot.",
+              "value": 41823.203854887994,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "total_cost_bps",
+              "label": "Total cost",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.0019882467295378498,
+              "reference_label": "Review above",
+              "reference_comparison": "at_most",
+              "reference_value": 0.06,
+              "reference_status": "pass"
+            },
+            {
+              "key": "rung_drift_pct",
+              "label": "Ladder drift",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.07167381504084694,
+              "reference_label": "Warn above",
+              "reference_comparison": "at_most",
+              "reference_value": 0.25,
+              "reference_status": "pass"
+            },
+            {
+              "key": "overshoot_usd",
+              "label": "Raised beyond target",
+              "format": {
+                "kind": "currency",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "target_zero",
+              "help": "",
+              "value": 17576.550000000047,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:46:46.370964Z",
+          "started_at": "2026-12-22T07:46:46.381149Z",
+          "finished_at": "2026-12-22T07:46:46.999762Z",
+          "seconds": 0.618613
+        },
+        "run_count": 1,
+        "completed_run_count": 1
+      },
+      {
+        "model_id": "taxable_cash",
+        "title": "Taxable SMA — Core Cash Investment",
+        "short_title": "Core Cash",
+        "mandate": "taxable_sma",
+        "direction": "buy_only",
+        "summary": "Puts an account's cash into Treasuries, agencies and corporates for yield and roll-down, while the whole account tracks its benchmark.",
+        "description": "Invests a taxable account's cash for yield and roll-down while tracking its benchmark's curve, sectors and credit risk",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Taxable", "Core", "Carry and roll", "Key-rate matched"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "account",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Balanced core",
+            "description": "Yield and roll-down, with a close hold on the benchmark's curve.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "curve_tight",
+            "label": "Track the curve",
+            "description": "Closes key-rate gaps first, and takes less credit risk.",
+            "params": {
+              "krd_penalty_bps": 80.0,
+              "duration_band": 0.2,
+              "max_dts_ratio": 1.2
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "carry",
+            "label": "Reach for carry",
+            "description": "Lets the curve drift for more spread and roll-down.",
+            "params": {
+              "krd_penalty_bps": 3.0,
+              "duration_band": 0.75,
+              "max_dts_ratio": 2.0,
+              "sector_band_pct": 0.12,
+              "min_rating": "BBB-"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "high_quality",
+            "label": "High quality",
+            "description": "AA- and better inside a narrow duration band.",
+            "params": {
+              "min_rating": "AA-",
+              "max_dts_ratio": 1.1,
+              "duration_band": 0.2
+            },
+            "expects_rejections": false
+          }
+        ],
+        "datasets": [
+          "accounts",
+          "proposals",
+          "return_parts",
+          "krd_profile",
+          "sector_allocation",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 12,
+          "code": "TS-0012",
+          "model_id": "taxable_cash",
+          "label": "Track the curve",
+          "preset_id": "curve_tight",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "min_rating": "BBB",
+            "krd_penalty_bps": 80.0,
+            "duration_band": 0.2,
+            "max_dts_ratio": 1.2,
+            "max_issuer_pct": 0.06,
+            "sector_band_pct": 0.08,
+            "min_lot_usd": 25000,
+            "min_invested_pct": 0.98
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 8,
+          "accepted_count": 8,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 51,
+          "active_order_count": 0,
+          "gross_notional_usd": 17460000.0,
+          "kpis": [
+            {
+              "key": "invested_usd",
+              "label": "Cash invested",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 17754228.75489385,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "expected_return",
+              "label": "Expected return, 12 months",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "Yield and roll-down, less expected credit loss and buying cost.",
+              "value": 0.04582424772141383,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "purchase_oas",
+              "label": "Spread bought",
+              "format": {
+                "kind": "bps",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.007306459688991534,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "tracking_error",
+              "label": "Curve tracking error",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "Yearly volatility from key-rate gaps.",
+              "value": 0.0009103578301515083,
+              "reference_label": "Before",
+              "reference_comparison": "at_most",
+              "reference_value": 0.01027130052197351,
+              "reference_status": "pass"
+            },
+            {
+              "key": "duration_gap",
+              "label": "Duration gap",
+              "format": {
+                "kind": "years",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": true
+              },
+              "good": "target_zero",
+              "help": "",
+              "value": 0.08920000225370558,
+              "reference_label": "Band",
+              "reference_comparison": "at_most",
+              "reference_value": 0.2,
+              "reference_status": "pass"
+            },
+            {
+              "key": "dts_ratio",
+              "label": "Credit risk to benchmark",
+              "format": {
+                "kind": "ratio",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 0.9435261442524331,
+              "reference_label": "Cap",
+              "reference_comparison": "at_most",
+              "reference_value": 1.2,
+              "reference_status": "pass"
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:47:00.886406Z",
+          "started_at": "2026-12-22T07:47:00.896098Z",
+          "finished_at": "2026-12-22T07:47:02.272867Z",
+          "seconds": 1.376769
+        },
+        "run_count": 2,
+        "completed_run_count": 2
+      },
+      {
+        "model_id": "taxable_rebalance",
+        "title": "Taxable SMA — Core Rebalance & Roll-Down",
+        "short_title": "Core Rebalance",
+        "mandate": "taxable_sma",
+        "direction": "mixed",
+        "summary": "Brings a drifted account back to its benchmark's curve and credit risk, and picks up yield and roll-down net of what the trades cost.",
+        "description": "Rebalances a taxable account toward its benchmark's curve and credit risk, for more yield and roll-down net of cost",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Taxable", "Core", "Roll-down", "Turnover cap"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "account",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Standard rebalance",
+            "description": "Up to 20% turnover, weighing return against curve fit.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "low_turnover",
+            "label": "Low turnover",
+            "description": "Sells at most 5%, which is too little to bring the most drifted accounts back inside their limits.",
+            "params": {
+              "max_turnover_pct": 0.05
+            },
+            "expects_rejections": true
+          },
+          {
+            "id": "roll_down",
+            "label": "Harvest roll-down",
+            "description": "Lets key rates drift to own the steep part of the curve.",
+            "params": {
+              "krd_penalty_bps": 4.0,
+              "duration_band": 0.5,
+              "max_turnover_pct": 0.3
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "index_like",
+            "label": "Index-like",
+            "description": "Closes every curve gap and keeps credit risk near the benchmark's.",
+            "params": {
+              "krd_penalty_bps": 100.0,
+              "max_dts_ratio": 1.15,
+              "max_turnover_pct": 0.35
+            },
+            "expects_rejections": false
+          }
+        ],
+        "datasets": [
+          "accounts",
+          "proposals",
+          "positions_after",
+          "return_bridge",
+          "krd_profile",
+          "sector_allocation",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 5,
+          "code": "TS-0005",
+          "model_id": "taxable_rebalance",
+          "label": "Standard rebalance",
+          "preset_id": "default",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "max_turnover_pct": 0.2,
+            "krd_penalty_bps": 20.0,
+            "duration_band": 0.25,
+            "max_dts_ratio": 1.5,
+            "min_dts_ratio": 0.7,
+            "max_issuer_pct": 0.06,
+            "sector_band_pct": 0.06,
+            "cost_weight": 1.0,
+            "min_trade_usd": 50000,
+            "max_cash_pct": 0.01,
+            "min_improvement_bps": 0.0
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 8,
+          "accepted_count": 8,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 73,
+          "active_order_count": 0,
+          "gross_notional_usd": 66470000.0,
+          "kpis": [
+            {
+              "key": "net_gain_bps",
+              "label": "Return gained, net of cost",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": true
+              },
+              "good": "up",
+              "help": "A year's change in yield, roll-down and expected loss, less trading cost.",
+              "value": 0.0014273356444393943,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "return_after",
+              "label": "Expected return, 12 months",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.04634073515889263,
+              "reference_label": "Before",
+              "reference_comparison": "at_least",
+              "reference_value": 0.044326767472669,
+              "reference_status": "pass"
+            },
+            {
+              "key": "tracking_error",
+              "label": "Curve tracking error",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.0012101018461110056,
+              "reference_label": "Before",
+              "reference_comparison": "at_most",
+              "reference_value": 0.0067921145558658275,
+              "reference_status": "pass"
+            },
+            {
+              "key": "turnover_pct",
+              "label": "Turnover",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.19984723502428026,
+              "reference_label": "Cap",
+              "reference_comparison": "at_most",
+              "reference_value": 0.2,
+              "reference_status": "pass"
+            },
+            {
+              "key": "dts_ratio",
+              "label": "Credit risk to benchmark",
+              "format": {
+                "kind": "ratio",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 1.3288971093087547,
+              "reference_label": "Cap",
+              "reference_comparison": "at_most",
+              "reference_value": 1.5,
+              "reference_status": "pass"
+            },
+            {
+              "key": "cost_usd",
+              "label": "Trading cost",
+              "format": {
+                "kind": "currency",
+                "decimals": 1,
+                "abbreviate": "thousands",
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 96187.74965015001,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:46:47.808300Z",
+          "started_at": "2026-12-22T07:46:47.818253Z",
+          "finished_at": "2026-12-22T07:46:49.345481Z",
+          "seconds": 1.527228
+        },
+        "run_count": 1,
+        "completed_run_count": 1
+      },
+      {
+        "model_id": "taxable_liquidation",
+        "title": "Taxable SMA — Fallen-Angel & Watchlist Liquidation",
+        "short_title": "Credit Exits",
+        "mandate": "taxable_sma",
+        "direction": "sell_only",
+        "summary": "Sells restricted issuers, fallen angels, watchlist names and issuer excess over days, most urgent first, without giving the price away.",
+        "description": "Sells restricted issuers, fallen angels, watchlist names and issuer excess on a schedule that weighs impact against delay",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Taxable", "Credit exits", "Market impact", "Sell-only"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "account",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Orderly exit",
+            "description": "Restricted issuers out in three days, fallen angels in six, the rest in ten.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "fast_exit",
+            "label": "Exit now",
+            "description": "Everything out within a few days, which the caps on volume do not allow for the largest positions.",
+            "params": {
+              "restricted_days": 1,
+              "fallen_angel_days": 2,
+              "watchlist_days": 3,
+              "urgency_bps": 25.0,
+              "max_adv_pct": 0.35,
+              "max_daily_pct": 0.12,
+              "max_dts_drop_pct": 0.5
+            },
+            "expects_rejections": true
+          },
+          {
+            "id": "low_impact",
+            "label": "Patient",
+            "description": "Takes up to three weeks in small pieces, to give away as little price as it can.",
+            "params": {
+              "restricted_days": 8,
+              "fallen_angel_days": 12,
+              "watchlist_days": 15,
+              "urgency_bps": 1.0,
+              "max_adv_pct": 0.1
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "forced_only",
+            "label": "Forced exits only",
+            "description": "Keeps watchlist names, and sells only what the guidelines forbid.",
+            "params": {
+              "sell_watchlist": false
+            },
+            "expects_rejections": false
+          }
+        ],
+        "datasets": [
+          "accounts",
+          "proposals",
+          "exit_schedule",
+          "exit_costs",
+          "risk_shock",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 6,
+          "code": "TS-0006",
+          "model_id": "taxable_liquidation",
+          "label": "Orderly exit",
+          "preset_id": "default",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "restricted_days": 3,
+            "fallen_angel_days": 6,
+            "watchlist_days": 10,
+            "sell_watchlist": true,
+            "max_issuer_pct": 0.05,
+            "max_adv_pct": 0.2,
+            "max_daily_pct": 0.05,
+            "max_dts_drop_pct": 0.15,
+            "urgency_bps": 6.0,
+            "impact_bps": 120.0,
+            "max_cost_pct": 0.03,
+            "min_piece_usd": 50000
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 6,
+          "accepted_count": 6,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 22,
+          "active_order_count": 0,
+          "gross_notional_usd": 26125000.0,
+          "kpis": [
+            {
+              "key": "exit_usd",
+              "label": "To sell",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 24834684.3,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "first_day_usd",
+              "label": "Sold today",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "The first day of the schedule, which is what goes to the desk now.",
+              "value": 6378384.449999999,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "cost_pct",
+              "label": "Cost of the exits",
+              "format": {
+                "kind": "bps",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "The bid-ask spread and the market impact.",
+              "value": 0.01114156480938063,
+              "reference_label": "Cap",
+              "reference_comparison": "at_most",
+              "reference_value": 0.03,
+              "reference_status": "pass"
+            },
+            {
+              "key": "average_day",
+              "label": "Average day sold",
+              "format": {
+                "kind": "number",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 2.780549231704951,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "worst_dts_drop",
+              "label": "Most credit risk shed in a day",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.14992810255169453,
+              "reference_label": "Cap",
+              "reference_comparison": "at_most",
+              "reference_value": 0.15,
+              "reference_status": "pass"
+            },
+            {
+              "key": "dts_after",
+              "label": "Credit risk after",
+              "format": {
+                "kind": "number",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 107.33304593975316,
+              "reference_label": "Before",
+              "reference_comparison": "at_most",
+              "reference_value": 255.83205280178223,
+              "reference_status": "pass"
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:46:49.379878Z",
+          "started_at": "2026-12-22T07:46:49.390436Z",
+          "finished_at": "2026-12-22T07:46:49.921097Z",
+          "seconds": 0.530661
+        },
+        "run_count": 1,
+        "completed_run_count": 1
+      },
+      {
+        "model_id": "inst_allocator",
+        "title": "Institutional — Core Plus Multi-Account Allocator",
+        "short_title": "Core Plus Allocator",
+        "mandate": "institutional",
+        "direction": "mixed",
+        "summary": "Shares scarce dealer offers among institutional accounts in priority waves, while each one tracks its own benchmark.",
+        "description": "Allocates scarce dealer offers across institutional accounts in priority waves, tracking each one's benchmark",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Institutional", "Core Plus", "Scarce inventory", "Waves"],
+        "uses_plan": true,
+        "uses_state": true,
+        "portfolio_noun": "account",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Priority waves",
+            "description": "The pension plan first, the endowment and Core Plus together, then the short sleeve.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "pooled",
+            "label": "One pool, pro rata",
+            "description": "Every account shares every offer in proportion to what it asks for.",
+            "params": {
+              "allocation_policy": "pooled"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "last_first",
+            "label": "Last goes first",
+            "description": "One account at a time, in the reverse order, to show what going first is worth.",
+            "params": {
+              "allocation_policy": "sequential",
+              "line_up": "reversed"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "scarce",
+            "label": "A thin market",
+            "description": "Counts on a quarter of each offer and holds accounts close to their credit risk, which those who come late cannot reach.",
+            "params": {
+              "offer_share": 0.25,
+              "min_dts_ratio": 0.85
+            },
+            "expects_rejections": true
+          }
+        ],
+        "datasets": [
+          "accounts",
+          "proposals",
+          "inventory_fills",
+          "offers",
+          "krd_profile",
+          "sector_allocation",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 13,
+          "code": "TS-0013",
+          "model_id": "inst_allocator",
+          "label": "One pool, pro rata",
+          "preset_id": "pooled",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "allocation_policy": "pooled",
+            "line_up": "assigned",
+            "offer_share": 1.0,
+            "krd_penalty_bps": 25.0,
+            "dts_penalty_bps": 6.0,
+            "duration_band": 0.3,
+            "max_dts_ratio": 1.3,
+            "min_dts_ratio": 0.8,
+            "max_issuer_pct": 0.05,
+            "sector_band_pct": 0.06,
+            "max_turnover_pct": 0.12,
+            "max_cash_pct": 0.01,
+            "min_piece_usd": 1000000
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 4,
+          "accepted_count": 4,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 52,
+          "active_order_count": 1,
+          "gross_notional_usd": 530700000.0,
+          "kpis": [
+            {
+              "key": "bought_usd",
+              "label": "Bought from offers",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 300531041.50000006,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "fill_ratio",
+              "label": "Filled of what was asked",
+              "format": {
+                "kind": "percent",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "Of what each account would buy with the offers to itself, the share it got.",
+              "value": 0.8411764563376212,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "contested_offers",
+              "label": "Offers split",
+              "format": {
+                "kind": "integer",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "Offers a shared wave asked more of than there was.",
+              "value": 9.0,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "net_gain_bps",
+              "label": "Return gained, net of cost",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": true
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.0022786572297421918,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "tracking_error",
+              "label": "Curve tracking error",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.0002198326678369873,
+              "reference_label": "Before",
+              "reference_comparison": "at_most",
+              "reference_value": 0.003360392054151149,
+              "reference_status": "pass"
+            },
+            {
+              "key": "dts_ratio",
+              "label": "Credit risk to benchmark",
+              "format": {
+                "kind": "ratio",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 0.9921683961657435,
+              "reference_label": "Before",
+              "reference_comparison": "equal",
+              "reference_value": 0.7420771163974843,
+              "reference_status": null
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:47:02.288816Z",
+          "started_at": "2026-12-22T07:47:02.298588Z",
+          "finished_at": "2026-12-22T07:47:03.268688Z",
+          "seconds": 0.9701
+        },
+        "run_count": 2,
+        "completed_run_count": 2
+      },
+      {
+        "model_id": "inst_ldi",
+        "title": "Institutional — Liability-Driven Investing Hedge",
+        "short_title": "LDI Hedge",
+        "mandate": "institutional",
+        "direction": "mixed",
+        "summary": "Hedges each pension plan's liabilities as far as its funded status calls for, matching them along the curve with STRIPS, long Treasuries and high-grade credit.",
+        "description": "Hedges pension liabilities along a funded-status glide path with STRIPS, long Treasuries and high-grade credit",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Institutional", "Pension", "Glide path", "Key-rate matched"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "plan",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Glide path",
+            "description": "Half hedged at 75% funded, rising to fully hedged at 105%.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "full_hedge",
+            "label": "Hedge in full",
+            "description": "Hedges every plan by its whole liability, which the less funded ones do not have the bonds to do.",
+            "params": {
+              "least_hedged": 0.9,
+              "max_strips_pct": 0.5,
+              "max_turnover_pct": 0.35
+            },
+            "expects_rejections": true
+          },
+          {
+            "id": "credit_carry",
+            "label": "Earn more credit",
+            "description": "More corporates, down to BBB+, for spread over the discount curve.",
+            "params": {
+              "max_credit_pct": 0.65,
+              "min_rating": "BBB+",
+              "krd_penalty_bps": 15.0
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "rates_view",
+            "label": "Expect higher rates",
+            "description": "Hedges ten points less than the glide path says, to gain if rates rise.",
+            "params": {
+              "hedge_tilt": -0.1
+            },
+            "expects_rejections": false
+          }
+        ],
+        "datasets": [
+          "plans",
+          "proposals",
+          "liability_krd",
+          "cashflow_match",
+          "glide_path",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 8,
+          "code": "TS-0008",
+          "model_id": "inst_ldi",
+          "label": "Glide path",
+          "preset_id": "default",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "glide_from": 0.75,
+            "glide_to": 1.05,
+            "least_hedged": 0.5,
+            "most_hedged": 1.0,
+            "hedge_tilt": 0.0,
+            "hedge_band": 0.02,
+            "krd_penalty_bps": 30.0,
+            "min_rating": "A-",
+            "max_credit_pct": 0.5,
+            "max_strips_pct": 0.4,
+            "max_issuer_pct": 0.06,
+            "max_turnover_pct": 0.25,
+            "max_cash_pct": 0.01,
+            "min_cash_cover": 0.2,
+            "min_piece_usd": 1000000
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 6,
+          "accepted_count": 6,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 62,
+          "active_order_count": 0,
+          "gross_notional_usd": 1579200000.0,
+          "kpis": [
+            {
+              "key": "funded_status",
+              "label": "Funded status",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.9136381938631881,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "hedge_ratio",
+              "label": "Hedge ratio",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "The assets' dollar duration over the liability's.",
+              "value": 0.7576754116097352,
+              "reference_label": "Glide path",
+              "reference_comparison": "equal",
+              "reference_value": 0.7741349194254068,
+              "reference_status": null
+            },
+            {
+              "key": "funded_volatility",
+              "label": "Funded status volatility",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "A year's move from rates alone.",
+              "value": 0.012859481330616915,
+              "reference_label": "Before",
+              "reference_comparison": "at_most",
+              "reference_value": 0.014147305010306248,
+              "reference_status": "pass"
+            },
+            {
+              "key": "surplus_duration_gap",
+              "label": "Surplus duration gap",
+              "format": {
+                "kind": "years",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": true
+              },
+              "good": "target_zero",
+              "help": "",
+              "value": -2.4194503076832734,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "credit_carry",
+              "label": "Carry over Treasuries",
+              "format": {
+                "kind": "bps",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "Spread less expected loss, over the matching portfolio.",
+              "value": 0.0029234571350286137,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "matching_yield",
+              "label": "Matching portfolio yield",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.045082333831762585,
+              "reference_label": "Before",
+              "reference_comparison": "at_least",
+              "reference_value": 0.04397347013555056,
+              "reference_status": "pass"
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:46:51.168176Z",
+          "started_at": "2026-12-22T07:46:51.178313Z",
+          "finished_at": "2026-12-22T07:46:53.615117Z",
+          "seconds": 2.436804
+        },
+        "run_count": 1,
+        "completed_run_count": 1
+      },
+      {
+        "model_id": "ins_new_money",
+        "title": "Insurance — General Account New Money",
+        "short_title": "New Money",
+        "mandate": "insurance",
+        "direction": "buy_only",
+        "summary": "Invests premium for the most book yield after expected loss and the cost of C-1 capital, inside NAIC, issuer and duration limits.",
+        "description": "Invests insurance premium for the most book yield net of the C-1 capital it uses, inside NAIC, issuer and duration limits",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Insurance", "Book yield", "RBC C-1", "New money"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "insurer",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Capital-aware yield",
+            "description": "Book yield net of the cost of capital, with up to 45% in NAIC 2.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "capital_light",
+            "label": "Light on capital",
+            "description": "A lower ceiling on C-1 and little BBB.",
+            "params": {
+              "max_new_c1_pct": 0.0045,
+              "max_naic2_pct": 0.1
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "income",
+            "label": "Income first",
+            "description": "Counts capital as cheap, and lets BBB- in, for the most book yield.",
+            "params": {
+              "cost_of_capital": 0.02,
+              "max_new_c1_pct": 0.014,
+              "max_naic2_pct": 0.6,
+              "min_rating": "BBB-"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "spread_hurdle",
+            "label": "Hold the hurdle",
+            "description": "Turns down new money that does not earn 120 bp over what policyholders are credited.",
+            "params": {
+              "min_spread_bps": 120.0
+            },
+            "expects_rejections": true
+          }
+        ],
+        "datasets": [
+          "insurers",
+          "proposals",
+          "yield_parts",
+          "rbc_breakdown",
+          "alm_profile",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 14,
+          "code": "TS-0014",
+          "model_id": "ins_new_money",
+          "label": "Light on capital",
+          "preset_id": "capital_light",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "cost_of_capital": 0.08,
+            "capital_multiple": 3.5,
+            "max_new_c1_pct": 0.0045,
+            "max_naic2_pct": 0.1,
+            "min_rating": "BBB",
+            "max_issuer_pct": 0.07,
+            "max_sector_pct": 0.25,
+            "duration_band": 0.6,
+            "krd_penalty_bps": 5.0,
+            "min_spread_bps": 80.0,
+            "min_invested_pct": 0.98,
+            "min_piece_usd": 1000000
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 5,
+          "accepted_count": 5,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 58,
+          "active_order_count": 0,
+          "gross_notional_usd": 589000000.0,
+          "kpis": [
+            {
+              "key": "invested_usd",
+              "label": "Premium invested",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "",
+              "value": 589879622.56126,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "book_yield",
+              "label": "New-money book yield",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.04743261171128313,
+              "reference_label": "Account now",
+              "reference_comparison": "at_least",
+              "reference_value": 0.04005045165765822,
+              "reference_status": "pass"
+            },
+            {
+              "key": "spread_over_crediting",
+              "label": "Over the crediting rate",
+              "format": {
+                "kind": "bps",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.012483772602926038,
+              "reference_label": "Hurdle",
+              "reference_comparison": "at_least",
+              "reference_value": 0.008,
+              "reference_status": "pass"
+            },
+            {
+              "key": "return_on_capital",
+              "label": "Return on C-1 capital",
+              "format": {
+                "kind": "percent",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "Spread over the crediting rate, less expected loss, per dollar of capital.",
+              "value": 0.8656711472696231,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "new_c1_pct",
+              "label": "C-1 charge on new money",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.004172798811161486,
+              "reference_label": "Ceiling",
+              "reference_comparison": "at_most",
+              "reference_value": 0.0045,
+              "reference_status": "pass"
+            },
+            {
+              "key": "duration_gap",
+              "label": "Duration gap to policies",
+              "format": {
+                "kind": "years",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": true
+              },
+              "good": "target_zero",
+              "help": "",
+              "value": 0.4342357341584795,
+              "reference_label": "Band",
+              "reference_comparison": "at_most",
+              "reference_value": 0.6,
+              "reference_status": "pass"
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:47:03.280979Z",
+          "started_at": "2026-12-22T07:47:03.290884Z",
+          "finished_at": "2026-12-22T07:47:03.989668Z",
+          "seconds": 0.698784
+        },
+        "run_count": 2,
+        "completed_run_count": 2
+      },
+      {
+        "model_id": "ins_alm_rebal",
+        "title": "Insurance — ALM Surplus & Gain/Loss Budget Rebalancer",
+        "short_title": "ALM Rebalance",
+        "mandate": "insurance",
+        "direction": "mixed",
+        "summary": "Lifts a general account's book yield and closes its duration gap, inside separate budgets for interest and credit losses and a ceiling on C-1 capital.",
+        "description": "Rebalances an insurer's general account for book yield and duration within IMR, AVR and C-1 budgets",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Insurance", "IMR and AVR", "Duration gap", "RBC C-1"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "insurer",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Balanced",
+            "description": "Full budgets, both sides, half a year of duration band.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "de_risk",
+            "label": "De-risk, sell only",
+            "description": "Frees 8% of the C-1 charge by selling, at the least loss, with a wide duration band.",
+            "params": {
+              "mode": "de_risk_sell_only",
+              "duration_band": 1.5,
+              "avr_budget_scale": 1.5
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "no_losses",
+            "label": "Hardly any losses",
+            "description": "A tenth of each loss budget, which leaves the widest duration gaps open.",
+            "params": {
+              "imr_budget_scale": 0.1,
+              "avr_budget_scale": 0.1,
+              "max_turnover_pct": 0.05
+            },
+            "expects_rejections": true
+          },
+          {
+            "id": "rules_2028",
+            "label": "Reserve rule for 2028",
+            "description": "Splits gains and losses by the rule adopted for 2028: only a loss after a deep downgrade is credit-related.",
+            "params": {
+              "reserve_rule": "category_2028"
+            },
+            "expects_rejections": false
+          }
+        ],
+        "datasets": [
+          "insurers",
+          "proposals",
+          "statutory_impact",
+          "income_bridge",
+          "reserve_budgets",
+          "rbc_breakdown",
+          "alm_profile",
+          "compliance"
+        ],
+        "has_fixture": true,
+        "latest_run": {
+          "id": 10,
+          "code": "TS-0010",
+          "model_id": "ins_alm_rebal",
+          "label": "Balanced",
+          "preset_id": "default",
+          "status": "Completed",
+          "message": "",
+          "params": {
+            "mode": "rebalance",
+            "imr_budget_scale": 1.0,
+            "avr_budget_scale": 1.0,
+            "reserve_rule": "designation",
+            "max_negative_imr_pct": 0.1,
+            "c1_ceiling": 1.0,
+            "c1_release_pct": 0.08,
+            "cost_of_capital": 0.08,
+            "capital_multiple": 3.5,
+            "duration_band": 0.5,
+            "krd_penalty_bps": 8.0,
+            "max_turnover_pct": 0.1,
+            "max_naic2_pct": 0.35,
+            "max_below_ig_pct": 0.03,
+            "max_issuer_pct": 0.06,
+            "max_cash_pct": 0.01,
+            "min_piece_usd": 2000000
+          },
+          "as_of_date": "2026-10-16",
+          "portfolio_count": 5,
+          "accepted_count": 5,
+          "rejected_count": 0,
+          "fault_count": 0,
+          "proposal_count": 71,
+          "active_order_count": 0,
+          "gross_notional_usd": 1384000000.0,
+          "kpis": [
+            {
+              "key": "income_change_usd",
+              "label": "Added income, a year",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "up",
+              "help": "Yield bought less yield sold, and what the IMR returns or takes.",
+              "value": 6465495.154011338,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "book_yield",
+              "label": "Book yield",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "up",
+              "help": "",
+              "value": 0.04084065746186211,
+              "reference_label": "Before",
+              "reference_comparison": "at_least",
+              "reference_value": 0.039872062308315026,
+              "reference_status": "pass"
+            },
+            {
+              "key": "imr_change_usd",
+              "label": "To the IMR",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "neutral",
+              "help": "Interest-related gains less losses.",
+              "value": -26548308.010759,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "avr_change_usd",
+              "label": "To the AVR",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false
+              },
+              "good": "up",
+              "help": "Credit-related gains less losses, which surplus bears.",
+              "value": -1106423.7269560003,
+              "reference_label": null,
+              "reference_comparison": null,
+              "reference_value": null,
+              "reference_status": null
+            },
+            {
+              "key": "c1_budget_used",
+              "label": "C-1 budget used",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.9787447685434552,
+              "reference_label": "Ceiling",
+              "reference_comparison": "at_most",
+              "reference_value": 1.0,
+              "reference_status": "pass"
+            },
+            {
+              "key": "surplus_at_risk",
+              "label": "Surplus at risk, 100 bp",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false
+              },
+              "good": "down",
+              "help": "",
+              "value": 0.0486995480693786,
+              "reference_label": "Before",
+              "reference_comparison": "at_most",
+              "reference_value": 0.08867056479841243,
+              "reference_status": "pass"
+            }
+          ],
+          "parent_run_id": null,
+          "sweep_id": null,
+          "variant_index": null,
+          "has_results": true,
+          "created_at": "2026-12-22T07:46:54.347495Z",
+          "started_at": "2026-12-22T07:46:54.357695Z",
+          "finished_at": "2026-12-22T07:46:55.168172Z",
+          "seconds": 0.810477
+        },
+        "run_count": 1,
+        "completed_run_count": 1
+      }
+    ]
+  }
+}

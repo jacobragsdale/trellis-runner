@@ -35,7 +35,16 @@ $ uv run python -m trellis_studio.api
 
 The API is at <http://127.0.0.1:8820/api>, with its documentation at `/api/docs`. The first start runs every model, which
 takes about twenty seconds, and later ones are ready at once. Runs, sweeps and paper orders are kept in `state/`; give
-`--state-dir` to keep them elsewhere. A built frontend in `dist/` is served beside the API.
+`--state-dir` to keep them elsewhere.
+
+The app is at <http://127.0.0.1:8820> once it is built. It needs Node 26, and `../basis-ui-dist/basis-ui.tgz` beside the
+repo; build it before starting the API, which looks for it once.
+
+```console
+$ cd ui
+$ npx vp install
+$ npx vp build
+```
 
 ## Use it from Python
 

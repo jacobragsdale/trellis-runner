@@ -1,5 +1,6 @@
 """The server around the endpoints: its records over a restart, its queue, the frontend beside it and its own document."""
 
+import json
 import re
 import signal
 import socket
@@ -21,6 +22,7 @@ from helpers import MODELS
 import trellis_studio.api
 from trellis_studio import registry
 from trellis_studio.api import catalog, create_app, seeding
+from trellis_studio.api.app import ROOT
 from trellis_studio.api.db import Database, now
 from trellis_studio.api.openapi import document, main
 
@@ -174,6 +176,11 @@ def test_the_document_is_fit_to_make_a_client_from(api: Api, tmp_path: Path) -> 
     assert (tmp_path / "openapi.json").stat().st_size > 10_000
     assert all(path.startswith("/api/") for path in served["paths"])
     assert not any(path.startswith("/api") for path in document(prefix=False)["paths"])
+
+
+def test_the_frontend_s_client_is_made_from_this_document() -> None:
+    """`ui/openapi.json` is a copy, so a change to a route or schema must pull it again: AGENTS.md has the command."""
+    assert json.loads((ROOT / "ui" / "openapi.json").read_text()) == document(prefix=False)
 
 
 @pytest.mark.slow

@@ -77,6 +77,7 @@ ignore = [
     "INP001",  # tests/ is not a package
     "S603",  # flags every subprocess call; these pass argument lists
 ]
+"ui/scripts/**" = ["INP001"]  # scripts run by path, not a package
 "src/trellis_studio/api/**" = ["EM101", "EM102", "TRY003"]  # a refusal's message is the sentence its caller reads, so it is written where it is raised
 "src/trellis_studio/models/*/tests/**" = ["S101"]  # each model's own tests
 "src/trellis_studio/models/*/model.py" = ["ARG001"]  # hooks share their signatures, so most leave an argument unused

@@ -1,0 +1,39 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "list_sweeps",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/sweeps",
+    "query": {
+      "limit": ["100"],
+      "model_id": ["inst_allocator"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "total_count": 1,
+      "filtered_count": 1,
+      "limit": 100,
+      "offset": 0,
+      "items": [
+        {
+          "id": 1,
+          "model_id": "inst_allocator",
+          "base_run_id": 7,
+          "mode": "grid",
+          "param_name": "offer_share",
+          "param_label": "Share of offers to count on",
+          "status": "Completed",
+          "message": "",
+          "variant_count": 3,
+          "created_at": "2026-12-22T07:47:12.032366Z",
+          "started_at": "2026-12-22T07:47:12.044116Z",
+          "finished_at": "2026-12-22T07:47:14.472026Z"
+        }
+      ]
+    }
+  }
+}

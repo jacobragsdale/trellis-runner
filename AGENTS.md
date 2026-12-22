@@ -1,6 +1,6 @@
 # Trellis Studio
 
-Ten Trellis models, the declared views an app draws them with, and the API that serves them. Read
+Ten Trellis models, the declared views an app draws them with, the API that serves them, and that app. Read
 `docs/models-and-views.md` before changing a model or the view contract.
 
 ## Layout
@@ -30,6 +30,15 @@ src/trellis_studio/
     params/, tests/fixture/   written by regenerate.py; never edit them by hand
 tests/             the registry, views, end-to-end, CLI and thousand-portfolio tests; helpers.py is shared
   api/             the API's; api_client.py launches a run, waits for it and reads its tables
+ui/                the frontend, on @basis/ui; `vp build` writes it to dist/, which the API serves
+  openapi.json     the API's document without its /api prefix; src/api/generated/ is made from it, never by hand
+  fixtures/        recorded answers the tests open every page on; scripts/record_fixtures.py writes them
+  src/
+    routes.ts      every address and its search params; pages/ has a file for each
+    spec/, format/ a ViewSpec's formats, units and layouts as text, numbers and Parallax settings
+    panels/        a panel per type a spec can ask for, the tab they sit in, and its cross-filters
+    workspace/     a run's page: its bar, alerts, KPIs, inspector and actions; launch/ is the sheet that starts one
+    blotter/, orders/, sweeps/, diff/, catalog/, runs/, shell/   what each page is made of
 ```
 
 ## Checks
@@ -45,6 +54,17 @@ $ uv run python -m trellis_studio.api.openapi [PATH]   # the OpenAPI document, a
 
 The parts of the suite share nothing, so running `src/trellis_studio/models`, `tests/test_views.py`,
 `tests/test_end_to_end.py`, each file of `tests/api` and the rest in separate processes finishes in about a minute.
+
+The frontend's, from `ui/`, after `npx vp install`:
+
+```console
+$ npx vp check --fix && npx vp build       # lint, format and types; the React Compiler's errors show only in the build
+$ npx vp test run                          # unit tests, and every page on its fixtures with an accessibility check
+$ BASIS_API_URL=http://127.0.0.1:8820/api npx vp dev   # against a running API; without the variable, on the fixtures
+$ uv run python -m trellis_studio.api.openapi --without-prefix openapi.json && npx vp run client-pull   # after a change to a route or schema
+$ npx vp run client-check                  # whether src/api/generated matches openapi.json
+$ uv run python scripts/record_fixtures.py http://127.0.0.1:8820/api   # from a studio on an empty --state-dir
+```
 
 ## Rules
 
@@ -74,3 +94,16 @@ The parts of the suite share nothing, so running `src/trellis_studio/models`, `t
 - Do every write inside one `db.write()`, reading what it depends on inside it too.
 - Keep a price as whole ticks and cash as whole cents. `est_net_usd` is positive when trades raise cash.
 - One process serves the app: the queue is in memory. `uvicorn --workers 2` would solve and seed twice.
+
+## Frontend rules
+
+- Name no model in `ui/src`. A page draws what its `ViewSpec` says; what one model needs, add to the contract.
+- Hand a spec's Parallax layout to `Chart`, `Pivot` or `Grid` as it is. Load Arrow with `useRunDataset`, which keeps one
+  source per dataset: a second one for the same name is an error.
+- Make tickets from the JSON of `/proposals`, never from Arrow, whose floats are not whole ticks. Always send `side`, and
+  a new `idempotency_key` per attempt.
+- Write a number with `Figure`, `Num` or `valueText`, in its spec's format. Color it only where the spec says which way is
+  good; a KPI's "Before" has no tone.
+- Show `fault_count` apart from `rejected_count`, and `accepted_count` beside every sweep point.
+- Give a page or wrapper that fills its height `min-h-0 flex-1`, or its canvas and its footer leave the screen.
+- An `aria-label` must contain the text on its control; the page tests fail one that does not.

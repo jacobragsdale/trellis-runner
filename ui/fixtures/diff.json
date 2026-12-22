@@ -1,0 +1,457 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "get_diff",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/diffs",
+    "query": {
+      "base_run_id": ["7"],
+      "compare_run_id": ["13"],
+      "limit": ["1"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "base_run": {
+        "id": 7,
+        "code": "TS-0007",
+        "model_id": "inst_allocator",
+        "label": "Priority waves",
+        "preset_id": "default",
+        "status": "Completed",
+        "message": "",
+        "params": {
+          "allocation_policy": "waves",
+          "line_up": "assigned",
+          "offer_share": 1.0,
+          "krd_penalty_bps": 25.0,
+          "dts_penalty_bps": 6.0,
+          "duration_band": 0.3,
+          "max_dts_ratio": 1.3,
+          "min_dts_ratio": 0.8,
+          "max_issuer_pct": 0.05,
+          "sector_band_pct": 0.06,
+          "max_turnover_pct": 0.12,
+          "max_cash_pct": 0.01,
+          "min_piece_usd": 1000000
+        },
+        "as_of_date": "2026-10-16",
+        "portfolio_count": 4,
+        "accepted_count": 4,
+        "rejected_count": 0,
+        "fault_count": 0,
+        "proposal_count": 50,
+        "active_order_count": 0,
+        "gross_notional_usd": 531500000.0,
+        "kpis": [
+          {
+            "key": "bought_usd",
+            "label": "Bought from offers",
+            "format": {
+              "kind": "currency",
+              "decimals": 2,
+              "abbreviate": "millions",
+              "signed": false
+            },
+            "good": "neutral",
+            "help": "",
+            "value": 300583938.0,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "fill_ratio",
+            "label": "Filled of what was asked",
+            "format": {
+              "kind": "percent",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "up",
+            "help": "Of what each account would buy with the offers to itself, the share it got.",
+            "value": 0.8175417106841721,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "contested_offers",
+            "label": "Offers split",
+            "format": {
+              "kind": "integer",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "neutral",
+            "help": "Offers a shared wave asked more of than there was.",
+            "value": 4.0,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "net_gain_bps",
+            "label": "Return gained, net of cost",
+            "format": {
+              "kind": "bps",
+              "decimals": 1,
+              "abbreviate": null,
+              "signed": true
+            },
+            "good": "up",
+            "help": "",
+            "value": 0.0023197225873845947,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "tracking_error",
+            "label": "Curve tracking error",
+            "format": {
+              "kind": "bps",
+              "decimals": 1,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "down",
+            "help": "",
+            "value": 0.0002588747385378964,
+            "reference_label": "Before",
+            "reference_comparison": "at_most",
+            "reference_value": 0.003360392054151149,
+            "reference_status": "pass"
+          },
+          {
+            "key": "dts_ratio",
+            "label": "Credit risk to benchmark",
+            "format": {
+              "kind": "ratio",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "neutral",
+            "help": "",
+            "value": 1.0004870516262616,
+            "reference_label": "Before",
+            "reference_comparison": "equal",
+            "reference_value": 0.7420771163974843,
+            "reference_status": null
+          }
+        ],
+        "parent_run_id": null,
+        "sweep_id": null,
+        "variant_index": null,
+        "has_results": true,
+        "created_at": "2026-12-22T07:46:49.972092Z",
+        "started_at": "2026-12-22T07:46:49.981502Z",
+        "finished_at": "2026-12-22T07:46:51.129082Z",
+        "seconds": 1.14758
+      },
+      "compare_run": {
+        "id": 13,
+        "code": "TS-0013",
+        "model_id": "inst_allocator",
+        "label": "One pool, pro rata",
+        "preset_id": "pooled",
+        "status": "Completed",
+        "message": "",
+        "params": {
+          "allocation_policy": "pooled",
+          "line_up": "assigned",
+          "offer_share": 1.0,
+          "krd_penalty_bps": 25.0,
+          "dts_penalty_bps": 6.0,
+          "duration_band": 0.3,
+          "max_dts_ratio": 1.3,
+          "min_dts_ratio": 0.8,
+          "max_issuer_pct": 0.05,
+          "sector_band_pct": 0.06,
+          "max_turnover_pct": 0.12,
+          "max_cash_pct": 0.01,
+          "min_piece_usd": 1000000
+        },
+        "as_of_date": "2026-10-16",
+        "portfolio_count": 4,
+        "accepted_count": 4,
+        "rejected_count": 0,
+        "fault_count": 0,
+        "proposal_count": 52,
+        "active_order_count": 1,
+        "gross_notional_usd": 530700000.0,
+        "kpis": [
+          {
+            "key": "bought_usd",
+            "label": "Bought from offers",
+            "format": {
+              "kind": "currency",
+              "decimals": 2,
+              "abbreviate": "millions",
+              "signed": false
+            },
+            "good": "neutral",
+            "help": "",
+            "value": 300531041.50000006,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "fill_ratio",
+            "label": "Filled of what was asked",
+            "format": {
+              "kind": "percent",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "up",
+            "help": "Of what each account would buy with the offers to itself, the share it got.",
+            "value": 0.8411764563376212,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "contested_offers",
+            "label": "Offers split",
+            "format": {
+              "kind": "integer",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "neutral",
+            "help": "Offers a shared wave asked more of than there was.",
+            "value": 9.0,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "net_gain_bps",
+            "label": "Return gained, net of cost",
+            "format": {
+              "kind": "bps",
+              "decimals": 1,
+              "abbreviate": null,
+              "signed": true
+            },
+            "good": "up",
+            "help": "",
+            "value": 0.0022786572297421918,
+            "reference_label": null,
+            "reference_comparison": null,
+            "reference_value": null,
+            "reference_status": null
+          },
+          {
+            "key": "tracking_error",
+            "label": "Curve tracking error",
+            "format": {
+              "kind": "bps",
+              "decimals": 1,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "down",
+            "help": "",
+            "value": 0.0002198326678369873,
+            "reference_label": "Before",
+            "reference_comparison": "at_most",
+            "reference_value": 0.003360392054151149,
+            "reference_status": "pass"
+          },
+          {
+            "key": "dts_ratio",
+            "label": "Credit risk to benchmark",
+            "format": {
+              "kind": "ratio",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": false
+            },
+            "good": "neutral",
+            "help": "",
+            "value": 0.9921683961657435,
+            "reference_label": "Before",
+            "reference_comparison": "equal",
+            "reference_value": 0.7420771163974843,
+            "reference_status": null
+          }
+        ],
+        "parent_run_id": null,
+        "sweep_id": null,
+        "variant_index": null,
+        "has_results": true,
+        "created_at": "2026-12-22T07:47:02.288816Z",
+        "started_at": "2026-12-22T07:47:02.298588Z",
+        "finished_at": "2026-12-22T07:47:03.268688Z",
+        "seconds": 0.9701
+      },
+      "param_diffs": [
+        {
+          "name": "allocation_policy",
+          "label": "Who shares",
+          "format": null,
+          "base": "waves",
+          "compare": "pooled"
+        }
+      ],
+      "kpi_diffs": [
+        {
+          "metric": "bought_usd",
+          "label": "Bought",
+          "format": {
+            "kind": "currency",
+            "decimals": 2,
+            "abbreviate": "millions",
+            "signed": false
+          },
+          "good": "neutral",
+          "base": 300583938.0,
+          "compare": 300531041.50000006,
+          "delta": -52896.499999940395,
+          "delta_pct": -0.00017597913032844887
+        },
+        {
+          "metric": "fill_ratio",
+          "label": "Filled",
+          "format": {
+            "kind": "percent",
+            "decimals": 0,
+            "abbreviate": null,
+            "signed": false
+          },
+          "good": "up",
+          "base": 0.8175417106841721,
+          "compare": 0.8411764563376212,
+          "delta": 0.02363474565344903,
+          "delta_pct": 0.028909528828406732
+        },
+        {
+          "metric": "net_gain_bps",
+          "label": "Return gained",
+          "format": {
+            "kind": "bps",
+            "decimals": 1,
+            "abbreviate": null,
+            "signed": false
+          },
+          "good": "up",
+          "base": 0.0023197225873845947,
+          "compare": 0.0022786572297421918,
+          "delta": -4.106535764240296e-5,
+          "delta_pct": -0.01770270198071516
+        },
+        {
+          "metric": "tracking_error",
+          "label": "Tracking error",
+          "format": {
+            "kind": "bps",
+            "decimals": 1,
+            "abbreviate": null,
+            "signed": false
+          },
+          "good": "down",
+          "base": 0.0002588747385378964,
+          "compare": 0.0002198326678369873,
+          "delta": -3.9042070700909086e-5,
+          "delta_pct": -0.1508145248988586
+        }
+      ],
+      "portfolio_transitions": {
+        "stayed_accepted": 4,
+        "newly_accepted": 0,
+        "newly_rejected": 0,
+        "stayed_rejected": 0,
+        "only_in_base": 0,
+        "only_in_compare": 0,
+        "changed_portfolios": []
+      },
+      "breakdown_diffs": [
+        {
+          "dimension": "Core Plus Commingled",
+          "base_value": 157400000.0,
+          "compare_value": 157100000.0,
+          "delta": -300000.0
+        },
+        {
+          "dimension": "Corporate Pension",
+          "base_value": 65300000.0,
+          "compare_value": 65300000.0,
+          "delta": 0.0
+        },
+        {
+          "dimension": "Endowment",
+          "base_value": 29300000.0,
+          "compare_value": 29100000.0,
+          "delta": -200000.0
+        },
+        {
+          "dimension": "Short-Duration Sleeve",
+          "base_value": 43500000.0,
+          "compare_value": 43500000.0,
+          "delta": 0.0
+        }
+      ],
+      "trade_diff_summary": {
+        "added_count": 8,
+        "removed_count": 6,
+        "modified_count": 26,
+        "unchanged_count": 18,
+        "base_gross_usd": 531500000.0,
+        "compare_gross_usd": 530700000.0,
+        "delta_gross_usd": -800000.0
+      },
+      "trade_diffs": {
+        "total_count": 58,
+        "filtered_count": 58,
+        "limit": 1,
+        "offset": 0,
+        "items": [
+          {
+            "change_type": "modified",
+            "key": {
+              "portfolio_id": "SHORT-DUR",
+              "bond_id": "A-02",
+              "side": "Buy"
+            },
+            "base": {
+              "face_usd": 18200000.0,
+              "limit_price": 100.499765184,
+              "net_money_usd": 18509357.263488,
+              "mandate_name": "Short-Duration Sleeve",
+              "issuer_name": "Federal Farm Lending Bank",
+              "weight_change": 0.0670705225169389
+            },
+            "compare": {
+              "face_usd": 6200000.0,
+              "limit_price": 100.499765184,
+              "net_money_usd": 6305385.441408,
+              "mandate_name": "Short-Duration Sleeve",
+              "issuer_name": "Federal Farm Lending Bank",
+              "weight_change": 0.02284819997829787
+            },
+            "changed_columns": ["face_usd", "net_money_usd", "weight_change"],
+            "delta_face_usd": -12000000.0
+          }
+        ]
+      }
+    }
+  }
+}
