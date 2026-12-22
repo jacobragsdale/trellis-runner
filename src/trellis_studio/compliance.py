@@ -56,19 +56,36 @@ class Rule:
     """A breach of a hard rule fails; of a soft one, which the model only leans on, warns."""
 
 
-def shown(value: float, unit: Unit) -> str:
+DECIMALS: dict[Unit, int] = {"bp": 1, "$": 0, "count": 0}
+"""How many decimals a unit is written with, where that is not two."""
+
+
+def shown(value: float, unit: Unit, decimals: int | None = None) -> str:
     """A rule's number as a person reads it."""
+    places = DECIMALS.get(unit, 2) if decimals is None else decimals
     match unit:
         case "%":
-            return f"{value:.2%}"
+            return f"{value:.{places}%}"
         case "bp":
-            return f"{value * 1e4:,.1f} bp"
+            return f"{value * 1e4:,.{places}f} bp"
         case "$":
-            return f"${value:,.0f}"
+            return f"${value:,.{places}f}"
         case "count":
-            return f"{value:,.0f}"
+            return f"{value:,.{places}f}"
         case _:
-            return f"{value:,.2f} {unit}"
+            return f"{value:,.{places}f} {unit}"
+
+
+def told_apart(actual: float, limit: float, unit: Unit, decimals: int | None = None) -> tuple[str, str]:
+    """A number and the limit it breaks, both with as many more decimals as it takes for them to read differently: a yield of
+    4.998% is not "5.00%, under the 5.00% asked for"."""
+    fewest = DECIMALS.get(unit, 2) if decimals is None else decimals
+    texts = shown(actual, unit, fewest), shown(limit, unit, fewest)
+    for places in range(fewest + 1, fewest + 6):
+        if texts[0] != texts[1]:
+            break
+        texts = shown(actual, unit, places), shown(limit, unit, places)
+    return texts
 
 
 class RuleBook:
@@ -84,6 +101,11 @@ class RuleBook:
         met = actual <= limit + room if rule.comparison == "at_most" else actual >= limit - room
         return rule_id, "pass" if met else "fail" if rule.hard else "warn", float(actual), float(limit)
 
+    @staticmethod
+    def failed(checks: Iterable[tuple[str, str, float, float]]) -> set[str]:
+        """The hard rules `checks` breaks."""
+        return {rule_id for rule_id, status, _, _ in checks if status == "fail"}
+
     def frame(self, checks: Iterable[tuple[str, str, float, float]]) -> pd.DataFrame:
         """The `compliance` table of one portfolio."""
         ids, statuses, actuals, limits = zip(*checks, strict=True)
@@ -96,7 +118,8 @@ class RuleBook:
             rule = self.rules[rule_id]
             if status == "fail":
                 side = "over the most allowed" if rule.comparison == "at_most" else "under the least allowed"
-                found.append(f"{rule.name.lower()} is {shown(actual, rule.unit)}, {side}, {shown(limit, rule.unit)}")
+                measured, allowed = told_apart(actual, limit, rule.unit)
+                found.append(f"{rule.name.lower()} is {measured}, {side}, {allowed}")
         return found
 
     def view(self, checks: pd.DataFrame) -> pd.DataFrame:

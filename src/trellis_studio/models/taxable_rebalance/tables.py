@@ -73,5 +73,6 @@ RULES = RuleBook(
     SECTOR_BAND,
     Rule("turnover", "Turnover", "Trading", "%", "at_most", "What is sold, as a share of the account."),
     Rule("cash", "Cash left", "Cash", "%", "at_most", "The share of the account left in cash."),
+    Rule("worth_it", "Gain after costs", "Trading", "bp", "at_least", "A rebalance that adds less is left alone, unless the account began outside a limit."),
     Rule("no_dust", "Smallest position traded or left", "Liquidity", "$", "at_least", "No trade, and no position a sale leaves, is under a round lot."),
 )

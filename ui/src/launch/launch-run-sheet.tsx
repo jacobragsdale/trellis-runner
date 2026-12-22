@@ -23,8 +23,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import type { ReactElement } from "react";
 
-import { useCreateRun, validateParams } from "#api/client.ts";
+import { getCreateRunMutationKey, useCreateRun, validateParams } from "#api/client.ts";
 import type { ModelDetail, ParamProblem, RunRequest, RunSummary, ViewSpec } from "#api/client.ts";
+import { useOnePress } from "#api/one-press.ts";
 import { useDebounced } from "#format/debounced.ts";
 import { plural } from "#format/labels.ts";
 import { useRunsChanged } from "#runs/queries.ts";
@@ -150,6 +151,7 @@ function LaunchForm(props: LaunchFormProps): ReactElement {
   const [chosen, setChosen] = useState<readonly string[] | null>(null);
   const [label, setLabel] = useState("");
   const { checking, error: unchecked, problems } = useVerdict(spec, params);
+  const press = useOnePress(getCreateRunMutationKey());
   const launch = useCreateRun({
     mutation: {
       meta: { errorToast: false },
@@ -233,7 +235,9 @@ function LaunchForm(props: LaunchFormProps): ReactElement {
             disabled={refused !== undefined}
             disabledReason={refused}
             onClick={() => {
-              launch.mutate({ data: requestOf(props, params, { chosen, label }) });
+              press(() => {
+                launch.mutate({ data: requestOf(props, params, { chosen, label }) });
+              });
             }}
             pending={launch.isPending}
           >

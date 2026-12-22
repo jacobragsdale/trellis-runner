@@ -20,8 +20,9 @@ import {
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { useCreateOrdersFromFilter } from "#api/client.ts";
+import { getCreateOrdersFromFilterMutationKey, useCreateOrdersFromFilter } from "#api/client.ts";
 import type { ProposalPage, Side } from "#api/client.ts";
+import { useOnePress } from "#api/one-press.ts";
 import { plural } from "#format/labels.ts";
 import { valueText } from "#format/value-text.ts";
 import { useOrdersChanged } from "#orders/changed.ts";
@@ -53,6 +54,7 @@ function scopeOf({ portfolio_id: portfolio, side, search }: ProposalFilters): st
 function OrderEverything({ runId, filters, open }: OrderEverythingProps): ReactElement {
   const [asking, setAsking] = useState(false);
   const ordersChanged = useOrdersChanged();
+  const press = useOnePress(getCreateOrdersFromFilterMutationKey());
   const send = useCreateOrdersFromFilter({
     mutation: {
       meta: { errorToast: false },
@@ -113,13 +115,15 @@ function OrderEverything({ runId, filters, open }: OrderEverythingProps): ReactE
           <AlertDialogAction
             disabled={send.isPending || count === 0}
             onClick={() => {
-              send.mutate({
-                data: {
-                  ...filters,
-                  expected_count: count,
-                  idempotency_key: crypto.randomUUID(),
-                  run_id: runId,
-                },
+              press(() => {
+                send.mutate({
+                  data: {
+                    ...filters,
+                    expected_count: count,
+                    idempotency_key: crypto.randomUUID(),
+                    run_id: runId,
+                  },
+                });
               });
             }}
           >

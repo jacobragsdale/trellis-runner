@@ -14,8 +14,9 @@ import {
 } from "@basis/ui";
 import type { ReactElement } from "react";
 
-import { useCancelOrders } from "#api/client.ts";
+import { getCancelOrdersMutationKey, useCancelOrders } from "#api/client.ts";
 import type { Order } from "#api/client.ts";
+import { useOnePress } from "#api/one-press.ts";
 import { plural } from "#format/labels.ts";
 import { valueText } from "#format/value-text.ts";
 
@@ -33,6 +34,7 @@ interface CancelOrdersProps {
 
 function CancelOrders({ orders, onClose, onCancelled }: CancelOrdersProps): ReactElement {
   const ordersChanged = useOrdersChanged();
+  const press = useOnePress(getCancelOrdersMutationKey());
   const cancel = useCancelOrders({
     mutation: {
       meta: { errorToast: false },
@@ -87,7 +89,9 @@ function CancelOrders({ orders, onClose, onCancelled }: CancelOrdersProps): Reac
           <AlertDialogAction
             disabled={cancel.isPending}
             onClick={() => {
-              cancel.mutate({ data: { order_ids: orders.map(({ id }) => id) } });
+              press(() => {
+                cancel.mutate({ data: { order_ids: orders.map(({ id }) => id) } });
+              });
             }}
             variant="destructive-solid"
           >

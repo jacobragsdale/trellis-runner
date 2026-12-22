@@ -19,6 +19,7 @@ export const runRequestPortfoliosOneMax = 10000;
 export const runRequestLabelOneMax = 120;
 
 export const runRequestReplayFromRunIdOneExclusiveMin = 0;
+export const runRequestReplayFromRunIdOneMax = 9007199254740991;
 
 
 
@@ -29,7 +30,7 @@ export const RunRequest = zod.object({
   "portfolios": zod.union([zod.array(zod.string().min(1).max(runRequestPortfoliosOneItemMax)).min(1).max(runRequestPortfoliosOneMax),zod.null()]).exactOptional().describe('The portfolios to solve; every one the model lists when left out. A replay solves its run\'s.'),
   "label": zod.union([zod.string().min(1).max(runRequestLabelOneMax),zod.null()]).exactOptional(),
   "as_of_date": zod.union([zod.iso.date(),zod.null()]).exactOptional().describe('Must be the date the model\'s data is of. A replay keeps its run\'s.'),
-  "replay_from_run_id": zod.union([zod.int().gt(runRequestReplayFromRunIdOneExclusiveMin),zod.null()]).exactOptional()
+  "replay_from_run_id": zod.union([zod.int().gt(runRequestReplayFromRunIdOneExclusiveMin).max(runRequestReplayFromRunIdOneMax),zod.null()]).exactOptional()
 }).describe('A new run, or, with `replay_from_run_id`, a saved run solved again on the inputs it had.');
 
 export type RunRequest = zod.input<typeof RunRequest>;

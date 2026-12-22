@@ -23,7 +23,9 @@ type PlainValue = str | int | float | bool | None
 
 Identifier = Annotated[str, StringConstraints(min_length=1, max_length=64)]
 Label = Annotated[str, StringConstraints(min_length=1, max_length=120, strip_whitespace=True)]
-RecordId = Annotated[int, Field(gt=0)]
+MAX_ID = 2**53 - 1
+"""The largest whole number JSON carries exactly, which SQLite can hold. A number past SQLite's own is an error to bind."""
+RecordId = Annotated[int, Field(gt=0, le=MAX_ID)]
 MAX_TICKETS = 1_000
 MAX_VARIANTS = 15
 

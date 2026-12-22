@@ -60,15 +60,19 @@ function breakdownLayout(
 }
 
 /** How wide a column is, in pixels: its title with its marks, and at least a number or an id. */
-const changeWidth = 136;
 const leastWidth = 92;
+const leastWidths: Readonly<Record<string, number>> = { change_type: 136, side: 76 };
 function headed(title: string): number {
   return title.length * 8 + 42;
 }
 
+/** What the grid of trades can open on: the columns that say which trade changed and by how much, or every one. */
+type TradeColumns = "every" | "key";
+
 /** Every trade of either run, the changed ones first: what it is, then each number beside what it was. The API writes
- * text once, as `A → B` where the runs differ, so what a bond is called takes one column and not two. */
-function tradesLayout(spec: ViewSpec): LayoutInput {
+ * text once, as `A → B` where the runs differ, so what a bond is called takes one column and not two. Its key columns are
+ * the trade, its issuer and its two faces, which a laptop shows at once. */
+function tradesLayout(spec: ViewSpec, shown: TradeColumns = "every"): LayoutInput {
   const {
     trade_key: keys = [],
     trade_diff_columns: also,
@@ -81,7 +85,10 @@ function tradesLayout(spec: ViewSpec): LayoutInput {
     datasetOf(spec, dataset)?.columns.find((column) => column.name === name)?.dtype === "string";
   const texts = compared.filter((name) => isText(name));
   const numbers = compared.filter((name) => !isText(name));
-  const pairs = numbers.flatMap((name) => [`base_${name}`, `compare_${name}`]);
+  const every = numbers.flatMap((name) => [`base_${name}`, `compare_${name}`]);
+  const pairs = shown === "key" ? every.slice(0, 2) : every;
+  const named = shown === "key" ? texts.filter((name) => name === "issuer_name") : texts;
+  const moved = shown === "key" ? [] : ["delta_face_usd"];
   const titles: Readonly<Record<string, string>> = {
     change_type: "Change",
     delta_face_usd: "Face change",
@@ -100,9 +107,9 @@ function tradesLayout(spec: ViewSpec): LayoutInput {
   };
   return {
     column_widths: Object.fromEntries(
-      ["change_type", ...keys, "delta_face_usd", ...pairs].map((name) => [
+      ["change_type", ...keys, ...moved, ...pairs].map((name) => [
         name,
-        Math.max(name === "change_type" ? changeWidth : leastWidth, headed(titles[name] ?? name)),
+        Math.max(leastWidths[name] ?? leastWidth, headed(titles[name] ?? name)),
       ]),
     ),
     cells: {
@@ -116,9 +123,9 @@ function tradesLayout(spec: ViewSpec): LayoutInput {
         },
       },
     },
-    columns: ["change_type", ...keys, ...texts, "delta_face_usd", ...pairs],
+    columns: ["change_type", ...keys, ...named, ...moved, ...pairs],
     formats: Object.fromEntries(
-      ["delta_face_usd", ...pairs]
+      [...moved, ...pairs]
         .filter((name) => name.endsWith("_usd"))
         .map((name) => [
           name,
@@ -149,4 +156,4 @@ const tradeViews: Readonly<Record<TradeView, string>> = {
 };
 
 export { breakdownLayout, runName, tradeFilters, tradeViews, tradesLayout };
-export type { TradeView };
+export type { TradeColumns, TradeView };

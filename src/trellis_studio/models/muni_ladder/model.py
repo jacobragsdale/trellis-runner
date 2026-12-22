@@ -15,7 +15,7 @@ from numpy.typing import NDArray
 from pydantic import Field
 from trellis import Output
 
-from trellis_studio.compliance import Check
+from trellis_studio.compliance import Check, told_apart
 from trellis_studio.datasets import trades
 from trellis_studio.datasets.munis import MUNI_UNIVERSE, STATES
 from trellis_studio.meta import owned
@@ -227,7 +227,8 @@ def _fill(client: Client, inputs: RunInputs, params: Params, tey: Floats) -> Int
         failed = next((year for year in order if built.spent[year] < least), None)
         if failed is None:
             _top_up(choices, built, inputs, most=client.cash / len(order) * (1.0 + params.max_rung_drift_pct))
-            return built.held
+            # a drift of the whole share lets a rung stay empty, but not every rung
+            return built.held if built.held.any() else _unfilled(client, params, order[0], 0.0, choices[order[0]])
         # a rung that goes first has every cap to itself, so one that fails there, or a second time, cannot be filled
         if failed in tried or failed == order[0]:
             return _unfilled(client, params, failed, built.spent[failed], choices[failed])
@@ -317,8 +318,8 @@ def _top_up(choices: dict[int, Ints], built: _Built, inputs: RunInputs, *, most:
 
 def _decision(client: Client, inputs: RunInputs, params: Params, held: Ints, *, tey: Floats, in_state: NDArray[np.bool_]) -> Results:
     years = np.arange(client.first, client.last + 1)
-    chosen = np.concatenate([found[held[found] > 0] for found in (inputs.rungs[int(year)] for year in years)])
-    rung = np.concatenate([np.full(int((held[inputs.rungs[int(year)]] > 0).sum()), year) for year in years])
+    picked = [found[held[found] > 0] for found in (inputs.rungs.get(int(year), np.empty(0, dtype=np.int64)) for year in years)]
+    chosen, rung = np.concatenate(picked), np.repeat(years, [len(found) for found in picked])
     lots = held[chosen]
     money = lots * inputs.cost[chosen]
     invested = float(money.sum())
@@ -372,16 +373,18 @@ def _decision(client: Client, inputs: RunInputs, params: Params, held: Ints, *, 
         ladder_rungs=pd.DataFrame({"rung": years, "target_usd": share, "filled_usd": filled}),
         compliance=RULES.frame(checks),
         metrics=metrics,
-        reasons=_reasons(share_invested, average, params),
+        reasons=_reasons(share_invested, average, params, RULES.failed(checks)),
     )
 
 
-def _reasons(invested: float, tey: float, params: Params) -> list[str]:
+def _reasons(invested: float, tey: float, params: Params, failed: set[str]) -> list[str]:
     reasons = []
-    if invested < params.min_invested_pct:
-        reasons.append(f"whole lots use {invested:.1%} of the cash, under the {params.min_invested_pct:.1%} that must be invested")
-    if tey < params.min_tey_pct:
-        reasons.append(f"the ladder's tax-equivalent yield is {tey:.2%}, under the {params.min_tey_pct:.2%} asked for")
+    if "invested" in failed:
+        used, least = told_apart(invested, params.min_invested_pct, "%", decimals=1)
+        reasons.append(f"whole lots use {used} of the cash, under the {least} that must be invested")
+    if "min_tey" in failed:
+        pays, asked = told_apart(tey, params.min_tey_pct, "%")
+        reasons.append(f"the ladder's tax-equivalent yield is {pays}, under the {asked} asked for")
     return reasons
 
 

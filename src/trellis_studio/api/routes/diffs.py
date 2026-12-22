@@ -9,7 +9,7 @@ from trellis_studio.api import catalog, diffing
 from trellis_studio.api.arrow_ipc import ARROW_ANSWER, ArrowResponse
 from trellis_studio.api.diffing import DiffKind, Side
 from trellis_studio.api.problems import answers
-from trellis_studio.api.schemas import RunDiff
+from trellis_studio.api.schemas import RecordId, RunDiff
 from trellis_studio.api.studio import CurrentStudio, Limit, Offset, Search, Studio
 from trellis_studio.registry import StudioModel
 
@@ -17,8 +17,8 @@ type Kept = Literal["all", "changed", "added", "removed", "modified", "unchanged
 
 router = APIRouter(prefix="/diffs", tags=["diffs"])
 UNREADY = answers(HTTPStatus.NOT_FOUND, HTTPStatus.CONFLICT)
-BaseRun = Annotated[int, Query(description="The run to compare from.")]
-CompareRun = Annotated[int, Query(description="The run to compare with it, of the same model.")]
+BaseRun = Annotated[RecordId, Query(description="The run to compare from.")]
+CompareRun = Annotated[RecordId, Query(description="The run to compare with it, of the same model.")]
 
 
 def _sides(studio: Studio, base_run_id: int, compare_run_id: int) -> tuple[StudioModel, Side, Side]:

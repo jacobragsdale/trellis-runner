@@ -17,6 +17,7 @@ from trellis_studio.api.schemas import (
     PortfolioResultPage,
     PortfolioStatus,
     ProposalPage,
+    RecordId,
     RunDetail,
     RunPage,
     RunReceipt,
@@ -40,8 +41,8 @@ def list_runs(
     wanted = {name: value for name, value in given.items() if value is not None}
     clauses = [f"runs.{name} = :{name}" for name in wanted]
     if search is not None:
-        clauses.append("instr(lower(printf('TS-%04d ', runs.id) || runs.label), :search) > 0")
-        wanted["search"] = search.lower()
+        clauses.append("instr(casefold(printf('TS-%04d ', runs.id) || runs.label), :search) > 0")
+        wanted["search"] = search.casefold()
     where = f" WHERE {' AND '.join(clauses)}" if clauses else ""
     with studio.db.read() as db:
         total = db.execute("SELECT COUNT(*) FROM runs").fetchone()[0]
@@ -57,7 +58,7 @@ def create_run(request: RunRequest, studio: CurrentStudio) -> RunReceipt:
 
 
 @router.get("/{run_id}", responses=answers(HTTPStatus.NOT_FOUND))
-def get_run(run_id: int, studio: CurrentStudio) -> RunDetail:
+def get_run(run_id: RecordId, studio: CurrentStudio) -> RunDetail:
     """A run whole: its headline numbers against their references, its rules, its plan and why it turned portfolios down."""
     with studio.db.read() as db:
         return records.run_detail(records.run_row(db, run_id))
@@ -65,7 +66,7 @@ def get_run(run_id: int, studio: CurrentStudio) -> RunDetail:
 
 @router.get("/{run_id}/portfolios", responses=UNREADY)
 def list_run_portfolios(
-    run_id: int, studio: CurrentStudio, *, status: PortfolioStatus | None = None, search: Search = None, sort: Sort = None, limit: Limit = 100, offset: Offset = 0
+    run_id: RecordId, studio: CurrentStudio, *, status: PortfolioStatus | None = None, search: Search = None, sort: Sort = None, limit: Limit = 100, offset: Offset = 0
 ) -> PortfolioResultPage:
     """How each portfolio of the run ended. `sort` takes a field or any metric of the model."""
     run, blotter = studio.blotter(run_id)
@@ -78,7 +79,7 @@ PortfolioId = Annotated[str | None, Query(max_length=64, description="One portfo
 
 @router.get("/{run_id}/proposals", responses=UNREADY)
 def list_proposals(
-    run_id: int,
+    run_id: RecordId,
     studio: CurrentStudio,
     *,
     portfolio_id: PortfolioId = None,
@@ -99,7 +100,14 @@ def list_proposals(
 
 @router.get("/{run_id}/proposals.csv", responses=UNREADY | {200: {"description": "A CSV file", "content": {"text/csv": {"schema": {"type": "string"}}}}}, response_class=Response)
 def download_proposals(
-    run_id: int, studio: CurrentStudio, *, portfolio_id: PortfolioId = None, side: Side | None = None, search: Search = None, order_state: OrderState = "all", sort: Sort = None
+    run_id: RecordId,
+    studio: CurrentStudio,
+    *,
+    portfolio_id: PortfolioId = None,
+    side: Side | None = None,
+    search: Search = None,
+    order_state: OrderState = "all",
+    sort: Sort = None,
 ) -> StreamingResponse:
     """Every proposal that matches the same filters, as a CSV file."""
     run, blotter = studio.blotter(run_id)
@@ -110,7 +118,7 @@ def download_proposals(
 
 
 @router.get("/{run_id}/snapshot", responses=UNREADY)
-def download_snapshot(run_id: int, studio: CurrentStudio, response: Response) -> inspecting.SnapshotFile:
+def download_snapshot(run_id: RecordId, studio: CurrentStudio, response: Response) -> inspecting.SnapshotFile:
     """The saved run as one JSON file: all that was asked and decided of it, and the first rows of each table."""
     run = studio.solved(run_id)
     response.headers.update(_attachment(f"{run.detail.code}-{run.model.model_id}.json"))
@@ -118,7 +126,7 @@ def download_snapshot(run_id: int, studio: CurrentStudio, response: Response) ->
 
 
 @router.get("/{run_id}/state-before/{portfolio_id}", responses=UNREADY | answers(HTTPStatus.BAD_REQUEST))
-def get_state_before(run_id: int, portfolio_id: str, studio: CurrentStudio) -> StateBefore:
+def get_state_before(run_id: RecordId, portfolio_id: str, studio: CurrentStudio) -> StateBefore:
     """What a stateful model's portfolios shared, as it stood when this one's turn came. A 400 for a model without state."""
     with studio.db.read() as db:
         model = catalog.find(records.run_row(db, run_id)["model_id"])
@@ -127,7 +135,7 @@ def get_state_before(run_id: int, portfolio_id: str, studio: CurrentStudio) -> S
 
 
 @router.get("/{run_id}/analysis/{dataset}", responses=UNREADY | ARROW_ANSWER, response_class=ArrowResponse)
-def get_analysis(run_id: int, dataset: str, studio: CurrentStudio) -> ArrowResponse:
+def get_analysis(run_id: RecordId, dataset: str, studio: CurrentStudio) -> ArrowResponse:
     """One of the tables the model's spec draws, whole, as an Arrow IPC stream. A finished run's never changes."""
     run = studio.solved(run_id)
     return ArrowResponse(studio.snapshots.stream(run.model, run_id, run.snapshot_id, dataset))

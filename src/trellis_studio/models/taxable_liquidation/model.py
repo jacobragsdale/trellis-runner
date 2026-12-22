@@ -40,6 +40,8 @@ LATE = 0.5
 caps leave no way to finish it."""
 TANGENTS = (0.05, 0.2, 0.45, 0.75, 1.0)
 """Where the straight lines that stand in for the impact curve touch it, as shares of a day's most."""
+MOST_SALES = 100
+"""How many sales, each an exit on a day, are searched in full."""
 
 
 class Params(trellis.Params):
@@ -200,7 +202,9 @@ def _schedule(account: Account, bonds: Bonds, exits: Exits, params: Params) -> N
         program.at_most(today, params.max_daily_pct * total)
         shed = [(lots[day : day + 1], value[exit_] * bonds.dts[place[exit_]] / 100.0) for exit_, lots in sold if day < len(lots)]
         program.at_most(shed, params.max_dts_drop_pct * credit_risk / 100.0)
-    solution = program.solve(gap=1e-2, nodes=100)
+    # A cap that makes most of an account an exit leaves too many sales to search in full.
+    sales = int(exits.deadline.sum())
+    solution = program.solve(gap=1e-2, nodes=100 if sales <= MOST_SALES else 15)
     if solution is None:
         return None
     schedule = np.zeros((len(place), days), dtype=np.int64)

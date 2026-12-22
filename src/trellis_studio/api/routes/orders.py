@@ -6,7 +6,7 @@ from fastapi import APIRouter
 
 from trellis_studio.api import orders
 from trellis_studio.api.problems import answers
-from trellis_studio.api.schemas import BatchReceipt, CancelReceipt, CancelRequest, FilterOrderRequest, Identifier, OrderPage, OrderRequest, OrderStatus
+from trellis_studio.api.schemas import BatchReceipt, CancelReceipt, CancelRequest, FilterOrderRequest, Identifier, OrderPage, OrderRequest, OrderStatus, RecordId
 from trellis_studio.api.studio import CurrentStudio, Limit, Offset, Search
 from trellis_studio.views.spec import Side
 
@@ -18,7 +18,7 @@ REFUSABLE = answers(HTTPStatus.NOT_FOUND, HTTPStatus.CONFLICT)
 def list_orders(
     studio: CurrentStudio,
     *,
-    run_id: int | None = None,
+    run_id: RecordId | None = None,
     model_id: Identifier | None = None,
     status: OrderStatus | None = None,
     side: Side | None = None,
@@ -52,6 +52,6 @@ def cancel_orders(request: CancelRequest, studio: CurrentStudio) -> CancelReceip
 
 
 @router.post("/{order_id}/cancel", responses=REFUSABLE)
-def cancel_order(order_id: int, studio: CurrentStudio) -> CancelReceipt:
+def cancel_order(order_id: RecordId, studio: CurrentStudio) -> CancelReceipt:
     """Cancel an active order, so its proposal can be ordered again."""
     return orders.cancel(studio.db, [order_id])

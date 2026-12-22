@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
 
-import { getListSweepsQueryKey, useGetSweep, useListSweeps } from "#api/client.ts";
+import { useGetSweep, useListSweeps } from "#api/client.ts";
 import type {
   GetSweepQueryError,
   GetSweepQueryResult,
@@ -40,11 +40,15 @@ function useModelSweeps(
   return sweeps;
 }
 
-/** Marks the lists of sweeps as out of date. */
+/** Marks everything that shows a sweep as out of date: the lists, and each sweep, whose points name the runs they
+ * became. A query's key starts with its path. */
 function useSweepsChanged(): () => Promise<void> {
   const queryClient = useQueryClient();
   return async () => {
-    await queryClient.invalidateQueries({ queryKey: getListSweepsQueryKey() });
+    await queryClient.invalidateQueries({
+      predicate: ({ queryKey: [path] }) =>
+        typeof path === "string" && /^\/sweeps(?:$|\/)/u.test(path),
+    });
   };
 }
 

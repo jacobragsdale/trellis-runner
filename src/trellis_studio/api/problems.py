@@ -26,7 +26,7 @@ class Problem(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
     type: str
-    """The kind of problem, for code to branch on: `not-found`, `conflict`, `invalid-request`, `queue-full`, `bad-request`."""
+    """The kind of problem, for code to branch on: `not-found`, `conflict`, `invalid-request`, `queue-full`, `bad-request`, `internal-error`."""
     title: str
     status: int
     detail: str
@@ -78,6 +78,7 @@ def install(app: FastAPI) -> None:
     app.add_exception_handler(RefusedError, _refused)
     app.add_exception_handler(HTTPException, _http)
     app.add_exception_handler(RequestValidationError, _malformed)
+    app.add_exception_handler(Exception, _broken)
 
 
 def _answer(problem: Problem, headers: dict[str, str] | None = None) -> Response:
@@ -95,6 +96,12 @@ def _http(_: Request, error: Exception) -> Response:
         raise error
     status = HTTPStatus(error.status_code)
     return _answer(Problem(type=status.phrase.lower().replace(" ", "-"), title=status.phrase, status=status, detail=str(error.detail)), dict(error.headers or {}))
+
+
+def _broken(_: Request, __: Exception) -> Response:
+    """A bug. The server still logs its traceback; the answer says only that there was one."""
+    status = HTTPStatus.INTERNAL_SERVER_ERROR
+    return _answer(Problem(type="internal-error", title=status.phrase, status=status, detail="The studio hit an error of its own. Its log says what."))
 
 
 def _malformed(_: Request, error: Exception) -> Response:

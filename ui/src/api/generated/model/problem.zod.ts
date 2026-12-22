@@ -11,7 +11,7 @@ import { FieldProblem } from './fieldProblem.zod.ts';
 export const problemErrorsDefault = [];
 
 export const Problem = zod.object({
-  "type": zod.string().describe('The kind of problem, for code to branch on: `not-found`, `conflict`, `invalid-request`, `queue-full`, `bad-request`.'),
+  "type": zod.string().describe('The kind of problem, for code to branch on: `not-found`, `conflict`, `invalid-request`, `queue-full`, `bad-request`, `internal-error`.'),
   "title": zod.string(),
   "status": zod.int(),
   "detail": zod.string().describe('What went wrong with this request, in a sentence.'),

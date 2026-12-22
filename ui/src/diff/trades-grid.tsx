@@ -17,12 +17,18 @@ import type { ReactElement } from "react";
 
 import type { TradeDiffSummary } from "#api/client.ts";
 import { valueText } from "#format/value-text.ts";
+import { PerspectiveSwitch } from "#panels/perspective-switch.tsx";
 import { useDiffDataset } from "#panels/run-dataset.ts";
 
 import type { DiffTableProps } from "./breakdown-chart.tsx";
 import { tradeFilters, tradeViews, tradesLayout } from "./changes.ts";
-import type { TradeView } from "./changes.ts";
+import type { TradeColumns, TradeView } from "./changes.ts";
 
+/** The names a workspace's own wide grids give the two. */
+const columnSets = [
+  { id: "key", label: "Key columns" },
+  { id: "every", label: "Every column" },
+] as const satisfies readonly { readonly id: TradeColumns; readonly label: string }[];
 const millions = { abbreviate: "millions", decimals: 2, kind: "currency" } as const;
 
 function countsOf(summary: TradeDiffSummary): Readonly<Record<TradeView, number>> {
@@ -49,6 +55,7 @@ function TradesGrid({
     kind: "trades",
   });
   const [view, setView] = useState<TradeView>("changed");
+  const [columns, setColumns] = useState<TradeColumns>("key");
   const counts = countsOf(summary);
   return (
     <Card className="h-160" size="sm">
@@ -60,30 +67,40 @@ function TradesGrid({
           {valueText(summary.delta_gross_usd, millions, true)}
         </CardDescription>
         <CardAction>
-          <span className="inline-flex rounded-md bg-card">
-            <ToggleGroup
-              aria-label="Trades to show"
-              onValueChange={(next) => {
-                if (next !== null) {
-                  setView(next);
-                }
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <PerspectiveSwitch
+              current={columns}
+              onChange={(next) => {
+                setColumns(next === "every" ? "every" : "key");
               }}
-              size="sm"
-              spacing={0}
-              value={view}
-              variant="outline"
-            >
-              {(["changed", "added", "removed", "modified", "unchanged", "all"] as const).map(
-                (each) => (
-                  <ToggleGroupItem key={each} value={each}>
-                    <span>
-                      {tradeViews[each]} (<Num value={counts[each]} />)
-                    </span>
-                  </ToggleGroupItem>
-                ),
-              )}
-            </ToggleGroup>
-          </span>
+              perspectives={columnSets}
+              title="Trades"
+            />
+            <span className="inline-flex rounded-md bg-card">
+              <ToggleGroup
+                aria-label="Trades to show"
+                onValueChange={(next) => {
+                  if (next !== null) {
+                    setView(next);
+                  }
+                }}
+                size="sm"
+                spacing={0}
+                value={view}
+                variant="outline"
+              >
+                {(["changed", "added", "removed", "modified", "unchanged", "all"] as const).map(
+                  (each) => (
+                    <ToggleGroupItem key={each} value={each}>
+                      <span>
+                        {tradeViews[each]} (<Num value={counts[each]} />)
+                      </span>
+                    </ToggleGroupItem>
+                  ),
+                )}
+              </ToggleGroup>
+            </span>
+          </div>
         </CardAction>
       </CardHeader>
       <CardContent className="flex min-h-0 flex-1 flex-col">
@@ -91,8 +108,9 @@ function TradesGrid({
           <Grid
             asOf={compare.as_of_date}
             dataset={dataset}
-            defaultLayout={tradesLayout(spec)}
+            defaultLayout={tradesLayout(spec, columns)}
             externalFilters={tradeFilters(view)}
+            key={columns}
             label="Trades of either run"
             toolbar={{ group: false }}
           />

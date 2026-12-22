@@ -24,7 +24,8 @@ tables of its own, named below.
 
 **Rules.** A model lists its rules once, in `RULES`. Each is hard or soft: a hard rule that fails rejects the portfolio and
 gives a sentence saying by how much; a soft one warns. A decision that is rejected still returns its tables, so a user can
-see what was wrong with it.
+see what was wrong with it: at least one hard rule in them has failed. A reason gives as many decimals as it takes to tell
+the value from its limit (`told_apart` in `compliance.py`).
 
 **Integer programs.** Bonds trade in whole lots, a position is either gone or large enough to sell later, and a trade is
 either worth making or not made. Every model but the ladder chooses with a mixed-integer linear program (`quant/program.py`, over

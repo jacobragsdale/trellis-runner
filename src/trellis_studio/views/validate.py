@@ -423,7 +423,7 @@ def _grid_widths(layout: Layout, columns: Mapping[str, ColumnSpec], sample: Arro
         needs = max((fit.held(text, badge=isinstance((layout.cells or {}).get(name), BadgeCell)) for text in texts), default=0)
         fitted = fit.titled(layout.titles.get(name, name), pinned=name in layout.pinned) + fit.FITTED
         widths[name] = layout.column_widths.get(name, min(fit.WIDEST, max(needs, fitted)))
-        if (columns[name].dtype != "string" or columns[name].role == "identifier") and needs > widths[name]:
+        if (name in layout.column_widths or columns[name].dtype != "string" or columns[name].role == "identifier") and needs > widths[name]:
             cut.append(f"{name} is {widths[name]}px, and {max(texts, key=len)!r} needs {needs}px")
         if (title := fit.titled(layout.titles.get(name, name), pinned=name in layout.pinned, sorts=len(sorts) if name in sorts else 0)) > widths[name]:
             cut.append(f"{name} is {widths[name]}px, and its title needs {title}px: give it one in `widths`, or a shorter title")

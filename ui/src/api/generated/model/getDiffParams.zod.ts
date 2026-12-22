@@ -7,6 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const getDiffParamsBaseRunIdExclusiveMin = 0;
+export const getDiffParamsBaseRunIdMax = 9007199254740991;
+
+export const getDiffParamsCompareRunIdExclusiveMin = 0;
+export const getDiffParamsCompareRunIdMax = 9007199254740991;
+
 export const getDiffParamsChangeTypeDefault = `all`;
 export const getDiffParamsSearchOneMax = 100;
 
@@ -15,15 +21,16 @@ export const getDiffParamsLimitMax = 500;
 
 export const getDiffParamsOffsetDefault = 0;
 export const getDiffParamsOffsetMin = 0;
+export const getDiffParamsOffsetMax = 9007199254740991;
 
 
 export const GetDiffParams = zod.object({
-  "base_run_id": zod.int().describe('The run to compare from.'),
-  "compare_run_id": zod.int().describe('The run to compare with it, of the same model.'),
+  "base_run_id": zod.int().gt(getDiffParamsBaseRunIdExclusiveMin).max(getDiffParamsBaseRunIdMax).describe('The run to compare from.'),
+  "compare_run_id": zod.int().gt(getDiffParamsCompareRunIdExclusiveMin).max(getDiffParamsCompareRunIdMax).describe('The run to compare with it, of the same model.'),
   "change_type": zod.enum(['all', 'changed', 'added', 'removed', 'modified', 'unchanged']).default(getDiffParamsChangeTypeDefault),
   "search": zod.union([zod.string().max(getDiffParamsSearchOneMax),zod.null()]).exactOptional().describe('Text to find anywhere in an item, whatever its case.'),
   "limit": zod.int().min(1).max(getDiffParamsLimitMax).default(getDiffParamsLimitDefault).describe('The most items to return.'),
-  "offset": zod.int().min(getDiffParamsOffsetMin).default(getDiffParamsOffsetDefault).describe('How many matching items to skip.')
+  "offset": zod.int().min(getDiffParamsOffsetMin).max(getDiffParamsOffsetMax).default(getDiffParamsOffsetDefault).describe('How many matching items to skip.')
 })
 
 export type GetDiffParams = zod.input<typeof GetDiffParams>;

@@ -14,12 +14,13 @@ export const listModelPortfoliosParamsLimitMax = 500;
 
 export const listModelPortfoliosParamsOffsetDefault = 0;
 export const listModelPortfoliosParamsOffsetMin = 0;
+export const listModelPortfoliosParamsOffsetMax = 9007199254740991;
 
 
 export const ListModelPortfoliosParams = zod.object({
   "search": zod.union([zod.string().max(listModelPortfoliosParamsSearchOneMax),zod.null()]).exactOptional().describe('Text to find anywhere in an item, whatever its case.'),
   "limit": zod.int().min(1).max(listModelPortfoliosParamsLimitMax).default(listModelPortfoliosParamsLimitDefault).describe('The most items to return.'),
-  "offset": zod.int().min(listModelPortfoliosParamsOffsetMin).default(listModelPortfoliosParamsOffsetDefault).describe('How many matching items to skip.')
+  "offset": zod.int().min(listModelPortfoliosParamsOffsetMin).max(listModelPortfoliosParamsOffsetMax).default(listModelPortfoliosParamsOffsetDefault).describe('How many matching items to skip.')
 })
 
 export type ListModelPortfoliosParams = zod.input<typeof ListModelPortfoliosParams>;

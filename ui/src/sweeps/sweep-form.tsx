@@ -21,8 +21,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import type { ReactElement } from "react";
 
-import { useCreateSweep } from "#api/client.ts";
+import { getCreateSweepMutationKey, useCreateSweep } from "#api/client.ts";
 import type { ParamFieldSpec, RunSummary, ViewSpec } from "#api/client.ts";
+import { useOnePress } from "#api/one-press.ts";
 import { AmountField, unreadable } from "#format/amount-field.tsx";
 import { plural } from "#format/labels.ts";
 import { entryText, paramText } from "#format/value-text.ts";
@@ -226,6 +227,7 @@ function SweepForm({ spec, runs, baseId, onBase }: SweepFormProps): ReactElement
   const sweepsChanged = useSweepsChanged();
   const [plan, setPlan] = useState(() => planFor(spec));
   const base = runs.find((run) => run.id === baseId) ?? runs[0];
+  const press = useOnePress(getCreateSweepMutationKey());
   const start = useCreateSweep({
     mutation: {
       meta: { errorToast: false },
@@ -286,7 +288,9 @@ function SweepForm({ spec, runs, baseId, onBase }: SweepFormProps): ReactElement
               disabledReason={reason}
               onClick={() => {
                 if (base !== undefined) {
-                  start.mutate({ data: sweepRequestOf(plan, base.id) });
+                  press(() => {
+                    start.mutate({ data: sweepRequestOf(plan, base.id) });
+                  });
                 }
               }}
               pending={start.isPending}

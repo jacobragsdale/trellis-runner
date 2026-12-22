@@ -12,7 +12,7 @@ from trellis_studio.api.catalog import Books
 from trellis_studio.api.db import Database
 from trellis_studio.api.diffing import Diffs
 from trellis_studio.api.runner import Runner
-from trellis_studio.api.schemas import RunDetail
+from trellis_studio.api.schemas import MAX_ID, RunDetail
 from trellis_studio.api.snapshots import Snapshots
 from trellis_studio.registry import StudioModel
 
@@ -70,6 +70,6 @@ def _studio(request: Request) -> Studio:
 
 CurrentStudio = Annotated[Studio, Depends(_studio)]
 Limit = Annotated[int, Query(ge=1, le=500, description="The most items to return.")]
-Offset = Annotated[int, Query(ge=0, description="How many matching items to skip.")]
+Offset = Annotated[int, Query(ge=0, le=MAX_ID, description="How many matching items to skip.")]
 Search = Annotated[str | None, Query(max_length=100, description="Text to find anywhere in an item, whatever its case.")]
 Sort = Annotated[str | None, Query(max_length=100, description="A column to sort by; `-` before it for descending.")]

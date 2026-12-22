@@ -7,7 +7,7 @@ import type { ReactElement } from "react";
 import type { SweepDetail } from "#api/client.ts";
 import { inSentence } from "#format/labels.ts";
 
-import { accepted, frontierOf, sides, standing, variant } from "./frontier.ts";
+import { accepted, coveredBy, frontierOf, sides, standing, variant } from "./frontier.ts";
 
 /** Which way is better on each axis, as the spec's `frontier` names it. */
 const directions = {
@@ -38,6 +38,7 @@ interface FrontierChartProps {
 function FrontierChart({ sweep, onSelect }: FrontierChartProps): ReactElement {
   const { rows, x, y, formats, range } = frontierOf(sweep);
   const beaten = rows.some((row) => row[standing] === sides.off);
+  const covered = coveredBy(sweep);
   return (
     <Card className="h-120" size="sm">
       <CardHeader variant="band">
@@ -46,6 +47,9 @@ function FrontierChart({ sweep, onSelect }: FrontierChartProps): ReactElement {
         </CardTitle>
         <CardDescription>
           {sweep.reading} {directions[sweep.frontier]} A larger dot accepted more.
+          {covered
+            .map(([under, over]) => ` The dot of ${under} is under that of ${over}.`)
+            .join("")}
         </CardDescription>
       </CardHeader>
       <CardContent

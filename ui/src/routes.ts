@@ -3,10 +3,20 @@
  * one layout, which starts Parallax's engine. */
 
 import { LayoutDashboardIcon, PenSquareIcon, TableIcon } from "@basis/ui";
-import { createRootRoute, createRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  lazyRouteComponent,
+  notFound,
+  redirect,
+} from "@tanstack/react-router";
 import { z } from "zod";
 
-import { getGetModelQueryOptions } from "#api/client.ts";
+import {
+  getGetModelQueryOptions,
+  getGetRunQueryOptions,
+  getGetSweepQueryOptions,
+} from "#api/client.ts";
 import { Shell } from "#shell/shell.tsx";
 
 import { queryClient } from "./query-client.ts";
@@ -15,6 +25,38 @@ const rootRoute = createRootRoute({ component: Shell });
 
 /** A record's id in an address: a whole number from 1. */
 const recordId = z.coerce.number().int().positive();
+
+/** The record an address names. One that is no id at all names no page. */
+function recordIn(text: string): number {
+  const { data: id } = recordId.safeParse(text);
+  if (id === undefined) {
+    // The router reads what a parser throws; without it the page would show the parser's own words.
+    notFound({ throw: true });
+  }
+  return id ?? Number.NaN;
+}
+
+/** The model a run is of, or undefined for a run that cannot be read, which the page itself says. */
+async function modelOfRun(runId: number | undefined): Promise<string | undefined> {
+  if (runId === undefined) {
+    return undefined;
+  }
+  try {
+    const { data: run } = await queryClient.ensureQueryData(getGetRunQueryOptions(runId));
+    return run.model_id;
+  } catch {
+    return undefined;
+  }
+}
+
+async function modelOfSweep(sweepId: number): Promise<string | undefined> {
+  try {
+    const { data: sweep } = await queryClient.ensureQueryData(getGetSweepQueryOptions(sweepId));
+    return sweep.model_id;
+  } catch {
+    return undefined;
+  }
+}
 
 const catalogRoute = createRoute({
   component: lazyRouteComponent(async () => import("./pages/catalog.tsx"), "CatalogPage"),
@@ -124,7 +166,7 @@ const modelIndexRoute = createRoute({
 const runRoute = createRoute({
   getParentRoute: () => modelRoute,
   params: {
-    parse: ({ runId }) => ({ runId: recordId.parse(runId) }),
+    parse: ({ runId }) => ({ runId: recordIn(runId) }),
     stringify: ({ runId }) => ({ runId: String(runId) }),
   },
   loader: ({ params }) => ({ shortTitle: `Run ${String(params.runId)}` }),
@@ -132,7 +174,21 @@ const runRoute = createRoute({
   staticData: { breadcrumb: namedBy, title: "Run" },
 });
 
+/* A record under another model's address would be drawn with that model's views, and ordered under its guardrails. Each
+ * page of a record goes to the record's own model instead. */
+
 const runIndexRoute = createRoute({
+  beforeLoad: async ({ params: { modelId, runId } }) => {
+    const owner = await modelOfRun(runId);
+    if (owner !== undefined && owner !== modelId) {
+      redirect({
+        params: { modelId: owner, runId },
+        replace: true,
+        throw: true,
+        to: "/models/$modelId/runs/$runId",
+      });
+    }
+  },
   component: lazyRouteComponent(async () => import("./pages/workspace.tsx"), "RunPage"),
   getParentRoute: () => runRoute,
   path: "/",
@@ -140,6 +196,17 @@ const runIndexRoute = createRoute({
 });
 
 const blotterRoute = createRoute({
+  beforeLoad: async ({ params: { modelId, runId } }) => {
+    const owner = await modelOfRun(runId);
+    if (owner !== undefined && owner !== modelId) {
+      redirect({
+        params: { modelId: owner, runId },
+        replace: true,
+        throw: true,
+        to: "/models/$modelId/runs/$runId/blotter",
+      });
+    }
+  },
   component: lazyRouteComponent(async () => import("./pages/blotter.tsx"), "BlotterPage"),
   getParentRoute: () => runRoute,
   path: "blotter",
@@ -171,8 +238,19 @@ const sweepRoute = createRoute({
   component: lazyRouteComponent(async () => import("./pages/sweep.tsx"), "SweepPage"),
   getParentRoute: () => sweepsRoute,
   params: {
-    parse: ({ sweepId }) => ({ sweepId: recordId.parse(sweepId) }),
+    parse: ({ sweepId }) => ({ sweepId: recordIn(sweepId) }),
     stringify: ({ sweepId }) => ({ sweepId: String(sweepId) }),
+  },
+  beforeLoad: async ({ params: { modelId, sweepId } }) => {
+    const owner = await modelOfSweep(sweepId);
+    if (owner !== undefined && owner !== modelId) {
+      redirect({
+        params: { modelId: owner, sweepId },
+        replace: true,
+        throw: true,
+        to: "/models/$modelId/sweeps/$sweepId",
+      });
+    }
   },
   loader: ({ params }) => ({ shortTitle: `Sweep ${String(params.sweepId)}` }),
   path: "$sweepId",
@@ -180,6 +258,19 @@ const sweepRoute = createRoute({
 });
 
 const diffRoute = createRoute({
+  beforeLoad: async ({ params: { modelId }, search }) => {
+    // Two runs of different models cannot be compared, which the page says in the API's words.
+    const owner = await modelOfRun(search.base ?? search.compare);
+    if (owner !== undefined && owner !== modelId) {
+      redirect({
+        params: { modelId: owner },
+        replace: true,
+        search,
+        throw: true,
+        to: "/models/$modelId/diff",
+      });
+    }
+  },
   component: lazyRouteComponent(async () => import("./pages/diff.tsx"), "DiffPage"),
   getParentRoute: () => modelRoute,
   path: "diff",

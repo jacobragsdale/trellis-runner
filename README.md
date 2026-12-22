@@ -46,6 +46,19 @@ $ npx vp install
 $ npx vp build
 ```
 
+## Test it
+
+```console
+$ uv run pytest                          # models, views and API; -m "not slow" leaves out the longest
+$ cd ui
+$ npx vp test run                        # the frontend's own tests
+$ npx playwright install chromium        # once
+$ npx playwright test                    # the whole app in a browser, under three minutes
+```
+
+The browser tests build the app and serve it on port 18820, with a state folder of their own. [AGENTS.md](AGENTS.md) lists
+the linters and type checkers too.
+
 ## Use it from Python
 
 ```python

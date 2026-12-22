@@ -9,6 +9,7 @@ import * as zod from 'zod';
 import { JsonValue } from './jsonValue.zod.ts';
 
 export const gridSweepBaseRunIdExclusiveMin = 0;
+export const gridSweepBaseRunIdMax = 9007199254740991;
 
 export const gridSweepValuesMin = 2;
 export const gridSweepValuesMax = 15;
@@ -17,7 +18,7 @@ export const gridSweepValuesMax = 15;
 
 export const GridSweep = zod.object({
   "mode": zod.literal("grid").meta({ title: 'Mode' }),
-  "base_run_id": zod.int().gt(gridSweepBaseRunIdExclusiveMin),
+  "base_run_id": zod.int().gt(gridSweepBaseRunIdExclusiveMin).max(gridSweepBaseRunIdMax),
   "param_name": zod.string(),
   "values": zod.array(JsonValue).min(gridSweepValuesMin).max(gridSweepValuesMax)
 }).describe('One param over several values; every other param is the base run\'s.');

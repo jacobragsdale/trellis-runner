@@ -20,6 +20,7 @@ export const listProposalsParamsLimitMax = 500;
 
 export const listProposalsParamsOffsetDefault = 0;
 export const listProposalsParamsOffsetMin = 0;
+export const listProposalsParamsOffsetMax = 9007199254740991;
 
 
 export const ListProposalsParams = zod.object({
@@ -29,7 +30,7 @@ export const ListProposalsParams = zod.object({
   "order_state": zod.enum(['all', 'unordered', 'ordered']).default(listProposalsParamsOrderStateDefault),
   "sort": zod.union([zod.string().max(listProposalsParamsSortOneMax),zod.null()]).exactOptional().describe('A column to sort by; `-` before it for descending.'),
   "limit": zod.int().min(1).max(listProposalsParamsLimitMax).default(listProposalsParamsLimitDefault).describe('The most items to return.'),
-  "offset": zod.int().min(listProposalsParamsOffsetMin).default(listProposalsParamsOffsetDefault).describe('How many matching items to skip.')
+  "offset": zod.int().min(listProposalsParamsOffsetMin).max(listProposalsParamsOffsetMax).default(listProposalsParamsOffsetDefault).describe('How many matching items to skip.')
 })
 
 export type ListProposalsParams = zod.input<typeof ListProposalsParams>;

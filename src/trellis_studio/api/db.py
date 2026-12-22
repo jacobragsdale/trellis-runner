@@ -5,7 +5,8 @@ Readers never wait: the file is in WAL mode. Every write takes the writer's lock
 requests cannot each read, then both write, and an error undoes the whole of it.
 
 PORT: SQLite serves one process on one machine. For several, give `Database` the same three methods over the internal
-SQL Server; the statements elsewhere are plain SQL but for `RETURNING` and the partial index."""
+SQL Server; the statements elsewhere are plain SQL but for `RETURNING`, the partial index and
+`casefold`, which `_connect` adds since SQLite's own `lower` leaves an accented capital as it is."""
 
 import sqlite3
 from collections.abc import Generator
@@ -167,6 +168,7 @@ class Database:
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.path, isolation_level=None)  # transactions are begun and ended by hand, above
         connection.row_factory = sqlite3.Row
+        connection.create_function("casefold", 1, str.casefold, deterministic=True)
         connection.execute("PRAGMA busy_timeout = 10000")
         connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("PRAGMA synchronous = NORMAL")

@@ -10,7 +10,7 @@ const sideBySide = 2;
 
 interface PerspectiveSwitchProps {
   readonly title: string;
-  readonly perspectives: readonly Perspective[];
+  readonly perspectives: readonly Pick<Perspective, "id" | "label">[];
   readonly current: string;
   readonly onChange: (id: string) => void;
 }

@@ -2,7 +2,6 @@
 
 import json
 import sqlite3
-from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from decimal import Decimal
@@ -11,14 +10,11 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from api_client import Api, copied, install, pointers, ticket
+from api_client import Api, NewRuns, copied, install, pointers, ticket
 from fastapi.testclient import TestClient
-from helpers import frames
 
 from trellis_studio import registry
 from trellis_studio.api import create_app
-
-type NewRun = Callable[..., dict[str, Any]]
 
 
 @pytest.fixture(scope="module")
@@ -34,17 +30,8 @@ def api(state: Path) -> Any:  # noqa: ANN401 -- a generator of Api
 
 
 @pytest.fixture(scope="module")
-def new_run(api: Api) -> NewRun:
-    """A run no other test orders from, of two portfolios: the first is solved, and the rest replay it."""
-    first: dict[str, int] = {}
-
-    def make(model_id: str = "taxable_cash") -> dict[str, Any]:
-        two = [str(portfolio) for portfolio in frames(model_id)["portfolios"]["portfolio_id"][:2]]
-        run = api.run(model_id, **({"replay_from_run_id": first[model_id]} if model_id in first else {"portfolios": two}))
-        first.setdefault(model_id, run["id"])
-        return run
-
-    return make
+def new_run(api: Api) -> NewRuns:
+    return NewRuns(api)
 
 
 def audited(state: Path, run_id: int) -> list[tuple[str, str, list[dict[str, Any]]]]:
@@ -56,7 +43,7 @@ def audited(state: Path, run_id: int) -> list[tuple[str, str, list[dict[str, Any
     return [(action, proposal, json.loads(checks)) for action, proposal, checks in rows]
 
 
-def test_an_order_is_recorded_and_shown_on_its_proposal(api: Api, new_run: NewRun, state: Path) -> None:
+def test_an_order_is_recorded_and_shown_on_its_proposal(api: Api, new_run: NewRuns, state: Path) -> None:
     run = new_run()
     one = api.proposals(run["id"])[0]
     batch = api.post("/orders", {"run_id": run["id"], "tickets": [ticket(one)]}, 201)
@@ -76,7 +63,7 @@ def test_an_order_is_recorded_and_shown_on_its_proposal(api: Api, new_run: NewRu
 
 
 @pytest.mark.parametrize("model_id", ["muni_liquidity", "taxable_cash", "taxable_rebalance", "inst_ldi"])
-def test_every_proposal_can_be_ordered_as_it_is(api: Api, new_run: NewRun, model_id: str) -> None:
+def test_every_proposal_can_be_ordered_as_it_is(api: Api, new_run: NewRuns, model_id: str) -> None:
     run = new_run(model_id)
     proposals = api.proposals(run["id"])
     batch = api.post("/orders", {"run_id": run["id"], "tickets": [ticket(one, side=one["side"]) for one in proposals]}, 201)
@@ -86,14 +73,14 @@ def test_every_proposal_can_be_ordered_as_it_is(api: Api, new_run: NewRun, model
 
 
 @pytest.mark.parametrize(("model_id", "wrong"), [("taxable_cash", "Sell"), ("muni_liquidity", "Buy")])
-def test_the_wrong_side_is_refused(api: Api, new_run: NewRun, model_id: str, wrong: str) -> None:
+def test_the_wrong_side_is_refused(api: Api, new_run: NewRuns, model_id: str, wrong: str) -> None:
     run = new_run(model_id)
     assert registry.view_spec(model_id).blotter.allowed_sides != (wrong,)
     problem = api.post("/orders", {"run_id": run["id"], "tickets": [ticket(api.proposals(run["id"])[0], side=wrong)]}, 422)
     assert pointers(problem) == ["#/tickets/0/side"]
 
 
-def test_each_guardrail_refuses_at_its_edge(api: Api, new_run: NewRun, state: Path) -> None:
+def test_each_guardrail_refuses_at_its_edge(api: Api, new_run: NewRuns, state: Path) -> None:
     run = new_run()
     rails = registry.view_spec("taxable_cash").blotter
     one = max(api.proposals(run["id"]), key=lambda item: item["face_usd"])
@@ -123,7 +110,7 @@ def test_each_guardrail_refuses_at_its_edge(api: Api, new_run: NewRun, state: Pa
     assert least["gross_face_usd"] == rails.min_trade_usd
 
 
-def test_part_of_a_proposal_costs_its_share(api: Api, new_run: NewRun) -> None:
+def test_part_of_a_proposal_costs_its_share(api: Api, new_run: NewRuns) -> None:
     run = new_run()
     one = max(api.proposals(run["id"]), key=lambda item: item["face_usd"])
     face = one["face_usd"] - registry.view_spec("taxable_cash").blotter.lot_increment_usd
@@ -133,7 +120,7 @@ def test_part_of_a_proposal_costs_its_share(api: Api, new_run: NewRun) -> None:
     assert batch["est_net_usd"] == pytest.approx(-expected, abs=0.02)
 
 
-def test_one_bad_ticket_of_five_records_none(api: Api, new_run: NewRun, state: Path) -> None:
+def test_one_bad_ticket_of_five_records_none(api: Api, new_run: NewRuns, state: Path) -> None:
     run = new_run()
     five = [ticket(one) for one in api.proposals(run["id"])[:5]]
     bad = [*five[:3], five[3] | {"face_usd": int(str(five[3]["face_usd"])) + 1}, five[4]]
@@ -146,7 +133,7 @@ def test_one_bad_ticket_of_five_records_none(api: Api, new_run: NewRun, state: P
     assert batch["ticket_count"] == 5, "a refused batch used up its key"
 
 
-def test_a_proposal_has_one_active_order(api: Api, new_run: NewRun) -> None:
+def test_a_proposal_has_one_active_order(api: Api, new_run: NewRuns) -> None:
     run = new_run()
     first, second = (ticket(one) for one in api.proposals(run["id"])[:2])
     api.post("/orders", {"run_id": run["id"], "tickets": [first]}, 201)
@@ -156,7 +143,7 @@ def test_a_proposal_has_one_active_order(api: Api, new_run: NewRun) -> None:
     assert pointers(api.post("/orders", {"run_id": run["id"], "tickets": [second, second]}, 422)) == ["#/tickets/1/proposal_id"]
 
 
-def test_an_idempotency_key_makes_one_batch(api: Api, new_run: NewRun) -> None:
+def test_an_idempotency_key_makes_one_batch(api: Api, new_run: NewRuns) -> None:
     run = new_run()
     first, second = (ticket(one) for one in api.proposals(run["id"])[:2])
     body = {"run_id": run["id"], "tickets": [first], "idempotency_key": "once"}
@@ -169,7 +156,7 @@ def test_an_idempotency_key_makes_one_batch(api: Api, new_run: NewRun) -> None:
     assert pointers(api.post("/orders", body | {"tickets": [second]}, 409)) == ["#/idempotency_key"]
 
 
-def test_the_same_batch_sent_at_once_is_placed_once(api: Api, new_run: NewRun) -> None:
+def test_the_same_batch_sent_at_once_is_placed_once(api: Api, new_run: NewRuns) -> None:
     run = new_run()
     tickets = [ticket(one) for one in api.proposals(run["id"])[:5]]
     with ThreadPoolExecutor(8) as pool:
@@ -182,7 +169,7 @@ def test_the_same_batch_sent_at_once_is_placed_once(api: Api, new_run: NewRun) -
     assert len(api.get("/orders", run_id=run["id"])["items"]) == 5
 
 
-def test_a_cancelled_order_frees_its_proposal(api: Api, new_run: NewRun, state: Path) -> None:
+def test_a_cancelled_order_frees_its_proposal(api: Api, new_run: NewRuns, state: Path) -> None:
     run = new_run()
     one = api.proposals(run["id"])[0]
     body = {"run_id": run["id"], "tickets": [ticket(one)]}
@@ -197,7 +184,7 @@ def test_a_cancelled_order_frees_its_proposal(api: Api, new_run: NewRun, state: 
     assert [action for action, _, _ in audited(state, run["id"])] == ["submitted", "cancelled", "submitted"]
 
 
-def test_a_batch_cancel_is_all_or_none(api: Api, new_run: NewRun) -> None:
+def test_a_batch_cancel_is_all_or_none(api: Api, new_run: NewRuns) -> None:
     run = new_run()
     ids = api.post("/orders/from-filter", {"run_id": run["id"]}, 201)["order_ids"]
     api.post(f"/orders/{ids[-1]}/cancel")
@@ -208,7 +195,7 @@ def test_a_batch_cancel_is_all_or_none(api: Api, new_run: NewRun) -> None:
     assert api.post("/orders/cancel-batch", {"order_ids": ids[:-1]})["cancelled_count"] == len(ids) - 1
 
 
-def test_a_filter_orders_what_it_shows(api: Api, new_run: NewRun) -> None:
+def test_a_filter_orders_what_it_shows(api: Api, new_run: NewRuns) -> None:
     run = new_run("taxable_rebalance")
     sells = api.proposals(run["id"], side="Sell")
     api.post("/orders", {"run_id": run["id"], "tickets": [ticket(sells[0])]}, 201)
@@ -229,7 +216,7 @@ def test_a_filter_orders_what_it_shows(api: Api, new_run: NewRun) -> None:
     assert api.get("/orders", model_id="inst_ldi", run_id=run["id"])["items"] == []
 
 
-def test_a_batch_has_a_size_and_a_run(api: Api, new_run: NewRun) -> None:
+def test_a_batch_has_a_size_and_a_run(api: Api, new_run: NewRuns) -> None:
     run = new_run()
     one = ticket(api.proposals(run["id"])[0])
     assert pointers(api.post("/orders", {"run_id": run["id"], "tickets": []}, 422)) == ["#/tickets"]

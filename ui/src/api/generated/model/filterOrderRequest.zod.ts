@@ -9,6 +9,7 @@ import * as zod from 'zod';
 import { Side } from './side.zod.ts';
 
 export const filterOrderRequestRunIdExclusiveMin = 0;
+export const filterOrderRequestRunIdMax = 9007199254740991;
 
 export const filterOrderRequestPortfolioIdOneMax = 64;
 
@@ -21,7 +22,7 @@ export const filterOrderRequestIdempotencyKeyOneMax = 128;
 
 
 export const FilterOrderRequest = zod.object({
-  "run_id": zod.int().gt(filterOrderRequestRunIdExclusiveMin),
+  "run_id": zod.int().gt(filterOrderRequestRunIdExclusiveMin).max(filterOrderRequestRunIdMax),
   "portfolio_id": zod.union([zod.string().min(1).max(filterOrderRequestPortfolioIdOneMax),zod.null()]).exactOptional(),
   "side": zod.union([Side,zod.null()]).exactOptional(),
   "search": zod.union([zod.string().max(filterOrderRequestSearchOneMax),zod.null()]).exactOptional(),

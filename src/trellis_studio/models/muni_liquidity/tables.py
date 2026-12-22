@@ -83,5 +83,6 @@ RULES = RuleBook(
     Rule("overshoot", "Cash over the target", "Cash", "$", "at_most", "What is sold beyond the target stays uninvested, so only a piece's rounding is allowed."),
     Rule("no_dust", "Smallest lot left", "Liquidity", "$", "at_least", "A lot sold in part keeps at least a round lot, since a smaller one trades at a poor price."),
     Rule("min_sale", "Smallest sale", "Trading", "$", "at_least", "No sale is under the smallest size a dealer bids well for."),
+    Rule("cost", "Tax and trading cost", "Trading", "%", "at_most", "A withdrawal that costs more waits for a person to review it."),
     Rule("rung_drift", "Ladder drift", "Curve", "%", "at_most", "The share of the ladder that would have to move to restore its shape.", hard=False),
 )

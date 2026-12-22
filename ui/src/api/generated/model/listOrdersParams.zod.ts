@@ -9,6 +9,9 @@ import * as zod from 'zod';
 import { OrderStatus } from './orderStatus.zod.ts';
 import { Side } from './side.zod.ts';
 
+export const listOrdersParamsRunIdOneExclusiveMin = 0;
+export const listOrdersParamsRunIdOneMax = 9007199254740991;
+
 export const listOrdersParamsModelIdOneMax = 64;
 
 export const listOrdersParamsSearchOneMax = 100;
@@ -18,16 +21,17 @@ export const listOrdersParamsLimitMax = 500;
 
 export const listOrdersParamsOffsetDefault = 0;
 export const listOrdersParamsOffsetMin = 0;
+export const listOrdersParamsOffsetMax = 9007199254740991;
 
 
 export const ListOrdersParams = zod.object({
-  "run_id": zod.union([zod.int(),zod.null()]).exactOptional(),
+  "run_id": zod.union([zod.int().gt(listOrdersParamsRunIdOneExclusiveMin).max(listOrdersParamsRunIdOneMax),zod.null()]).exactOptional(),
   "model_id": zod.union([zod.string().min(1).max(listOrdersParamsModelIdOneMax),zod.null()]).exactOptional(),
   "status": zod.union([OrderStatus,zod.null()]).exactOptional(),
   "side": zod.union([Side,zod.null()]).exactOptional(),
   "search": zod.union([zod.string().max(listOrdersParamsSearchOneMax),zod.null()]).exactOptional().describe('Text to find anywhere in an item, whatever its case.'),
   "limit": zod.int().min(1).max(listOrdersParamsLimitMax).default(listOrdersParamsLimitDefault).describe('The most items to return.'),
-  "offset": zod.int().min(listOrdersParamsOffsetMin).default(listOrdersParamsOffsetDefault).describe('How many matching items to skip.')
+  "offset": zod.int().min(listOrdersParamsOffsetMin).max(listOrdersParamsOffsetMax).default(listOrdersParamsOffsetDefault).describe('How many matching items to skip.')
 })
 
 export type ListOrdersParams = zod.input<typeof ListOrdersParams>;

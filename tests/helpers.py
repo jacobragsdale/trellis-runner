@@ -17,6 +17,20 @@ from trellis_studio.views import ViewSpec
 
 MODELS = ("muni_ladder", "muni_tlh", "muni_liquidity", "taxable_cash", "taxable_rebalance", "taxable_liquidation", "inst_allocator", "inst_ldi", "ins_new_money", "ins_alm_rebal")
 
+NOBODY: dict[str, dict[str, Any]] = {
+    "muni_ladder": {"min_tey_pct": 0.12},
+    "muni_tlh": {"min_tax_alpha_usd": 250_000.0},
+    "muni_liquidity": {"max_cost_pct": 0.0, "min_sale_usd": 250_000, "min_remaining_lot_usd": 250_000},
+    "taxable_cash": {"min_invested_pct": 1.0, "max_issuer_pct": 1e-4},
+    "taxable_rebalance": {"max_issuer_pct": 1e-4, "max_turnover_pct": 1e-4},
+    "taxable_liquidation": {"max_cost_pct": 1e-4},
+    "inst_allocator": {"max_issuer_pct": 1e-4, "max_turnover_pct": 1e-4},
+    "inst_ldi": {"max_issuer_pct": 1e-4, "max_turnover_pct": 1e-4},
+    "ins_new_money": {"min_spread_bps": 400.0},
+    "ins_alm_rebal": {"max_issuer_pct": 1e-4, "max_turnover_pct": 1e-4},
+}
+"""Params each model accepts, and under which it can accept no portfolio."""
+
 
 @dataclass(frozen=True)
 class Decision:

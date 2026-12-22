@@ -29,6 +29,7 @@ from trellis_studio.views.builders import (
     distinct,
     dots,
     flag,
+    having,
     heatmap,
     histogram,
     kpi,
@@ -257,12 +258,7 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             "clients",
             pivot(
                 ("mandate", "ladder"),
-                (
-                    distinct("portfolio_id", "Clients"),
-                    total("invested_usd", fmt=DOLLARS_M),
-                    average("tey", "cash_usd", fmt=PCT),
-                    average("effective_duration", "cash_usd", "Duration", fmt=TWO_DP),
-                ),
+                (distinct("portfolio_id", "Clients"), having("invested_usd", "Accepted"), total("invested_usd", fmt=DOLLARS_M), average("tey", "cash_usd", fmt=PCT)),
                 orders={"mandate": MANDATES, "ladder": LADDERS},
             ),
             layout_label="By mandate",
@@ -270,9 +266,25 @@ def _tabs() -> tuple[ViewTabSpec, ...]:
             height="lg",
             cross_filter_column="mandate",
             variants={
+                "By ladder": pivot(
+                    ("ladder", "mandate"),
+                    (
+                        having("invested_usd", "Accepted"),
+                        total("invested_usd", fmt=DOLLARS_M),
+                        average("tey", "cash_usd", fmt=PCT),
+                        average("effective_duration", "cash_usd", "Duration", fmt=TWO_DP),
+                    ),
+                    orders={"mandate": MANDATES, "ladder": LADDERS},
+                ),
                 "By account size": pivot(
                     ("cash_band", "mandate"),
-                    (distinct("portfolio_id", "Clients"), total("invested_usd", fmt=DOLLARS_M), average("tey", "cash_usd", fmt=PCT), average("in_state_pct", "cash_usd", fmt=PCT1)),
+                    (
+                        distinct("portfolio_id", "Clients"),
+                        having("invested_usd", "Accepted"),
+                        total("invested_usd", fmt=DOLLARS_M),
+                        average("tey", "cash_usd", fmt=PCT),
+                        average("in_state_pct", "cash_usd", fmt=PCT1),
+                    ),
                     orders={"cash_band": CASH_BANDS} | mandates,
                 ),
                 "By outcome": pivot(("status", "mandate"), (distinct("portfolio_id", "Clients"), total("cash_usd", fmt=DOLLARS_M)), orders=mandates, expand_depth=1),

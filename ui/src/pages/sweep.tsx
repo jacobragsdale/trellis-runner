@@ -8,35 +8,38 @@ import {
   ErrorAlert,
   OctagonXIcon,
   Page,
-  Progress,
   QueryState,
   RelativeTime,
+  Spinner,
   TextLink,
 } from "@basis/ui";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { usePromoteSweepPoint } from "#api/client.ts";
+import { getPromoteSweepPointMutationKey, usePromoteSweepPoint } from "#api/client.ts";
 import type { SweepDetail } from "#api/client.ts";
+import { useOnePress } from "#api/one-press.ts";
 import { plural, runCode } from "#format/labels.ts";
 import { isActive } from "#runs/active.ts";
 import { useRunsChanged } from "#runs/queries.ts";
 import { SweepStatusBadge } from "#runs/run-status.tsx";
 import { FrontierChart } from "#sweeps/frontier-chart.tsx";
 import { PointsTable } from "#sweeps/points-table.tsx";
-import { useSweep } from "#sweeps/queries.ts";
+import { useSweep, useSweepsChanged } from "#sweeps/queries.ts";
 
 function Pending({ sweep }: { readonly sweep: SweepDetail }): ReactElement {
   return (
     <Alert variant="info">
       <AlertTitle>
-        {sweep.status === "Queued"
-          ? "Waiting its turn. The studio solves one run at a time."
-          : `Solving ${String(sweep.variant_count)} ${plural("variant", sweep.variant_count)}`}
+        <span className="flex items-center gap-2">
+          <Spinner aria-hidden="true" />
+          {sweep.status === "Queued"
+            ? "Waiting its turn. The studio solves one run at a time."
+            : `Solving ${String(sweep.variant_count)} ${plural("variant", sweep.variant_count)}`}
+        </span>
       </AlertTitle>
       <AlertDescription>
-        <Progress aria-label={`Sweep ${String(sweep.id)} is under way`} value={null} />
         <span className="text-xs">
           {sweep.variants.map(({ label }) => label).join(" · ")}. Asked for{" "}
           <RelativeTime value={sweep.created_at} />.
@@ -50,11 +53,14 @@ function Solved({ sweep }: { readonly sweep: SweepDetail }): ReactElement {
   const [chosen, setChosen] = useState<string | null>(null);
   const navigate = useNavigate();
   const runsChanged = useRunsChanged();
+  const sweepsChanged = useSweepsChanged();
+  const press = useOnePress(getPromoteSweepPointMutationKey());
   const promote = usePromoteSweepPoint({
     mutation: {
       meta: { errorToast: false },
       onSuccess: async ({ data: receipt }) => {
         void runsChanged();
+        void sweepsChanged();
         await navigate({
           params: { modelId: receipt.model_id, runId: receipt.id },
           to: "/models/$modelId/runs/$runId",
@@ -69,7 +75,9 @@ function Solved({ sweep }: { readonly sweep: SweepDetail }): ReactElement {
       <PointsTable
         chosen={chosen}
         onPromote={(variantIndex) => {
-          promote.mutate({ sweepId: sweep.id, variantIndex });
+          press(() => {
+            promote.mutate({ sweepId: sweep.id, variantIndex });
+          });
         }}
         promoting={promote.isPending ? promote.variables.variantIndex : undefined}
         sweep={sweep}

@@ -16,7 +16,7 @@ from numpy.typing import NDArray
 from pydantic import Field
 from trellis import Output, Table
 
-from trellis_studio.compliance import Check
+from trellis_studio.compliance import Check, told_apart
 from trellis_studio.datasets import trades
 from trellis_studio.datasets.munis import MUNI_UNIVERSE
 from trellis_studio.meta import owned
@@ -252,6 +252,7 @@ def _decision(account: Account, params: Params, sold: NDArray[np.int64], needed:
     after = np.array([left[account.rung == rung].sum() for rung in rungs])
     remaining = float(left.sum())
     drift = 0.5 * float(np.abs(before / before.sum() - after / remaining).sum()) if remaining > 0 else 0.0
+    share = (tax + trading) / raised
     picked = np.flatnonzero(sold)
     parts = (sold > 0) & (sold < account.pieces)
     smallest_left = float((account.pieces - sold)[parts].min() * LOT) if parts.any() else float(params.min_remaining_lot_usd)
@@ -260,6 +261,7 @@ def _decision(account: Account, params: Params, sold: NDArray[np.int64], needed:
         RULES.check("overshoot", raised - needed, params.max_overshoot_usd),
         RULES.check("no_dust", smallest_left, float(params.min_remaining_lot_usd)),
         RULES.check("min_sale", float(face[picked].min()), min(float(params.min_sale_usd), float(account.pieces[picked].min() * LOT))),
+        RULES.check("cost", share, params.max_cost_pct),
         RULES.check("rung_drift", drift, params.max_rung_drift_pct),
     ]
     metrics = Metrics(
@@ -269,7 +271,7 @@ def _decision(account: Account, params: Params, sold: NDArray[np.int64], needed:
         overshoot_usd=raised - needed,
         tax_usd=tax,
         trading_cost_usd=trading,
-        total_cost_bps=(tax + trading) / raised,
+        total_cost_bps=share,
         short_gain_usd=float(gain[short].sum()),
         long_gain_usd=float(gain[~short].sum()),
         pro_rata_tax_usd=pro_rata,
@@ -278,8 +280,8 @@ def _decision(account: Account, params: Params, sold: NDArray[np.int64], needed:
         duration_change=float(left @ account.duration / remaining - value @ account.duration / value.sum()) if remaining > 0 else 0.0,
         lots_sold=float(len(picked)),
     )
-    share = (tax + trading) / raised
-    reasons = [f"the withdrawal costs {share:.1%} in tax and trading, over the {params.max_cost_pct:.1%} allowed without a review"] if share > params.max_cost_pct else []
+    costs, most = told_apart(share, params.max_cost_pct, "%", decimals=1)
+    reasons = [f"the withdrawal costs {costs} in tax and trading, over the {most} allowed without a review"] if "cost" in RULES.failed(checks) else []
     rung_impact = pd.DataFrame({"rung": rungs, "before_usd": before, "sold_usd": before - after, "after_usd": after})
     return Results(
         proposals=_proposals(account, sold), lot_liquidation=_lots(account, sold), rung_impact=rung_impact, compliance=RULES.frame(checks), metrics=metrics, reasons=reasons

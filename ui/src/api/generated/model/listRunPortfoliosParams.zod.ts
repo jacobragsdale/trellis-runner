@@ -17,6 +17,7 @@ export const listRunPortfoliosParamsLimitMax = 500;
 
 export const listRunPortfoliosParamsOffsetDefault = 0;
 export const listRunPortfoliosParamsOffsetMin = 0;
+export const listRunPortfoliosParamsOffsetMax = 9007199254740991;
 
 
 export const ListRunPortfoliosParams = zod.object({
@@ -24,7 +25,7 @@ export const ListRunPortfoliosParams = zod.object({
   "search": zod.union([zod.string().max(listRunPortfoliosParamsSearchOneMax),zod.null()]).exactOptional().describe('Text to find anywhere in an item, whatever its case.'),
   "sort": zod.union([zod.string().max(listRunPortfoliosParamsSortOneMax),zod.null()]).exactOptional().describe('A column to sort by; `-` before it for descending.'),
   "limit": zod.int().min(1).max(listRunPortfoliosParamsLimitMax).default(listRunPortfoliosParamsLimitDefault).describe('The most items to return.'),
-  "offset": zod.int().min(listRunPortfoliosParamsOffsetMin).default(listRunPortfoliosParamsOffsetDefault).describe('How many matching items to skip.')
+  "offset": zod.int().min(listRunPortfoliosParamsOffsetMin).max(listRunPortfoliosParamsOffsetMax).default(listRunPortfoliosParamsOffsetDefault).describe('How many matching items to skip.')
 })
 
 export type ListRunPortfoliosParams = zod.input<typeof ListRunPortfoliosParams>;

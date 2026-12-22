@@ -27,8 +27,14 @@ import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router"
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { useCreateOrders, useGetModel, useListProposals } from "#api/client.ts";
+import {
+  getCreateOrdersMutationKey,
+  useCreateOrders,
+  useGetModel,
+  useListProposals,
+} from "#api/client.ts";
 import type { DownloadProposalsParams, Proposal, RunDetail, Side, ViewSpec } from "#api/client.ts";
+import { useOnePress } from "#api/one-press.ts";
 import { proposalsCsvHref } from "#api/links.ts";
 import { BatchBar } from "#blotter/batch-bar.tsx";
 import { BatchRefused } from "#blotter/batch-refused.tsx";
@@ -136,6 +142,7 @@ function BlotterTable({ spec, run }: BlotterProps): ReactElement {
     { query: { placeholderData: keepPreviousData } },
   );
   const ordersChanged = useOrdersChanged();
+  const press = useOnePress(getCreateOrdersMutationKey());
   const send = useCreateOrders({
     mutation: {
       meta: { errorToast: false },
@@ -332,13 +339,15 @@ function BlotterTable({ spec, run }: BlotterProps): ReactElement {
           send.reset();
         }}
         onSend={() => {
-          send.mutate({
-            data: {
-              // Each press is an attempt of its own; the key keeps a retried request from ordering twice.
-              idempotency_key: crypto.randomUUID(),
-              run_id: run.id,
-              tickets: ticketsOf(batch),
-            },
+          press(() => {
+            send.mutate({
+              data: {
+                // Each press is an attempt of its own; the key keeps a retried request from ordering twice.
+                idempotency_key: crypto.randomUUID(),
+                run_id: run.id,
+                tickets: ticketsOf(batch),
+              },
+            });
           });
         }}
         pending={send.isPending}

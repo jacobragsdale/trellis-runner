@@ -7,9 +7,16 @@
  */
 import * as zod from 'zod';
 
+export const getDiffAnalysisParamsBaseRunIdExclusiveMin = 0;
+export const getDiffAnalysisParamsBaseRunIdMax = 9007199254740991;
+
+export const getDiffAnalysisParamsCompareRunIdExclusiveMin = 0;
+export const getDiffAnalysisParamsCompareRunIdMax = 9007199254740991;
+
+
 export const GetDiffAnalysisParams = zod.object({
-  "base_run_id": zod.int().describe('The run to compare from.'),
-  "compare_run_id": zod.int().describe('The run to compare with it, of the same model.'),
+  "base_run_id": zod.int().gt(getDiffAnalysisParamsBaseRunIdExclusiveMin).max(getDiffAnalysisParamsBaseRunIdMax).describe('The run to compare from.'),
+  "compare_run_id": zod.int().gt(getDiffAnalysisParamsCompareRunIdExclusiveMin).max(getDiffAnalysisParamsCompareRunIdMax).describe('The run to compare with it, of the same model.'),
   "kind": zod.enum(['breakdown', 'trades'])
 })
 

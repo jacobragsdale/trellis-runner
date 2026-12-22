@@ -194,6 +194,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
               "minimum": 0,
               "description": "How many matching items to skip.",
               "default": 0,
@@ -391,6 +392,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
               "minimum": 0,
               "description": "How many matching items to skip.",
               "default": 0,
@@ -508,6 +510,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Run Id"
             }
           }
@@ -561,6 +565,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Run Id"
             }
           },
@@ -638,6 +644,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
               "minimum": 0,
               "description": "How many matching items to skip.",
               "default": 0,
@@ -705,6 +712,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Run Id"
             }
           },
@@ -816,6 +825,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
               "minimum": 0,
               "description": "How many matching items to skip.",
               "default": 0,
@@ -883,6 +893,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Run Id"
             }
           },
@@ -1034,6 +1046,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Run Id"
             }
           }
@@ -1097,6 +1111,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Run Id"
             }
           },
@@ -1179,6 +1195,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Run Id"
             }
           },
@@ -1271,7 +1289,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "maximum": 9007199254740991,
+                  "exclusiveMinimum": 0
                 },
                 {
                   "type": "null"
@@ -1300,6 +1320,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
               "minimum": 0,
               "description": "How many matching items to skip.",
               "default": 0,
@@ -1432,6 +1453,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Sweep Id"
             }
           }
@@ -1485,6 +1508,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Sweep Id"
             }
           },
@@ -1494,6 +1519,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "minimum": 0,
               "title": "Variant Index"
             }
           }
@@ -1567,6 +1594,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "description": "The run to compare from.",
               "title": "Base Run Id"
             },
@@ -1578,6 +1607,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "description": "The run to compare with it, of the same model.",
               "title": "Compare Run Id"
             },
@@ -1640,6 +1671,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
               "minimum": 0,
               "description": "How many matching items to skip.",
               "default": 0,
@@ -1707,6 +1739,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "description": "The run to compare from.",
               "title": "Base Run Id"
             },
@@ -1718,6 +1752,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "description": "The run to compare with it, of the same model.",
               "title": "Compare Run Id"
             },
@@ -1798,7 +1834,9 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "maximum": 9007199254740991,
+                  "exclusiveMinimum": 0
                 },
                 {
                   "type": "null"
@@ -1896,6 +1934,7 @@
             "required": false,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
               "minimum": 0,
               "description": "How many matching items to skip.",
               "default": 0,
@@ -2127,6 +2166,8 @@
             "required": true,
             "schema": {
               "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0,
               "title": "Order Id"
             }
           }
@@ -2481,6 +2522,7 @@
           "order_ids": {
             "items": {
               "type": "integer",
+              "maximum": 9007199254740991.0,
               "exclusiveMinimum": 0.0
             },
             "type": "array",
@@ -3372,6 +3414,7 @@
         "properties": {
           "run_id": {
             "type": "integer",
+            "maximum": 9007199254740991.0,
             "exclusiveMinimum": 0.0,
             "title": "Run Id"
           },
@@ -3589,6 +3632,7 @@
           },
           "base_run_id": {
             "type": "integer",
+            "maximum": 9007199254740991.0,
             "exclusiveMinimum": 0.0,
             "title": "Base Run Id"
           },
@@ -4985,6 +5029,7 @@
         "properties": {
           "run_id": {
             "type": "integer",
+            "maximum": 9007199254740991.0,
             "exclusiveMinimum": 0.0,
             "title": "Run Id"
           },
@@ -5935,6 +5980,7 @@
           },
           "base_run_id": {
             "type": "integer",
+            "maximum": 9007199254740991.0,
             "exclusiveMinimum": 0.0,
             "title": "Base Run Id"
           },
@@ -6805,6 +6851,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 9007199254740991.0,
                 "exclusiveMinimum": 0.0
               },
               {
@@ -8348,7 +8395,7 @@
         "description": "What every error answers with, as `application/problem+json`.",
         "properties": {
           "type": {
-            "description": "The kind of problem, for code to branch on: `not-found`, `conflict`, `invalid-request`, `queue-full`, `bad-request`.",
+            "description": "The kind of problem, for code to branch on: `not-found`, `conflict`, `invalid-request`, `queue-full`, `bad-request`, `internal-error`.",
             "title": "Type",
             "type": "string"
           },

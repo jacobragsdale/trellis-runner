@@ -17,6 +17,20 @@ test("a trade's names take a column each, and not one per run", () => {
   expect(pinned).toEqual(["change_type"]);
 });
 
+test("the key columns are the trade, its issuer and its faces, and fit a laptop", () => {
+  const { columns: key = [], column_widths: widths = {} } = tradesLayout(spec, "key");
+  expect(key).toEqual([
+    "change_type",
+    ...spec.diff.trade_key,
+    "issuer_name",
+    "base_face_usd",
+    "compare_face_usd",
+  ]);
+  // The longest issuer takes 332 pixels, and a card across a 1440-pixel page shows 1119.
+  const across = Object.values(widths).reduce((sum, width) => sum + width, 332);
+  expect(across).toBeLessThanOrEqual(1119);
+});
+
 test("each number stands beside what it was, the face first", () => {
   const pairs = columns.filter((column) => /^(?:base|compare)_/u.test(column));
   expect(pairs.slice(0, 4)).toEqual([

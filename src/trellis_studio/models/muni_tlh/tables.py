@@ -103,4 +103,5 @@ RULES = RuleBook(
     Rule("rating_drop", "Worst rating drop", "Credit", "count", "at_most", "The most notches any replacement is under the bond it replaces."),
     Rule("in_state_drop", "In-state share lost", "Mandate", "%", "at_most", "The share of the account that stops being exempt from the client's own state tax."),
     Rule("turnover", "Account sold", "Trading", "%", "at_most", "The share of the account the harvest sells."),
+    Rule("worth_it", "Tax saved after costs", "Trading", "$", "at_least", "A harvest that saves less is not worth trading."),
 )

@@ -58,7 +58,7 @@ class InventoryFill(Row):
     """What the account would buy with the whole offer to itself."""
     taken_usd: Usd
     after_usd: Usd
-    """The face left for the next wave."""
+    """The face left for the next wave: what its accepted accounts did not take."""
 
 
 class Metrics(trellis.Metrics):

@@ -8,6 +8,7 @@
 import * as zod from 'zod';
 
 export const presetSweepBaseRunIdExclusiveMin = 0;
+export const presetSweepBaseRunIdMax = 9007199254740991;
 
 export const presetSweepPresetIdsItemMax = 64;
 
@@ -17,7 +18,7 @@ export const presetSweepPresetIdsMax = 15;
 
 export const PresetSweep = zod.object({
   "mode": zod.literal("presets").meta({ title: 'Mode' }),
-  "base_run_id": zod.int().gt(presetSweepBaseRunIdExclusiveMin),
+  "base_run_id": zod.int().gt(presetSweepBaseRunIdExclusiveMin).max(presetSweepBaseRunIdMax),
   "preset_ids": zod.array(zod.string().min(1).max(presetSweepPresetIdsItemMax)).min(1).max(presetSweepPresetIdsMax)
 }).describe('The model\'s presets beside one another, on the base run\'s inputs.');
 

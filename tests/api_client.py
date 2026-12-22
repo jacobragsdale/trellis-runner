@@ -10,6 +10,7 @@ import httpx
 import pyarrow as pa
 import pytest
 from fastapi.testclient import TestClient
+from helpers import frames
 
 from trellis_studio import registry
 from trellis_studio.registry import StudioModel
@@ -61,6 +62,21 @@ class Api:
     def proposals(self, run_id: int, **params: object) -> list[dict[str, Any]]:
         """The first five hundred that match."""
         return list(self.get(f"/runs/{run_id}/proposals", 200, limit=500, **params)["items"])
+
+
+class NewRuns:
+    """Makes runs that no other test orders from, of a model's first few portfolios. The first is solved, and the rest replay it."""
+
+    def __init__(self, api: Api) -> None:
+        self.api = api
+        self.first: dict[tuple[str, int], int] = {}
+
+    def __call__(self, model_id: str = "taxable_cash", portfolios: int = 2) -> dict[str, Any]:
+        given = model_id, portfolios
+        ids = [str(portfolio) for portfolio in frames(model_id)["portfolios"]["portfolio_id"][:portfolios]]
+        run = self.api.run(model_id, **({"replay_from_run_id": self.first[given]} if given in self.first else {"portfolios": ids}))
+        self.first.setdefault(given, run["id"])
+        return run
 
 
 def ticket(proposal: Mapping[str, Any], **changed: object) -> dict[str, object]:

@@ -175,6 +175,11 @@ def distinct(column: str, title: str) -> Measure:
     return Measure(aggregate="distinct_count", column=column, title=title, format=WHOLE)
 
 
+def having(column: str, title: str) -> Measure:
+    """How many rows have a value in `column`: of a table with a row for every portfolio, those accepted, where only they have one."""
+    return Measure(aggregate="count", column=column, title=title, format=WHOLE)
+
+
 # layouts
 
 type Orders = Mapping[str, NamedOrder | Sequence[str] | OrderBy]

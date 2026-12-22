@@ -238,7 +238,9 @@ def solve(portfolio: Account, inputs: RunInputs, params: Params, *, state: Inven
     if chosen is None or not (chosen.bought.any() or chosen.sold.any()):
         return Results(reasons=["no trade in what dealers have left improves it"])
     asked = np.zeros_like(left) if wanted is None else wanted.bought
-    return _decision(portfolio, inputs, params, chosen, asked=asked, before=left, after=left - chosen.bought)
+    decision = _decision(portfolio, inputs, params, chosen, asked=asked, before=left)
+    _leave(decision, inputs, left if decision.reasons else left - chosen.bought)
+    return decision
 
 
 def solve_group(group: trellis.Group[Data, Account], inputs: RunInputs, params: Params, *, state: Inventory) -> trellis.Decisions:
@@ -253,23 +255,33 @@ def solve_group(group: trellis.Group[Data, Account], inputs: RunInputs, params: 
         choice if choice is None or not asks[contested].any() else _choose(account, inputs, params, shares[number])
         for number, (account, choice, asks) in enumerate(zip(accounts, wanted, asked, strict=True))
     ]
-    after = left - sum((choice.bought for choice in final if choice is not None), np.zeros_like(left))
     decisions: dict[str, Results] = {}
     for account, choice, asks in zip(accounts, final, asked, strict=True):
         if choice is None or not (choice.bought.any() or choice.sold.any()):
             decisions[account.portfolio_id] = Results(reasons=["no trade in its share of the offers improves it"])
         else:
-            decisions[account.portfolio_id] = _decision(account, inputs, params, choice, asked=asks, before=left, after=after)
+            decisions[account.portfolio_id] = _decision(account, inputs, params, choice, asked=asks, before=left)
     price = inputs.bonds.full_price * LOT
-    got = np.array([np.zeros_like(left) if choice is None else choice.bought for choice in final])
+    # a rejected account takes nothing, so what it chose is still there for the next wave
+    got = np.array([np.zeros_like(left) if choice is None or decisions[account.portfolio_id].reasons else choice.bought for account, choice in zip(accounts, final, strict=True)])
+    taken = got.sum(axis=0)
+    for decision in decisions.values():
+        _leave(decision, inputs, left - taken)
     metrics = GroupMetrics(
         accounts=float(len(accounts)),
         asked_usd=float(asked.sum(axis=0) @ price),
-        bought_usd=float((left - after) @ price),
+        bought_usd=float(taken @ price),
         fill_ratio=filled(asked, got, price),
         contested_offers=float(contested.sum()),
     )
     return trellis.Decisions(decisions, metrics=metrics)
+
+
+def _leave(decision: Results, inputs: RunInputs, after: Lots) -> None:
+    """Writes what the account's wave leaves of each offer into its fills, once every account of the wave is decided."""
+    fills = decision.tables["inventory_fills"]
+    if len(fills):
+        decision.tables["inventory_fills"] = fills.assign(after_usd=after[np.array(inputs.offered) > 0] * LOT)
 
 
 def filled(asked: Lots, got: Lots, price: Floats) -> float:
@@ -338,7 +350,7 @@ def _choose(account: Account, inputs: RunInputs, params: Params, available: Lots
     return program.trades(gap=3e-3, nodes=40, shortlist=8)
 
 
-def _decision(account: Account, inputs: RunInputs, params: Params, chosen: Trades, *, asked: Lots, before: Lots, after: Lots) -> Results:
+def _decision(account: Account, inputs: RunInputs, params: Params, chosen: Trades, *, asked: Lots, before: Lots) -> Results:
     bonds, limits, benchmark = inputs.bonds, _limits(account, inputs.bonds, params), account.benchmark
     total = limits.total * MILLION
     face = account.face + (chosen.bought - chosen.sold) * LOT
@@ -371,7 +383,7 @@ def _decision(account: Account, inputs: RunInputs, params: Params, chosen: Trade
             "before_usd": before[offers] * LOT,
             "asked_usd": asked[offers] * LOT,
             "taken_usd": chosen.bought[offers] * LOT,
-            "after_usd": after[offers] * LOT,
+            "after_usd": before[offers] * LOT,  # until every account of the wave is decided
         }
     )
     wants = float(asked @ bonds.full_price) * LOT

@@ -1,14 +1,15 @@
 """Sweeps: a saved run solved again under several sets of params, and a point of one made a run of its own."""
 
 from http import HTTPStatus
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Path
 
 from trellis_studio import registry
 from trellis_studio.api import catalog, records
 from trellis_studio.api.launch import checked_sweep, promoted
 from trellis_studio.api.problems import answers
-from trellis_studio.api.schemas import Identifier, RunReceipt, SweepDetail, SweepPage, SweepReceipt, SweepRequest
+from trellis_studio.api.schemas import MAX_ID, Identifier, RecordId, RunReceipt, SweepDetail, SweepPage, SweepReceipt, SweepRequest
 from trellis_studio.api.studio import CurrentStudio, Limit, Offset
 
 router = APIRouter(prefix="/sweeps", tags=["sweeps"])
@@ -16,7 +17,7 @@ LAUNCH = answers(HTTPStatus.NOT_FOUND, HTTPStatus.CONFLICT, HTTPStatus.TOO_MANY_
 
 
 @router.get("")
-def list_sweeps(studio: CurrentStudio, model_id: Identifier | None = None, base_run_id: int | None = None, limit: Limit = 50, offset: Offset = 0) -> SweepPage:
+def list_sweeps(studio: CurrentStudio, model_id: Identifier | None = None, base_run_id: RecordId | None = None, limit: Limit = 50, offset: Offset = 0) -> SweepPage:
     """Sweeps, newest first, without their points."""
     given = {"model_id": model_id, "base_run_id": base_run_id}
     wanted = {name: value for name, value in given.items() if value is not None}
@@ -36,7 +37,7 @@ def create_sweep(request: SweepRequest, studio: CurrentStudio) -> SweepReceipt:
 
 
 @router.get("/{sweep_id}", responses=answers(HTTPStatus.NOT_FOUND))
-def get_sweep(sweep_id: int, studio: CurrentStudio) -> SweepDetail:
+def get_sweep(sweep_id: RecordId, studio: CurrentStudio) -> SweepDetail:
     """A sweep, its points once it completes, and how its spec draws them."""
     with studio.db.read() as db:
         row = records.sweep_row(db, sweep_id)
@@ -45,6 +46,6 @@ def get_sweep(sweep_id: int, studio: CurrentStudio) -> SweepDetail:
 
 
 @router.post("/{sweep_id}/promote/{variant_index}", status_code=HTTPStatus.ACCEPTED, responses=LAUNCH)
-def promote_sweep_point(sweep_id: int, variant_index: int, studio: CurrentStudio) -> RunReceipt:
+def promote_sweep_point(sweep_id: RecordId, variant_index: Annotated[int, Path(ge=0, le=MAX_ID)], studio: CurrentStudio) -> RunReceipt:
     """Queue a full run of a point's exact params, on the sweep's own inputs: one to analyse and order from."""
     return studio.runner.launch(promoted(sweep_id, variant_index, studio.db))

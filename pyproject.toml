@@ -75,6 +75,7 @@ ignore = [
 "tests/**" = [
     "S101",  # pytest asserts
     "INP001",  # tests/ is not a package
+    "S311",  # a seeded generator, so that a failure repeats
     "S603",  # flags every subprocess call; these pass argument lists
 ]
 "ui/scripts/**" = ["INP001"]  # scripts run by path, not a package

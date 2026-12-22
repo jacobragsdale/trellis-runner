@@ -15,7 +15,7 @@ from numpy.typing import NDArray
 from pydantic import Field
 from trellis import Output, Table
 
-from trellis_studio.compliance import Check
+from trellis_studio.compliance import Check, told_apart
 from trellis_studio.datasets import trades
 from trellis_studio.datasets.munis import MUNI_UNIVERSE
 from trellis_studio.meta import owned
@@ -381,6 +381,7 @@ def _decision(account: Account, bonds: Bonds, params: Params, chosen: list[_Pair
         RULES.check("rating_drop", float(max((bonds.score[new] - bonds.score[old]).max(), 0.0)), float(params.max_rating_drop)),
         RULES.check("in_state_drop", max(in_state_lost, 0.0), 0.02 if params.keep_state else 1.0),
         RULES.check("turnover", turnover, params.max_turnover_pct),
+        RULES.check("worth_it", alpha, params.min_tax_alpha_usd),
     ]
     metrics = Metrics(
         tax_alpha_usd=alpha,
@@ -397,7 +398,8 @@ def _decision(account: Account, bonds: Bonds, params: Params, chosen: list[_Pair
         pairs=float(len(chosen)),
         account_usd=total,
     )
-    reasons = [] if alpha >= params.min_tax_alpha_usd else [f"the harvest saves ${alpha:,.0f} after costs, under the ${params.min_tax_alpha_usd:,.0f} that makes it worth trading"]
+    saves, least = told_apart(alpha, params.min_tax_alpha_usd, "$")
+    reasons = [f"the harvest saves {saves} after costs, under the {least} that makes it worth trading"] if "worth_it" in RULES.failed(checks) else []
     return Results(
         proposals=_proposals(account, bonds, lot=lot, new=new, face=face, loss=loss),
         harvest_pairs=pairs,

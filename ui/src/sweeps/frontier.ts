@@ -36,6 +36,35 @@ function rangeOf(values: readonly number[]): Frontier["range"] {
   return free > 0 ? { from: from - free, to: to + free } : undefined;
 }
 
+/** How near two dots are, as a part of each axis's spread, when one covers most of the other. The plot is about three times
+ * as wide as it is tall. */
+const covers = { across: 0.015, up: 0.045 } as const;
+
+function spreadOf(values: readonly number[]): number {
+  return Math.max(...values) - Math.min(...values) || 1;
+}
+
+/** Each point a frontier's dot is drawn over, with the one that covers it: a reader who counts dots would miss it. */
+function coveredBy({
+  points,
+}: Pick<SweepDetail, "points">): readonly (readonly [string, string])[] {
+  const drawn = points.flatMap(({ x_value: x, y_value: y, ...point }) =>
+    x === null || y === null ? [] : [{ ...point, x, y }],
+  );
+  const across = spreadOf(drawn.map(({ x }) => x));
+  const up = spreadOf(drawn.map(({ y }) => y));
+  return drawn.flatMap((point) => {
+    const over = drawn.find(
+      (other) =>
+        other.is_frontier &&
+        !point.is_frontier &&
+        Math.abs(other.x - point.x) / across < covers.across &&
+        Math.abs(other.y - point.y) / up < covers.up,
+    );
+    return over === undefined ? [] : [[point.label, over.label] as const];
+  });
+}
+
 /** The points that have both numbers. One whose every portfolio was turned down has neither, and is only in the table. */
 function frontierOf(sweep: SweepDetail): Frontier {
   const { x_axis: across, y_axis: up } = sweep;
@@ -63,4 +92,4 @@ function frontierOf(sweep: SweepDetail): Frontier {
   };
 }
 
-export { accepted, frontierOf, sides, standing, variant };
+export { accepted, coveredBy, frontierOf, sides, standing, variant };

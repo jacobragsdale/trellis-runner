@@ -116,7 +116,7 @@ Rules the validator keeps, in `views/validate.py` and `views/fit.py`:
 - **No name is cut.** A chart's labels are measured against the card they are in.
 
 A sweep's frontier is in `primary` and drawn last. What it dominates is in `input`, a gray at 3.8:1 on a card. The axis runs 8% past the first
-and last points, so no dot touches the edge.
+and last points, so no dot touches the edge. Where one dot covers another, the chart's description names both.
 
 ## Tables
 
@@ -126,7 +126,8 @@ and last points, so no dot touches the edge.
 - Titles are short (`TE before`, `Dur. gap`) and come from `SHORT` in `views/builders.py`, so that a term is shortened one way.
 - Money in a table is in thousands or millions, by one format for each column.
 - A comparison's trades say once what does not change, such as the issuer, and write `A → B` where it does. Each number has its
-  base and compare columns side by side, the face first. This grid scrolls sideways past the face pair.
+  base and compare columns side by side, the face first. It opens on what changed and its face, which fit the card; *Every
+  column* adds the rest, and scrolls sideways.
 
 ## Cross-filters
 
@@ -183,5 +184,5 @@ registered by what holds the tabs.
 ## Check a change
 
 1. `uv run pytest tests/test_views.py` says what a spec would cut off, recolor or restate.
-2. `npx vp check && npx vp build && npx vp test run`, from `ui/`.
+2. `npx vp check && npx vp build && npx vp test run`, from `ui/`, then `npx playwright test` for the app as it is served.
 3. Open the page at 1440 × 900 in both modes, and look at it. No check sees two labels that touch.

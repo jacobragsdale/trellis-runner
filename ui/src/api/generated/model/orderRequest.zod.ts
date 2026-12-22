@@ -9,6 +9,7 @@ import * as zod from 'zod';
 import { Ticket } from './ticket.zod.ts';
 
 export const orderRequestRunIdExclusiveMin = 0;
+export const orderRequestRunIdMax = 9007199254740991;
 
 export const orderRequestTicketsMax = 1000;
 
@@ -17,7 +18,7 @@ export const orderRequestIdempotencyKeyOneMax = 128;
 
 
 export const OrderRequest = zod.object({
-  "run_id": zod.int().gt(orderRequestRunIdExclusiveMin),
+  "run_id": zod.int().gt(orderRequestRunIdExclusiveMin).max(orderRequestRunIdMax),
   "tickets": zod.array(Ticket).min(1).max(orderRequestTicketsMax),
   "idempotency_key": zod.union([zod.string().min(1).max(orderRequestIdempotencyKeyOneMax),zod.null()]).exactOptional().describe('A name for this submission. Sent again with the same tickets, it answers with the batch it already made.')
 });

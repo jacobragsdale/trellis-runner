@@ -8,13 +8,14 @@
 import * as zod from 'zod';
 
 export const cancelRequestOrderIdsItemExclusiveMin = 0;
+export const cancelRequestOrderIdsItemMax = 9007199254740991;
 
 export const cancelRequestOrderIdsMax = 10000;
 
 
 
 export const CancelRequest = zod.object({
-  "order_ids": zod.array(zod.int().gt(cancelRequestOrderIdsItemExclusiveMin)).min(1).max(cancelRequestOrderIdsMax)
+  "order_ids": zod.array(zod.int().gt(cancelRequestOrderIdsItemExclusiveMin).max(cancelRequestOrderIdsItemMax)).min(1).max(cancelRequestOrderIdsMax)
 });
 
 export type CancelRequest = zod.input<typeof CancelRequest>;

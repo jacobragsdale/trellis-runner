@@ -9,18 +9,22 @@ import * as zod from 'zod';
 
 export const listSweepsParamsModelIdOneMax = 64;
 
+export const listSweepsParamsBaseRunIdOneExclusiveMin = 0;
+export const listSweepsParamsBaseRunIdOneMax = 9007199254740991;
+
 export const listSweepsParamsLimitDefault = 50;
 export const listSweepsParamsLimitMax = 500;
 
 export const listSweepsParamsOffsetDefault = 0;
 export const listSweepsParamsOffsetMin = 0;
+export const listSweepsParamsOffsetMax = 9007199254740991;
 
 
 export const ListSweepsParams = zod.object({
   "model_id": zod.union([zod.string().min(1).max(listSweepsParamsModelIdOneMax),zod.null()]).exactOptional(),
-  "base_run_id": zod.union([zod.int(),zod.null()]).exactOptional(),
+  "base_run_id": zod.union([zod.int().gt(listSweepsParamsBaseRunIdOneExclusiveMin).max(listSweepsParamsBaseRunIdOneMax),zod.null()]).exactOptional(),
   "limit": zod.int().min(1).max(listSweepsParamsLimitMax).default(listSweepsParamsLimitDefault).describe('The most items to return.'),
-  "offset": zod.int().min(listSweepsParamsOffsetMin).default(listSweepsParamsOffsetDefault).describe('How many matching items to skip.')
+  "offset": zod.int().min(listSweepsParamsOffsetMin).max(listSweepsParamsOffsetMax).default(listSweepsParamsOffsetDefault).describe('How many matching items to skip.')
 })
 
 export type ListSweepsParams = zod.input<typeof ListSweepsParams>;

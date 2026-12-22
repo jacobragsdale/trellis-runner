@@ -320,8 +320,8 @@ def listed(db: Database, filters: Mapping[str, object], *, search: str | None, s
     clauses, values = [f"{column} = :{column.replace('.', '_')}" for column in filters], {column.replace(".", "_"): value for column, value in filters.items()}
     if search is not None:
         columns = ("orders.portfolio_id", "orders.proposal_id", "orders.bond_id", "COALESCE(orders.issuer_name, '')")
-        clauses.append("(" + " OR ".join(f"instr(lower({column}), :search) > 0" for column in columns) + ")")
-        values["search"] = search.lower()
+        clauses.append("(" + " OR ".join(f"instr(casefold({column}), :search) > 0" for column in columns) + ")")
+        values["search"] = search.casefold()
     source = "FROM orders JOIN runs ON runs.id = orders.run_id"
     matching = f"{source} WHERE {' AND '.join(clauses)}" if clauses else source
     with db.read() as connection:

@@ -10,9 +10,9 @@ import {
   Button,
   Num,
   OctagonXIcon,
-  Progress,
   RefreshCwIcon,
   RelativeTime,
+  Spinner,
   TriangleAlertIcon,
 } from "@basis/ui";
 import type { ReactElement } from "react";
@@ -159,16 +159,20 @@ function RunProgress({
   return (
     <Alert variant="info">
       <AlertTitle>
-        {run.status === "Queued" ? (
-          <>{run.code} is waiting its turn. The studio solves one run at a time.</>
-        ) : (
-          <>
-            Solving <Num value={run.portfolio_count} /> {plural(noun, run.portfolio_count)}
-          </>
-        )}
+        <span className="flex items-center gap-2">
+          <Spinner aria-hidden="true" />
+          <span>
+            {run.status === "Queued" ? (
+              <>{run.code} is waiting its turn. The studio solves one run at a time.</>
+            ) : (
+              <>
+                Solving <Num value={run.portfolio_count} /> {plural(noun, run.portfolio_count)}
+              </>
+            )}
+          </span>
+        </span>
       </AlertTitle>
       <AlertDescription>
-        <Progress aria-label={`${run.code} is ${run.status.toLowerCase()}`} value={null} />
         <span className="text-xs">
           {run.label}, asked for <RelativeTime value={run.created_at} />. This page fills in by
           itself.

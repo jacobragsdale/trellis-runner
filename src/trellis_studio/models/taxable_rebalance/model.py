@@ -15,7 +15,7 @@ import trellis
 from pydantic import Field
 from trellis import Output, Table
 
-from trellis_studio.compliance import Check
+from trellis_studio.compliance import Check, told_apart
 from trellis_studio.datasets import trades
 from trellis_studio.datasets.benchmarks import BENCHMARK_SECTORS, BENCHMARKS
 from trellis_studio.datasets.taxables import TAXABLE_UNIVERSE
@@ -182,11 +182,17 @@ def _decision(account: Account, bonds: Bonds, params: Params, limits: Limits, *,
     cleared = (chosen.sold > 0) & (face <= 0)
     kept = traded[(traded > 0) & ~cleared]
     smallest = float(min(kept.min() if len(kept) else params.min_trade_usd, left.min() if len(left) else math.inf))
+    was_inside = all(actual <= limit for _, actual, limit in limits.measured(bonds, account.face, before, total))
+    least = params.min_improvement_bps / 1e4
+    if not was_inside:
+        # an account already outside a limit is brought back whatever it costs
+        least = min(least, improvement)
     checks = [
         *(RULES.check(*found) for found in limits.measured(bonds, face, after, total)),
         RULES.check("dts_floor", after.dts / max(account.benchmark.dts, 1e-9), params.min_dts_ratio),
         RULES.check("turnover", sold / total, params.max_turnover_pct),
         RULES.check("cash", cash / total, params.max_cash_pct),
+        RULES.check("worth_it", improvement, least),
         RULES.check("no_dust", smallest, float(params.min_trade_usd)),
     ]
     proposals, place = trade_frame(account.portfolio_id, bonds, chosen, LOT)
@@ -210,11 +216,10 @@ def _decision(account: Account, bonds: Bonds, params: Params, limits: Limits, *,
         dts_ratio=after.dts / max(account.benchmark.dts, 1e-9),
         trades=float(len(place)),
     )
-    reasons = RULES.reasons(checks)
-    # an account already outside a limit is brought back whatever it costs
-    was_inside = all(actual <= limit for _, actual, limit in limits.measured(bonds, account.face, before, total))
-    if was_inside and improvement < params.min_improvement_bps / 1e4:
-        reasons.append(f"the rebalance adds {improvement * 1e4:.1f} bp after costs, under the {params.min_improvement_bps:.1f} bp that makes it worth trading")
+    reasons = RULES.reasons(check for check in checks if check[0] != "worth_it")
+    if "worth_it" in RULES.failed(checks):
+        adds, enough = told_apart(improvement, least, "bp")
+        reasons.append(f"the rebalance adds {adds} after costs, under the {enough} that makes it worth trading")
     owned_bonds = np.flatnonzero((account.face > 0) | (face > 0))
     return Results(
         proposals=proposals,
