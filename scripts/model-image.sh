@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p target
 stage=$(mktemp -d "$PWD/target/model.XXXXXX")
 cleanup_image_context() {
-  rm -rf -- "${stage:?}"
+  rm -r -- "${stage:?}"
 }
 trap cleanup_image_context EXIT
 for repo in ../fi-core ../trellis ../trellis-studio; do

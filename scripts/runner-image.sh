@@ -5,7 +5,7 @@ CARGO_BUILD_JOBS=3 cargo build --release --locked
 mkdir -p target/ui
 stage=$(mktemp -d "$PWD/target/runner.XXXXXX")
 cleanup_image_context() {
-  rm -rf -- "${stage:?}"
+  rm -r -- "${stage:?}"
 }
 trap cleanup_image_context EXIT
 cp target/release/trellis-runner "$stage/"
