@@ -1,0 +1,12 @@
+# PORT: @basis/ui is the tarball that `basis-ui` packs to ../../basis-ui-dist, named in package.json. Give its version there
+# once it is on the internal npm registry, and that registry in .npmrc.
+
+# The client generator brings an older TypeScript, so keep the app's.
+overrides:
+  typescript: 7.0.2
+
+# orval bundles its mutator with esbuild, whose install script only checks the platform binary pnpm installs anyway; msw's
+# copies its service worker, which the preset serves itself.
+allowBuilds:
+  esbuild: false
+  msw: false

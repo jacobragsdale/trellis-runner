@@ -1,0 +1,1281 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "list_proposals",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/runs/13/proposals",
+    "query": {
+      "limit": ["50"],
+      "offset": ["0"],
+      "order_state": ["all"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "total_count": 52,
+      "filtered_count": 52,
+      "limit": 50,
+      "offset": 0,
+      "items": [
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:C-15:S",
+          "bond_id": "C-15",
+          "issuer_name": "Fincher Machinery",
+          "side": "Sell",
+          "face_usd": 1000000,
+          "limit_price": 97.2412,
+          "net_money_usd": 987561.91866,
+          "cost_usd": 2968.08134,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.057254,
+            "weight_change": -0.002282556109858331
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": 1,
+          "ordered_face_usd": 1000000,
+          "order_status": "Active"
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:T-06:S",
+          "bond_id": "T-06",
+          "issuer_name": "US Treasury Bond",
+          "side": "Sell",
+          "face_usd": 50100000,
+          "limit_price": 101.4836,
+          "net_money_usd": 51068757.304314,
+          "cost_usd": 15206.695686000001,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.050166999999999996,
+            "weight_change": -0.11771679216579307
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:A-02:B",
+          "bond_id": "A-02",
+          "issuer_name": "Federal Farm Lending Bank",
+          "side": "Buy",
+          "face_usd": 1600000,
+          "limit_price": 100.4998,
+          "net_money_usd": 1627196.242944,
+          "cost_usd": 572.2429440000001,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0001,
+            "expected_return": 0.041262,
+            "weight_change": 0.003748357495120994
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:C-05:B",
+          "bond_id": "C-05",
+          "issuer_name": "Humongous Insurance",
+          "side": "Buy",
+          "face_usd": 10700000,
+          "limit_price": 97.8957,
+          "net_money_usd": 10697399.759615999,
+          "cost_usd": 16231.759616,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.002,
+            "expected_return": 0.052788,
+            "weight_change": 0.024613454694782887
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:C-13:B",
+          "bond_id": "C-13",
+          "issuer_name": "Tailspin Aerospace",
+          "side": "Buy",
+          "face_usd": 13000000,
+          "limit_price": 97.912,
+          "net_money_usd": 12799415.81334,
+          "cost_usd": 13655.813339999999,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0025,
+            "expected_return": 0.056588,
+            "weight_change": 0.029463231408621907
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:C-18:B",
+          "bond_id": "C-18",
+          "issuer_name": "Northwind Energy",
+          "side": "Buy",
+          "face_usd": 10000000,
+          "limit_price": 98.3793,
+          "net_money_usd": 9942927.279299999,
+          "cost_usd": 15627.2793,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0018,
+            "expected_return": 0.054650000000000004,
+            "weight_change": 0.022876257427232503
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:C-22:B",
+          "bond_id": "C-22",
+          "issuer_name": "City Power & Light",
+          "side": "Buy",
+          "face_usd": 1200000,
+          "limit_price": 99.3979,
+          "net_money_usd": 1212214.579668,
+          "cost_usd": 1906.579668,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.002,
+            "expected_return": 0.053586,
+            "weight_change": 0.0027890078243066013
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:C-32:B",
+          "bond_id": "C-32",
+          "issuer_name": "Munson Foods",
+          "side": "Buy",
+          "face_usd": 4200000,
+          "limit_price": 98.8005,
+          "net_money_usd": 4220180.614692,
+          "cost_usd": 4472.614692,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0024,
+            "expected_return": 0.061075,
+            "weight_change": 0.0097145871935011
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:T-07:B",
+          "bond_id": "T-07",
+          "issuer_name": "US Treasury Bond",
+          "side": "Buy",
+          "face_usd": 18300000,
+          "limit_price": 102.9899,
+          "net_money_usd": 18994916.362842,
+          "cost_usd": 6744.862842,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.050649,
+            "weight_change": 0.04375593558232748
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:T-08:B",
+          "bond_id": "T-08",
+          "issuer_name": "US Treasury Bond",
+          "side": "Buy",
+          "face_usd": 6300000,
+          "limit_price": 102.8611,
+          "net_money_usd": 6531124.580568,
+          "cost_usd": 3096.0805680000003,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.045138,
+            "weight_change": 0.015043049012149371
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:T-01:S",
+          "bond_id": "T-01",
+          "issuer_name": "US Treasury Note",
+          "side": "Sell",
+          "face_usd": 14000000,
+          "limit_price": 100.0586,
+          "net_money_usd": 14028502.528319998,
+          "cost_usd": 2017.47168,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.035043,
+            "weight_change": -0.07311473567149551
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:T-09:S",
+          "bond_id": "T-09",
+          "issuer_name": "US Treasury Bond",
+          "side": "Sell",
+          "face_usd": 11300000,
+          "limit_price": 78.5884,
+          "net_money_usd": 8948293.678415999,
+          "cost_usd": 3340.321584,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.046955,
+            "weight_change": -0.04664804681066504
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:C-16:B",
+          "bond_id": "C-16",
+          "issuer_name": "Trey Rail Holdings",
+          "side": "Buy",
+          "face_usd": 2500000,
+          "limit_price": 98.9581,
+          "net_money_usd": 2486326.7668500002,
+          "cost_usd": 3226.766849999999,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0015,
+            "expected_return": 0.055792,
+            "weight_change": 0.012939734246905357
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:C-19:B",
+          "bond_id": "C-19",
+          "issuer_name": "Coho Midstream",
+          "side": "Buy",
+          "face_usd": 3100000,
+          "limit_price": 100.8238,
+          "net_money_usd": 3175757.466688,
+          "cost_usd": 2473.466687999999,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0022,
+            "expected_return": 0.056838,
+            "weight_change": 0.01653636649750587
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:C-31:B",
+          "bond_id": "C-31",
+          "issuer_name": "Adventure Works Retail",
+          "side": "Buy",
+          "face_usd": 2800000,
+          "limit_price": 100.6365,
+          "net_money_usd": 2846943.0706920004,
+          "cost_usd": 3515.070692,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0016,
+            "expected_return": 0.05443099999999999,
+            "weight_change": 0.014817447009870564
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:C-41:B",
+          "bond_id": "C-41",
+          "issuer_name": "Liberty Drilling",
+          "side": "Buy",
+          "face_usd": 4000000,
+          "limit_price": 101.7429,
+          "net_money_usd": 4175317.2068000003,
+          "cost_usd": 14477.2068,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0035,
+            "expected_return": 0.06086300000000001,
+            "weight_change": 0.021682640185209493
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:P-04:B",
+          "bond_id": "P-04",
+          "issuer_name": "Agency Pool 30Y 5.5s",
+          "side": "Buy",
+          "face_usd": 7600000,
+          "limit_price": 105.3247,
+          "net_money_usd": 8004676.476556,
+          "cost_usd": 3624.476556,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0001,
+            "expected_return": 0.045628,
+            "weight_change": 0.04169444910622633
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "proposal_id": "ENDOWMENT:T-06:B",
+          "bond_id": "T-06",
+          "issuer_name": "US Treasury Bond",
+          "side": "Buy",
+          "face_usd": 9100000,
+          "limit_price": 101.5444,
+          "net_money_usd": 9281486.094426,
+          "cost_usd": 2762.094426,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.050166999999999996,
+            "weight_change": 0.04835255233795765
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:T-02:S",
+          "bond_id": "T-02",
+          "issuer_name": "US Treasury Note",
+          "side": "Sell",
+          "face_usd": 17300000,
+          "limit_price": 100.0536,
+          "net_money_usd": 17434695.961702,
+          "cost_usd": 2666.038298,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.035974,
+            "weight_change": -0.017422361816879436
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:T-05:S",
+          "bond_id": "T-05",
+          "issuer_name": "US Treasury Note",
+          "side": "Sell",
+          "face_usd": 74100000,
+          "limit_price": 100.2131,
+          "net_money_usd": 74777565.653154,
+          "cost_usd": 17677.596846,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.046798,
+            "weight_change": -0.0747309019611458
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:T-09:S",
+          "bond_id": "T-09",
+          "issuer_name": "US Treasury Bond",
+          "side": "Sell",
+          "face_usd": 34900000,
+          "limit_price": 78.5884,
+          "net_money_usd": 27636765.431567993,
+          "cost_usd": 10316.568432,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.046955,
+            "weight_change": -0.027623299085316615
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:A-02:B",
+          "bond_id": "A-02",
+          "issuer_name": "Federal Farm Lending Bank",
+          "side": "Buy",
+          "face_usd": 6200000,
+          "limit_price": 100.4998,
+          "net_money_usd": 6305385.441408,
+          "cost_usd": 2217.441408,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0001,
+            "expected_return": 0.041262,
+            "weight_change": 0.006297745810895956
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-01:B",
+          "bond_id": "C-01",
+          "issuer_name": "Woodgrove Bank",
+          "side": "Buy",
+          "face_usd": 3300000,
+          "limit_price": 101.1445,
+          "net_money_usd": 3353113.671699,
+          "cost_usd": 4669.6716989999995,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0008,
+            "expected_return": 0.043780000000000006,
+            "weight_change": 0.0033455635601049656
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-03:B",
+          "bond_id": "C-03",
+          "issuer_name": "Contoso Capital Markets",
+          "side": "Buy",
+          "face_usd": 12100000,
+          "limit_price": 101.728,
+          "net_money_usd": 12425252.499627002,
+          "cost_usd": 13193.499627,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0012,
+            "expected_return": 0.045998,
+            "weight_change": 0.012401381745154729
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-07:B",
+          "bond_id": "C-07",
+          "issuer_name": "Litware Software",
+          "side": "Buy",
+          "face_usd": 7600000,
+          "limit_price": 100.4225,
+          "net_money_usd": 7663269.733316,
+          "cost_usd": 10753.733316,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0005,
+            "expected_return": 0.044219999999999995,
+            "weight_change": 0.007645933058077188
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-09:B",
+          "bond_id": "C-09",
+          "issuer_name": "Relecloud Networks",
+          "side": "Buy",
+          "face_usd": 7900000,
+          "limit_price": 101.0272,
+          "net_money_usd": 8126510.944929,
+          "cost_usd": 9971.944929,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.001,
+            "expected_return": 0.048951999999999996,
+            "weight_change": 0.008109556890475336
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-10:B",
+          "bond_id": "C-10",
+          "issuer_name": "Proseware Semiconductor",
+          "side": "Buy",
+          "face_usd": 11000000,
+          "limit_price": 101.022,
+          "net_money_usd": 11223519.721920002,
+          "cost_usd": 9459.721919999998,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0018,
+            "expected_return": 0.053344,
+            "weight_change": 0.011204413302665564
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-12:B",
+          "bond_id": "C-12",
+          "issuer_name": "Tailspin Aerospace",
+          "side": "Buy",
+          "face_usd": 4500000,
+          "limit_price": 100.1608,
+          "net_money_usd": 4570687.89783,
+          "cost_usd": 5752.897830000001,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0012,
+            "expected_return": 0.050735999999999996,
+            "weight_change": 0.004561008095177271
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-17:B",
+          "bond_id": "C-17",
+          "issuer_name": "Northwind Energy",
+          "side": "Buy",
+          "face_usd": 5800000,
+          "limit_price": 100.3118,
+          "net_money_usd": 5843316.876832,
+          "cost_usd": 9154.876832000002,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0006,
+            "expected_return": 0.045088,
+            "weight_change": 0.005829143265035672
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-19:B",
+          "bond_id": "C-19",
+          "issuer_name": "Coho Midstream",
+          "side": "Buy",
+          "face_usd": 10900000,
+          "limit_price": 100.8238,
+          "net_money_usd": 11166373.028032,
+          "cost_usd": 8697.028031999997,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0022,
+            "expected_return": 0.056838,
+            "weight_change": 0.01114807780600713
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-29:B",
+          "bond_id": "C-29",
+          "issuer_name": "Fourth Coffee",
+          "side": "Buy",
+          "face_usd": 5400000,
+          "limit_price": 100.3637,
+          "net_money_usd": 5467701.284568,
+          "cost_usd": 8949.284568000001,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0006,
+            "expected_return": 0.044863999999999994,
+            "weight_change": 0.005454056204867127
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-31:B",
+          "bond_id": "C-31",
+          "issuer_name": "Adventure Works Retail",
+          "side": "Buy",
+          "face_usd": 4300000,
+          "limit_price": 100.6365,
+          "net_money_usd": 4372091.144277001,
+          "cost_usd": 5398.144276999999,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0016,
+            "expected_return": 0.05443099999999999,
+            "weight_change": 0.004362936629361409
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-39:B",
+          "bond_id": "C-39",
+          "issuer_name": "Graphic Outdoor Media",
+          "side": "Buy",
+          "face_usd": 4000000,
+          "limit_price": 99.6672,
+          "net_money_usd": 4047889.9222399998,
+          "cost_usd": 9449.922239999998,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.006,
+            "expected_return": 0.059554,
+            "weight_change": 0.0040349660032153135
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-40:B",
+          "bond_id": "C-40",
+          "issuer_name": "First Up Staffing",
+          "side": "Buy",
+          "face_usd": 5100000,
+          "limit_price": 102.0704,
+          "net_money_usd": 5240778.90621,
+          "cost_usd": 14094.906210000003,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0045,
+            "expected_return": 0.05720299999999999,
+            "weight_change": 0.005222187837271181
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-41:B",
+          "bond_id": "C-41",
+          "issuer_name": "Liberty Drilling",
+          "side": "Buy",
+          "face_usd": 4000000,
+          "limit_price": 101.7429,
+          "net_money_usd": 4175317.2068000003,
+          "cost_usd": 14477.2068,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0035,
+            "expected_return": 0.06086300000000001,
+            "weight_change": 0.004157260710774063
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-42:B",
+          "bond_id": "C-42",
+          "issuer_name": "Best For You Clinics",
+          "side": "Buy",
+          "face_usd": 4000000,
+          "limit_price": 99.9368,
+          "net_money_usd": 4111072.9736,
+          "cost_usd": 11272.9736,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.005,
+            "expected_return": 0.06088500000000001,
+            "weight_change": 0.00409627321935751
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-43:B",
+          "bond_id": "C-43",
+          "issuer_name": "Phone Company Towers",
+          "side": "Buy",
+          "face_usd": 8500000,
+          "limit_price": 101.5157,
+          "net_money_usd": 8680684.196124999,
+          "cost_usd": 31509.196125,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.003,
+            "expected_return": 0.059051,
+            "weight_change": 0.008641734699750351
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:C-44:B",
+          "bond_id": "C-44",
+          "issuer_name": "Boulder Solar Yield",
+          "side": "Buy",
+          "face_usd": 7000000,
+          "limit_price": 101.4855,
+          "net_money_usd": 7103983.964,
+          "cost_usd": 19983.963999999996,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.004,
+            "expected_return": 0.05690699999999999,
+            "weight_change": 0.007077906113939363
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:P-04:B",
+          "bond_id": "P-04",
+          "issuer_name": "Agency Pool 30Y 5.5s",
+          "side": "Buy",
+          "face_usd": 6400000,
+          "limit_price": 105.3247,
+          "net_money_usd": 6740780.190784,
+          "cost_usd": 3052.190784,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0001,
+            "expected_return": 0.045628,
+            "weight_change": 0.00673193198832022
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:T-04:B",
+          "bond_id": "T-04",
+          "issuer_name": "US Treasury Note",
+          "side": "Buy",
+          "face_usd": 10800000,
+          "limit_price": 100.6685,
+          "net_money_usd": 10889481.476736,
+          "cost_usd": 2217.476736,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.043666,
+            "weight_change": 0.010877898423160915
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "proposal_id": "CORE-PLUS:T-08:B",
+          "bond_id": "T-08",
+          "issuer_name": "US Treasury Bond",
+          "side": "Buy",
+          "face_usd": 28300000,
+          "limit_price": 102.8611,
+          "net_money_usd": 29338226.290488,
+          "cost_usd": 13907.790488,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.045138,
+            "weight_change": 0.02929909277219864
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:T-01:S",
+          "bond_id": "T-01",
+          "issuer_name": "US Treasury Note",
+          "side": "Sell",
+          "face_usd": 29300000,
+          "limit_price": 100.0586,
+          "net_money_usd": 29359651.719984,
+          "cost_usd": 4222.280016,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.035043,
+            "weight_change": -0.10644039081451442
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:T-03:S",
+          "bond_id": "T-03",
+          "issuer_name": "US Treasury Note",
+          "side": "Sell",
+          "face_usd": 3700000,
+          "limit_price": 100.073,
+          "net_money_usd": 3708250.3939400003,
+          "cost_usd": 666.6060600000001,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.039849,
+            "weight_change": -0.013444362790093584
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:A-01:B",
+          "bond_id": "A-01",
+          "issuer_name": "Federal Farm Lending Bank",
+          "side": "Buy",
+          "face_usd": 15900000,
+          "limit_price": 100.26,
+          "net_money_usd": 16002550.974597003,
+          "cost_usd": 5242.974597,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0001,
+            "expected_return": 0.036952000000000006,
+            "weight_change": 0.05798825166938663
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:A-02:B",
+          "bond_id": "A-02",
+          "issuer_name": "Federal Farm Lending Bank",
+          "side": "Buy",
+          "face_usd": 6200000,
+          "limit_price": 100.4998,
+          "net_money_usd": 6305385.441408,
+          "cost_usd": 2217.441408,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0001,
+            "expected_return": 0.041262,
+            "weight_change": 0.02284819997829787
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:C-01:B",
+          "bond_id": "C-01",
+          "issuer_name": "Woodgrove Bank",
+          "side": "Buy",
+          "face_usd": 5700000,
+          "limit_price": 101.1445,
+          "net_money_usd": 5791741.796571,
+          "cost_usd": 8065.796571,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0008,
+            "expected_return": 0.043780000000000006,
+            "weight_change": 0.020965106095487525
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:C-03:B",
+          "bond_id": "C-03",
+          "issuer_name": "Contoso Capital Markets",
+          "side": "Buy",
+          "face_usd": 1900000,
+          "limit_price": 101.728,
+          "net_money_usd": 1951072.7065530003,
+          "cost_usd": 2071.706553,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0012,
+            "expected_return": 0.045998,
+            "weight_change": 0.007064886197845675
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:C-12:B",
+          "bond_id": "C-12",
+          "issuer_name": "Tailspin Aerospace",
+          "side": "Buy",
+          "face_usd": 4500000,
+          "limit_price": 100.1608,
+          "net_money_usd": 4570687.89783,
+          "cost_usd": 5752.897830000001,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0012,
+            "expected_return": 0.050735999999999996,
+            "weight_change": 0.01654732156400261
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:C-17:B",
+          "bond_id": "C-17",
+          "issuer_name": "Northwind Energy",
+          "side": "Buy",
+          "face_usd": 2200000,
+          "limit_price": 100.3118,
+          "net_money_usd": 2216430.539488,
+          "cost_usd": 3472.5394880000003,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0006,
+            "expected_return": 0.045088,
+            "weight_change": 0.008021697490464176
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "proposal_id": "SHORT-DUR:C-29:B",
+          "bond_id": "C-29",
+          "issuer_name": "Fourth Coffee",
+          "side": "Buy",
+          "face_usd": 1600000,
+          "limit_price": 100.3637,
+          "net_money_usd": 1620059.6398719999,
+          "cost_usd": 2651.639872,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0006,
+            "expected_return": 0.044863999999999994,
+            "weight_change": 0.005862902818154109
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        }
+      ],
+      "buy_face_usd": 295000000,
+      "sell_face_usd": 235700000,
+      "gross_face_usd": 530700000,
+      "est_cost_usd": 392617.48980599997,
+      "est_net_usd": -72914532.73980601
+    }
+  }
+}

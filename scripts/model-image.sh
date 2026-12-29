@@ -8,16 +8,16 @@ cleanup_image_context() {
   rm -r -- "${stage:?}"
 }
 trap cleanup_image_context EXIT
-for repo in ../fi-core ../trellis ../trellis-studio; do
+for repo in ../fi-core ../trellis worker examples; do
   uv build "$repo" --wheel --out-dir "$stage/wheels"
 done
-uv export --project ../trellis-studio --frozen --no-dev --no-emit-local --no-hashes --output-file "$stage/deps.txt" >/dev/null
+uv export --frozen --no-dev --no-emit-local --no-hashes --output-file "$stage/deps.txt" >/dev/null
 uv pip install --python 3.14 --target "$stage/site" --no-deps -r "$stage/deps.txt" "$stage"/wheels/*.whl
 cat > "$stage/Dockerfile" <<'DOCKER'
 FROM python:3.14-slim-trixie
 COPY site /opt/model
 ENV PYTHONPATH=/opt/model PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 USER 10001
-ENTRYPOINT ["python","-m","trellis_studio.worker"]
+ENTRYPOINT ["python","-m","trellis_worker"]
 DOCKER
 docker build -t "${1:-trellis-model:demo}" "$stage"

@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 import signal
 import statistics
 import subprocess
@@ -43,7 +44,16 @@ assert run["model_id"] == "muni_ladder" and run["portfolio_count"] == 1000
 (snapshots,) = list(
     Path(os.environ["RUNNER_ROOT"]).glob("*/local/snapshots/" + run["snapshot_id"])
 )
-(work / "snapshots").symlink_to(snapshots.parent.resolve(), target_is_directory=True)
+# Studio checks the original Python module path when opening a run. Adapt
+# only that name in the benchmark copy. Keep all input and result bytes intact.
+legacy = work / "snapshots" / run["snapshot_id"]
+shutil.copytree(snapshots, legacy)
+manifest = legacy / "run.json"
+metadata = json.loads(manifest.read_bytes())
+if metadata["model"]["module"] == "trellis_examples.models.muni_ladder.model":
+    metadata["model"]["module"] = "trellis_studio.models.muni_ladder.model"
+    manifest.write_text(json.dumps(metadata))
+
 
 
 def sample(pid):

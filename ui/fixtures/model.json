@@ -1,0 +1,4373 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "get_model",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/models/inst_allocator"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "summary": {
+        "model_id": "inst_allocator",
+        "title": "Institutional — Core Plus Multi-Account Allocator",
+        "short_title": "Core Plus Allocator",
+        "mandate": "institutional",
+        "direction": "mixed",
+        "summary": "Shares scarce dealer offers among institutional accounts in priority waves, while each one tracks its own benchmark.",
+        "description": "Allocates scarce dealer offers across institutional accounts in priority waves, tracking each one's benchmark",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Institutional", "Core Plus", "Scarce inventory", "Waves"],
+        "uses_plan": true,
+        "uses_state": true,
+        "portfolio_noun": "account",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Priority waves",
+            "description": "The pension plan first, the endowment and Core Plus together, then the short sleeve.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "pooled",
+            "label": "One pool, pro rata",
+            "description": "Every account shares every offer in proportion to what it asks for.",
+            "params": {
+              "allocation_policy": "pooled"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "last_first",
+            "label": "Last goes first",
+            "description": "One account at a time, in the reverse order, to show what going first is worth.",
+            "params": {
+              "allocation_policy": "sequential",
+              "line_up": "reversed"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "scarce",
+            "label": "A thin market",
+            "description": "Counts on a quarter of each offer and holds accounts close to their credit risk, which those who come late cannot reach.",
+            "params": {
+              "offer_share": 0.25,
+              "min_dts_ratio": 0.85
+            },
+            "expects_rejections": true
+          }
+        ],
+        "datasets": [
+          "accounts",
+          "proposals",
+          "inventory_fills",
+          "offers",
+          "krd_profile",
+          "sector_allocation",
+          "compliance"
+        ],
+        "has_fixture": true
+      },
+      "view_spec": {
+        "spec_version": 1,
+        "model_id": "inst_allocator",
+        "title": "Institutional — Core Plus Multi-Account Allocator",
+        "short_title": "Core Plus Allocator",
+        "mandate": "institutional",
+        "direction": "mixed",
+        "summary": "Shares scarce dealer offers among institutional accounts in priority waves, while each one tracks its own benchmark.",
+        "methodology": "The run's plan puts accounts in waves. A wave sees only what earlier waves left, held in a state that no solve can change. Accounts in one wave are solved together: each asks for what it would buy with the offers to itself, a bond asked too much of is split in proportion to the asks, and each is solved again within its share. Every account buys and sells whole lots for yield and roll-down net of cost, and pays a charge for its gaps to its benchmark's key-rate durations and credit risk.",
+        "tags": ["Institutional", "Core Plus", "Scarce inventory", "Waves"],
+        "uses_plan": true,
+        "uses_state": true,
+        "recommended_workers": 1,
+        "portfolio_noun": "account",
+        "presets": [
+          {
+            "id": "default",
+            "label": "Priority waves",
+            "description": "The pension plan first, the endowment and Core Plus together, then the short sleeve.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "pooled",
+            "label": "One pool, pro rata",
+            "description": "Every account shares every offer in proportion to what it asks for.",
+            "params": {
+              "allocation_policy": "pooled"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "last_first",
+            "label": "Last goes first",
+            "description": "One account at a time, in the reverse order, to show what going first is worth.",
+            "params": {
+              "allocation_policy": "sequential",
+              "line_up": "reversed"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "scarce",
+            "label": "A thin market",
+            "description": "Counts on a quarter of each offer and holds accounts close to their credit risk, which those who come late cannot reach.",
+            "params": {
+              "offer_share": 0.25,
+              "min_dts_ratio": 0.85
+            },
+            "expects_rejections": true
+          }
+        ],
+        "params_ui": [
+          {
+            "id": "allocation",
+            "title": "Allocation",
+            "description": "",
+            "fields": [
+              {
+                "name": "allocation_policy",
+                "label": "Who shares",
+                "control": "select",
+                "help": "Who shares. “Waves by priority” solves accounts of equal priority together; “One at a time” lets every account buy alone, one after another; “One pool, pro rata” puts all of them in one wave, pro rata.",
+                "default": "waves",
+                "unit": null,
+                "min": null,
+                "max": null,
+                "step": null,
+                "format": null,
+                "options": [
+                  {
+                    "value": "waves",
+                    "label": "Waves by priority"
+                  },
+                  {
+                    "value": "sequential",
+                    "label": "One at a time"
+                  },
+                  {
+                    "value": "pooled",
+                    "label": "One pool, pro rata"
+                  }
+                ],
+                "sweepable": true,
+                "default_sweep_values": ["waves", "sequential", "pooled"]
+              },
+              {
+                "name": "line_up",
+                "label": "Who goes first",
+                "control": "select",
+                "help": "Who goes first: the assigned priorities, those priorities rotated a place each day so no account is always last, or the reverse order.",
+                "default": "assigned",
+                "unit": null,
+                "min": null,
+                "max": null,
+                "step": null,
+                "format": null,
+                "options": [
+                  {
+                    "value": "assigned",
+                    "label": "Assigned priority"
+                  },
+                  {
+                    "value": "rotating",
+                    "label": "Rotates daily"
+                  },
+                  {
+                    "value": "reversed",
+                    "label": "Reversed"
+                  }
+                ],
+                "sweepable": true,
+                "default_sweep_values": ["assigned", "rotating", "reversed"]
+              },
+              {
+                "name": "offer_share",
+                "label": "Share of offers to count on",
+                "control": "slider",
+                "help": "The share of each dealer offer these accounts can count on.",
+                "default": 1.0,
+                "unit": "%",
+                "min": 0.05,
+                "max": 1.0,
+                "step": 0.05,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.2, 0.4, 0.6, 0.8, 1.0]
+              }
+            ],
+            "collapsed": false
+          },
+          {
+            "id": "fit",
+            "title": "Benchmark fit",
+            "description": "",
+            "fields": [
+              {
+                "name": "krd_penalty_bps",
+                "label": "Charge for a key-rate gap",
+                "control": "slider",
+                "help": "The yearly return given up to close a year of gap to the benchmark at one key rate.",
+                "default": 25.0,
+                "unit": null,
+                "min": 0.0,
+                "max": 200.0,
+                "step": 1.0,
+                "format": {
+                  "kind": "number",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [5.0, 15.0, 25.0, 60.0, 120.0]
+              },
+              {
+                "name": "dts_penalty_bps",
+                "label": "Charge for a credit risk gap",
+                "control": "slider",
+                "help": "The yearly return given up to close a gap of 100 basis-point-years to the benchmark's credit risk.",
+                "default": 6.0,
+                "unit": null,
+                "min": 0.0,
+                "max": 100.0,
+                "step": 1.0,
+                "format": {
+                  "kind": "number",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.0, 3.0, 6.0, 15.0]
+              },
+              {
+                "name": "duration_band",
+                "label": "Duration band",
+                "control": "slider",
+                "help": "How far an account's duration may be from its benchmark's, in years.",
+                "default": 0.3,
+                "unit": "yrs",
+                "min": 0.05,
+                "max": 3.0,
+                "step": 0.05,
+                "format": {
+                  "kind": "years",
+                  "decimals": 2,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              },
+              {
+                "name": "max_dts_ratio",
+                "label": "Credit risk cap",
+                "control": "slider",
+                "help": "The most credit risk, duration times spread, as a multiple of the benchmark's.",
+                "default": 1.3,
+                "unit": null,
+                "min": 0.5,
+                "max": 3.0,
+                "step": 0.05,
+                "format": {
+                  "kind": "ratio",
+                  "decimals": 2,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [1.1, 1.3, 1.6]
+              },
+              {
+                "name": "min_dts_ratio",
+                "label": "Credit risk floor",
+                "control": "slider",
+                "help": "The least credit risk, as a multiple of the benchmark's.",
+                "default": 0.8,
+                "unit": null,
+                "min": 0.0,
+                "max": 1.0,
+                "step": 0.05,
+                "format": {
+                  "kind": "ratio",
+                  "decimals": 2,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              }
+            ],
+            "collapsed": false
+          },
+          {
+            "id": "limits",
+            "title": "Limits and trading",
+            "description": "",
+            "fields": [
+              {
+                "name": "max_issuer_pct",
+                "label": "Issuer cap",
+                "control": "slider",
+                "help": "The most of an account in one corporate issuer.",
+                "default": 0.05,
+                "unit": "%",
+                "min": 0.005,
+                "max": 0.5,
+                "step": 0.005,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 1,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              },
+              {
+                "name": "sector_band_pct",
+                "label": "Sector overweight",
+                "control": "slider",
+                "help": "How far a corporate sector may be over its benchmark weight.",
+                "default": 0.06,
+                "unit": "%",
+                "min": 0.0,
+                "max": 0.5,
+                "step": 0.01,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              },
+              {
+                "name": "max_turnover_pct",
+                "label": "Turnover cap",
+                "control": "slider",
+                "help": "The most of an account that may be sold.",
+                "default": 0.12,
+                "unit": "%",
+                "min": 0.01,
+                "max": 1.0,
+                "step": 0.01,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.04, 0.08, 0.12, 0.2]
+              },
+              {
+                "name": "max_cash_pct",
+                "label": "Most cash left",
+                "control": "slider",
+                "help": "The most of an account left in cash.",
+                "default": 0.01,
+                "unit": "%",
+                "min": 0.001,
+                "max": 0.2,
+                "step": 0.001,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 1,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              },
+              {
+                "name": "min_piece_usd",
+                "label": "Smallest trade",
+                "control": "slider",
+                "help": "The smallest trade, and the smallest position a sale may leave, in face.",
+                "default": 1000000,
+                "unit": "$",
+                "min": 100000.0,
+                "max": 25000000.0,
+                "step": 100000.0,
+                "format": {
+                  "kind": "currency",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              }
+            ],
+            "collapsed": false
+          }
+        ],
+        "kpis": [
+          {
+            "key": "bought_usd",
+            "label": "Bought from offers",
+            "format": {
+              "kind": "currency",
+              "decimals": 2,
+              "abbreviate": "millions",
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "neutral",
+            "source": "metrics",
+            "rollup": "sum",
+            "weight": null,
+            "reference": null,
+            "help": ""
+          },
+          {
+            "key": "fill_ratio",
+            "label": "Asks filled",
+            "format": {
+              "kind": "percent",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "up",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "asked_usd",
+            "reference": null,
+            "help": "Of what each account would buy with the offers to itself, the share it got."
+          },
+          {
+            "key": "contested_offers",
+            "label": "Offers split",
+            "format": {
+              "kind": "integer",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "neutral",
+            "source": "group_metrics",
+            "rollup": "sum",
+            "weight": null,
+            "reference": null,
+            "help": "Offers a shared wave asked more of than there was."
+          },
+          {
+            "key": "net_gain_bps",
+            "label": "Net return gained",
+            "format": {
+              "kind": "bps",
+              "decimals": 1,
+              "abbreviate": null,
+              "signed": true,
+              "change_in": "points"
+            },
+            "good": "up",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "account_usd",
+            "reference": null,
+            "help": ""
+          },
+          {
+            "key": "tracking_error",
+            "label": "Curve tracking error",
+            "format": {
+              "kind": "bps",
+              "decimals": 1,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "down",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "account_usd",
+            "reference": {
+              "source": "metric",
+              "label": "Before",
+              "value": null,
+              "key": "tracking_error_before",
+              "comparison": "was"
+            },
+            "help": ""
+          },
+          {
+            "key": "dts_ratio",
+            "label": "Credit risk ratio",
+            "format": {
+              "kind": "ratio",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "neutral",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "account_usd",
+            "reference": {
+              "source": "metric",
+              "label": "Before",
+              "value": null,
+              "key": "dts_ratio_before",
+              "comparison": "was"
+            },
+            "help": "Duration times spread, over the benchmark's."
+          }
+        ],
+        "datasets": [
+          {
+            "name": "accounts",
+            "title": "Accounts",
+            "grain": "one row per account",
+            "key": ["portfolio_id"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "mandate_name",
+                "label": "Mandate",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "benchmark_name",
+                "label": "Benchmark",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "wave",
+                "label": "Wave",
+                "dtype": "int",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "account_usd",
+                "label": "Account",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "asked_usd",
+                "label": "Asked",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "bought_usd",
+                "label": "Bought",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "sold_usd",
+                "label": "Sold",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "fill_ratio",
+                "label": "Fill ratio",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "turnover_pct",
+                "label": "Turnover",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "net_gain_bps",
+                "label": "Net gain",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "return_after",
+                "label": "Return after",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "tracking_error_before",
+                "label": "Tracking error before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "tracking_error",
+                "label": "Tracking error",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "dts_ratio_before",
+                "label": "DTS ratio before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "dts_ratio",
+                "label": "DTS ratio",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "duration_gap",
+                "label": "Duration gap",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "proposals",
+            "title": "Proposed trades",
+            "grain": "one row per bond traded for an account",
+            "key": ["portfolio_id", "proposal_id"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "issuer_name",
+                "label": "Issuer",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "sector",
+                "label": "Sector",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "sleeve",
+                "label": "Sleeve",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "rating",
+                "label": "Rating",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "naic",
+                "label": "NAIC",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "credit_status",
+                "label": "Credit status",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "coupon",
+                "label": "Coupon",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "maturity_date",
+                "label": "Maturity date",
+                "dtype": "date",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "ytm",
+                "label": "YTM",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "oas",
+                "label": "OAS",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "effective_duration",
+                "label": "Effective duration",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "dts",
+                "label": "DTS",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "proposal_id",
+                "label": "Proposal ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "Names the trade in every portfolio of the run."
+              },
+              {
+                "name": "side",
+                "label": "Side",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "bond_id",
+                "label": "Bond ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "face_usd",
+                "label": "Face",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "limit_price",
+                "label": "Limit price",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 3
+                },
+                "description": "The clean price the trade was sized at: the offer for a buy, and the bid for a sell."
+              },
+              {
+                "name": "net_money_usd",
+                "label": "Net money",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "The cash the trade pays, or raises, with accrued interest."
+              },
+              {
+                "name": "cost_usd",
+                "label": "Cost",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "What crossing the bid-ask spread costs, in the price already."
+              },
+              {
+                "name": "expected_return",
+                "label": "Expected return",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": "A year's yield and roll-down, less expected credit loss."
+              },
+              {
+                "name": "concession_bps",
+                "label": "Concession",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "weight_change",
+                "label": "Weight change",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "wave",
+                "label": "Wave",
+                "dtype": "int",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "mandate_name",
+                "label": "Mandate",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "inventory_fills",
+            "title": "Inventory by wave",
+            "grain": "one row per account and dealer offer",
+            "key": ["portfolio_id", "bond_id"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "bond_id",
+                "label": "Bond ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "wave",
+                "label": "Wave",
+                "dtype": "int",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "before_usd",
+                "label": "Before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "The face still offered when the account's wave began."
+              },
+              {
+                "name": "asked_usd",
+                "label": "Asked",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "What the account would buy with the whole offer to itself."
+              },
+              {
+                "name": "taken_usd",
+                "label": "Taken",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "after_usd",
+                "label": "After",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "The face left for the next wave."
+              },
+              {
+                "name": "mandate_name",
+                "label": "Mandate",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "issuer_name",
+                "label": "Issuer",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "sleeve",
+                "label": "Sleeve",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "offered_usd",
+                "label": "Offered",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "short_usd",
+                "label": "Short",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "What the account asked for and did not get."
+              }
+            ]
+          },
+          {
+            "name": "offers",
+            "title": "Dealer offers",
+            "grain": "one row per dealer offer, over the whole run",
+            "key": ["bond_id"],
+            "columns": [
+              {
+                "name": "bond_id",
+                "label": "Bond ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "issuer_name",
+                "label": "Issuer",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "sector",
+                "label": "Sector",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "sleeve",
+                "label": "Sleeve",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "rating",
+                "label": "Rating",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "oas",
+                "label": "OAS",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "concession_bps",
+                "label": "Concession",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "offered_usd",
+                "label": "Offered",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "asked_usd",
+                "label": "Asked",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "taken_usd",
+                "label": "Taken",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "left_usd",
+                "label": "Left",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "cover",
+                "label": "Cover",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": "What the accounts asked for, as a multiple of what was offered. Over 1, it was scarce."
+              }
+            ]
+          },
+          {
+            "name": "krd_profile",
+            "title": "Key-rate durations",
+            "grain": "one row per key rate of a portfolio",
+            "key": ["portfolio_id", "tenor"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "tenor",
+                "label": "Tenor",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "target",
+                "label": "Target",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "before",
+                "label": "Before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "after",
+                "label": "After",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "gap_before",
+                "label": "Gap before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "gap_after",
+                "label": "Gap after",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": "The exposure after the trades, less the target's."
+              }
+            ]
+          },
+          {
+            "name": "sector_allocation",
+            "title": "Sector weights",
+            "grain": "one row per sector of a portfolio",
+            "key": ["portfolio_id", "sector"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "sector",
+                "label": "Sector",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "target",
+                "label": "Target",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "before",
+                "label": "Before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "after",
+                "label": "After",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "active_before",
+                "label": "Active before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "active_after",
+                "label": "Active after",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": "The sector's weight after the trades, less the target's."
+              }
+            ]
+          },
+          {
+            "name": "compliance",
+            "title": "Rule checks",
+            "grain": "one row per rule checked for a portfolio",
+            "key": ["portfolio_id", "rule_id"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "rule_id",
+                "label": "Rule ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "rule",
+                "label": "Rule",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "category",
+                "label": "Category",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "status",
+                "label": "Status",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "actual",
+                "label": "Actual",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 4
+                },
+                "description": ""
+              },
+              {
+                "name": "limit",
+                "label": "Limit",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 4
+                },
+                "description": ""
+              },
+              {
+                "name": "unit",
+                "label": "Unit",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "headroom",
+                "label": "Headroom",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 4
+                },
+                "description": "How far inside its limit the portfolio is, in the rule's unit; negative when it is over."
+              },
+              {
+                "name": "detail",
+                "label": "Detail",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "id": "allocation",
+            "title": "Waves and inventory",
+            "description": "Who bought in which wave, and what each one left.",
+            "panels": [
+              {
+                "id": "waves",
+                "title": "Inventory by wave",
+                "subtitle": "Each wave starts from what the one before it left.",
+                "dataset": "inventory_fills",
+                "span": 12,
+                "height": "lg",
+                "empty_message": null,
+                "type": "plan",
+                "portfolio_column": "portfolio_id",
+                "wave_column": "wave",
+                "resource_column": "issuer_name",
+                "before_column": "before_usd",
+                "taken_column": "taken_usd",
+                "after_column": "after_usd"
+              },
+              {
+                "id": "scarce",
+                "title": "Asked for against offered",
+                "subtitle": "Where the asks pass the offer, someone went short.",
+                "dataset": "offers",
+                "span": 5,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["bond_id"],
+                  "measures": [
+                    {
+                      "aggregate": "sum",
+                      "column": "offered_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Offered"
+                    },
+                    {
+                      "aggregate": "sum",
+                      "column": "asked_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Asked"
+                    },
+                    {
+                      "aggregate": "sum",
+                      "column": "taken_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Taken"
+                    }
+                  ],
+                  "group_sort": {
+                    "by": {
+                      "measure": 1
+                    },
+                    "descending": true
+                  },
+                  "top_n": {
+                    "n": 10,
+                    "measure": 1,
+                    "other": false
+                  },
+                  "chart": {
+                    "kind": "bar"
+                  },
+                  "titles": {
+                    "bond_id": "Bond ID"
+                  }
+                },
+                "layout_label": "Largest asks",
+                "variants": [
+                  {
+                    "id": "cover",
+                    "label": "Cover",
+                    "layout": {
+                      "chart": {
+                        "kind": "scatter",
+                        "x": "offered_usd",
+                        "y": ["cover"],
+                        "series": "sleeve",
+                        "size": "asked_usd",
+                        "id": "bond_id",
+                        "tooltip": ["issuer_name", "rating", "oas", "concession_bps"]
+                      },
+                      "titles": {
+                        "sleeve": "Sleeve",
+                        "offered_usd": "Offered",
+                        "cover": "Cover",
+                        "issuer_name": "Issuer",
+                        "rating": "Rating",
+                        "oas": "OAS",
+                        "concession_bps": "Concession",
+                        "asked_usd": "Asked",
+                        "bond_id": "Bond ID"
+                      },
+                      "orders": {
+                        "sleeve": {
+                          "values": ["Treasury", "Agency", "MBS", "IG", "HY"]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "chart"
+              },
+              {
+                "id": "who_got_what",
+                "title": "Who took each offer",
+                "subtitle": "The stronger, the more it took. A blank cell took none.",
+                "dataset": "inventory_fills",
+                "span": 7,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["portfolio_id"],
+                  "split_by": ["issuer_name"],
+                  "measures": [
+                    {
+                      "aggregate": "sum",
+                      "column": "taken_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Taken"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "column": "taken_usd",
+                      "op": "ne",
+                      "value": 0
+                    }
+                  ],
+                  "chart": {
+                    "kind": "heatmap"
+                  },
+                  "titles": {
+                    "portfolio_id": "Portfolio",
+                    "issuer_name": "Issuer",
+                    "taken_usd": "Taken"
+                  }
+                },
+                "layout_label": "Taken",
+                "variants": [
+                  {
+                    "id": "went_short",
+                    "label": "Went short",
+                    "layout": {
+                      "group_by": ["portfolio_id"],
+                      "split_by": ["issuer_name"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "short_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          },
+                          "title": "Short"
+                        }
+                      ],
+                      "filters": [
+                        {
+                          "column": "short_usd",
+                          "op": "ne",
+                          "value": 0
+                        }
+                      ],
+                      "chart": {
+                        "kind": "heatmap"
+                      },
+                      "titles": {
+                        "portfolio_id": "Portfolio",
+                        "issuer_name": "Issuer",
+                        "short_usd": "Short"
+                      }
+                    }
+                  },
+                  {
+                    "id": "by_sleeve",
+                    "label": "By sleeve",
+                    "layout": {
+                      "group_by": ["portfolio_id"],
+                      "split_by": ["sleeve"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "taken_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          },
+                          "title": "Taken"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "bar",
+                        "stacked": true
+                      },
+                      "titles": {
+                        "portfolio_id": "Portfolio",
+                        "sleeve": "Sleeve"
+                      },
+                      "orders": {
+                        "sleeve": {
+                          "values": ["Treasury", "Agency", "MBS", "IG", "HY"]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": "portfolio_id",
+                "type": "chart"
+              },
+              {
+                "id": "fills",
+                "title": "Fills by account and offer",
+                "subtitle": "",
+                "dataset": "inventory_fills",
+                "span": 12,
+                "height": "lg",
+                "empty_message": null,
+                "layout": {
+                  "columns": [
+                    "wave",
+                    "mandate_name",
+                    "issuer_name",
+                    "bond_id",
+                    "before_usd",
+                    "asked_usd",
+                    "taken_usd",
+                    "short_usd",
+                    "after_usd"
+                  ],
+                  "sort": [
+                    {
+                      "column": "wave"
+                    },
+                    {
+                      "column": "mandate_name"
+                    },
+                    {
+                      "column": "asked_usd",
+                      "descending": true
+                    }
+                  ],
+                  "formats": {
+                    "offered_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "before_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "asked_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "taken_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "short_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "after_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    }
+                  },
+                  "column_widths": {
+                    "wave": 118,
+                    "bond_id": 92,
+                    "before_usd": 84,
+                    "asked_usd": 108,
+                    "taken_usd": 84,
+                    "short_usd": 84,
+                    "after_usd": 84,
+                    "mandate_name": 196
+                  },
+                  "pinned": ["wave", "mandate_name"],
+                  "titles": {
+                    "wave": "Wave",
+                    "mandate_name": "Mandate",
+                    "issuer_name": "Issuer",
+                    "bond_id": "Bond",
+                    "before_usd": "Found",
+                    "asked_usd": "Asked",
+                    "taken_usd": "Took",
+                    "short_usd": "Short",
+                    "after_usd": "Left",
+                    "sleeve": "Sleeve"
+                  },
+                  "orders": {
+                    "sleeve": {
+                      "values": ["Treasury", "Agency", "MBS", "IG", "HY"]
+                    }
+                  },
+                  "cells": {
+                    "taken_usd": {
+                      "kind": "bar"
+                    }
+                  },
+                  "rules": {
+                    "short_usd": [
+                      {
+                        "when": {
+                          "op": "gt",
+                          "value": 0
+                        },
+                        "format": {
+                          "tone": "negative"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "layout_label": "Key columns",
+                "variants": [
+                  {
+                    "id": "every_column",
+                    "label": "Every column",
+                    "layout": {
+                      "columns": [
+                        "wave",
+                        "mandate_name",
+                        "issuer_name",
+                        "sleeve",
+                        "bond_id",
+                        "offered_usd",
+                        "before_usd",
+                        "asked_usd",
+                        "taken_usd",
+                        "short_usd",
+                        "after_usd"
+                      ],
+                      "sort": [
+                        {
+                          "column": "wave"
+                        },
+                        {
+                          "column": "mandate_name"
+                        },
+                        {
+                          "column": "asked_usd",
+                          "descending": true
+                        }
+                      ],
+                      "formats": {
+                        "offered_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "before_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "asked_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "taken_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "short_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "after_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        }
+                      },
+                      "column_widths": {
+                        "wave": 118,
+                        "sleeve": 92,
+                        "bond_id": 92,
+                        "offered_usd": 98,
+                        "before_usd": 84,
+                        "asked_usd": 108,
+                        "taken_usd": 84,
+                        "short_usd": 84,
+                        "after_usd": 84,
+                        "mandate_name": 196
+                      },
+                      "pinned": ["wave", "mandate_name"],
+                      "titles": {
+                        "wave": "Wave",
+                        "mandate_name": "Mandate",
+                        "issuer_name": "Issuer",
+                        "sleeve": "Sleeve",
+                        "bond_id": "Bond",
+                        "offered_usd": "Offered",
+                        "before_usd": "Found",
+                        "asked_usd": "Asked",
+                        "taken_usd": "Took",
+                        "short_usd": "Short",
+                        "after_usd": "Left"
+                      },
+                      "orders": {
+                        "sleeve": {
+                          "values": ["Treasury", "Agency", "MBS", "IG", "HY"]
+                        }
+                      },
+                      "cells": {
+                        "taken_usd": {
+                          "kind": "bar"
+                        }
+                      },
+                      "rules": {
+                        "short_usd": [
+                          {
+                            "when": {
+                              "op": "gt",
+                              "value": 0
+                            },
+                            "format": {
+                              "tone": "negative"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "grid",
+                "row_key": null
+              }
+            ]
+          },
+          {
+            "id": "fit",
+            "title": "Benchmark fit",
+            "description": "How each account ends against its own benchmark.",
+            "panels": [
+              {
+                "id": "krd",
+                "title": "Curve exposure by key rate",
+                "subtitle": "After should sit on the target at every point of the curve.",
+                "dataset": "krd_profile",
+                "span": 7,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["tenor"],
+                  "measures": [
+                    {
+                      "aggregate": "mean",
+                      "column": "before",
+                      "format": {
+                        "decimals": 2
+                      },
+                      "title": "Before"
+                    },
+                    {
+                      "aggregate": "mean",
+                      "column": "after",
+                      "format": {
+                        "decimals": 2
+                      },
+                      "title": "After"
+                    },
+                    {
+                      "aggregate": "mean",
+                      "column": "target",
+                      "format": {
+                        "decimals": 2
+                      },
+                      "title": "Benchmark"
+                    }
+                  ],
+                  "chart": {
+                    "kind": "bar"
+                  },
+                  "titles": {
+                    "tenor": "Tenor"
+                  },
+                  "orders": {
+                    "tenor": "tenor"
+                  }
+                },
+                "layout_label": "Durations",
+                "variants": [
+                  {
+                    "id": "gaps",
+                    "label": "Gaps",
+                    "layout": {
+                      "group_by": ["tenor"],
+                      "measures": [
+                        {
+                          "aggregate": "mean",
+                          "column": "gap_before",
+                          "format": {
+                            "decimals": 2
+                          },
+                          "title": "Gap before"
+                        },
+                        {
+                          "aggregate": "mean",
+                          "column": "gap_after",
+                          "format": {
+                            "decimals": 2
+                          },
+                          "title": "Gap after"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "bar"
+                      },
+                      "titles": {
+                        "tenor": "Tenor"
+                      },
+                      "orders": {
+                        "tenor": "tenor"
+                      }
+                    }
+                  },
+                  {
+                    "id": "gap_by_portfolio",
+                    "label": "Gap by portfolio",
+                    "layout": {
+                      "group_by": ["tenor"],
+                      "split_by": ["portfolio_id"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "gap_after",
+                          "format": {
+                            "decimals": 2
+                          },
+                          "title": "Gap after"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "heatmap"
+                      },
+                      "titles": {
+                        "tenor": "Tenor",
+                        "portfolio_id": "Portfolio"
+                      },
+                      "orders": {
+                        "tenor": "tenor"
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "chart"
+              },
+              {
+                "id": "sectors",
+                "title": "Sector weights against benchmark",
+                "subtitle": "Right of zero is an overweight.",
+                "dataset": "sector_allocation",
+                "span": 5,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["sector"],
+                  "measures": [
+                    {
+                      "aggregate": "mean",
+                      "column": "active_before",
+                      "format": {
+                        "decimals": 1,
+                        "percent": true
+                      },
+                      "title": "Active before"
+                    },
+                    {
+                      "aggregate": "mean",
+                      "column": "active_after",
+                      "format": {
+                        "decimals": 1,
+                        "percent": true
+                      },
+                      "title": "Active after"
+                    }
+                  ],
+                  "chart": {
+                    "kind": "bar",
+                    "horizontal": true
+                  },
+                  "titles": {
+                    "sector": "Sector"
+                  },
+                  "orders": {
+                    "sector": {
+                      "values": [
+                        "Treasury",
+                        "STRIPS",
+                        "Agency",
+                        "Agency MBS",
+                        "Financials",
+                        "Technology",
+                        "Industrials",
+                        "Energy",
+                        "Utilities",
+                        "Healthcare",
+                        "Consumer"
+                      ]
+                    }
+                  }
+                },
+                "layout_label": "Active weights",
+                "variants": [
+                  {
+                    "id": "weights",
+                    "label": "Weights",
+                    "layout": {
+                      "group_by": ["sector"],
+                      "measures": [
+                        {
+                          "aggregate": "mean",
+                          "column": "before",
+                          "format": {
+                            "decimals": 1,
+                            "percent": true
+                          },
+                          "title": "Before"
+                        },
+                        {
+                          "aggregate": "mean",
+                          "column": "after",
+                          "format": {
+                            "decimals": 1,
+                            "percent": true
+                          },
+                          "title": "After"
+                        },
+                        {
+                          "aggregate": "mean",
+                          "column": "target",
+                          "format": {
+                            "decimals": 1,
+                            "percent": true
+                          },
+                          "title": "Benchmark"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "bar",
+                        "horizontal": true
+                      },
+                      "titles": {
+                        "sector": "Sector"
+                      },
+                      "orders": {
+                        "sector": {
+                          "values": [
+                            "Treasury",
+                            "STRIPS",
+                            "Agency",
+                            "Agency MBS",
+                            "Financials",
+                            "Technology",
+                            "Industrials",
+                            "Energy",
+                            "Utilities",
+                            "Healthcare",
+                            "Consumer"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "by_portfolio",
+                    "label": "By portfolio",
+                    "layout": {
+                      "group_by": ["portfolio_id"],
+                      "split_by": ["sector"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "active_after",
+                          "format": {
+                            "decimals": 1,
+                            "percent": true
+                          },
+                          "title": "Active after"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "heatmap"
+                      },
+                      "titles": {
+                        "portfolio_id": "Portfolio",
+                        "sector": "Sector"
+                      },
+                      "orders": {
+                        "sector": {
+                          "values": [
+                            "Treasury",
+                            "STRIPS",
+                            "Agency",
+                            "Agency MBS",
+                            "Financials",
+                            "Technology",
+                            "Industrials",
+                            "Energy",
+                            "Utilities",
+                            "Healthcare",
+                            "Consumer"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "chart"
+              },
+              {
+                "id": "accounts",
+                "title": "Accounts",
+                "subtitle": "",
+                "dataset": "accounts",
+                "span": 12,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "columns": [
+                    "wave",
+                    "portfolio_id",
+                    "mandate_name",
+                    "account_usd",
+                    "asked_usd",
+                    "bought_usd",
+                    "fill_ratio",
+                    "net_gain_bps",
+                    "tracking_error_before",
+                    "tracking_error"
+                  ],
+                  "sort": [
+                    {
+                      "column": "wave"
+                    }
+                  ],
+                  "formats": {
+                    "account_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "asked_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "bought_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "sold_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    }
+                  },
+                  "column_widths": {
+                    "wave": 108,
+                    "portfolio_id": 132,
+                    "account_usd": 98,
+                    "asked_usd": 84,
+                    "bought_usd": 90,
+                    "fill_ratio": 90,
+                    "net_gain_bps": 90,
+                    "tracking_error_before": 114,
+                    "tracking_error": 106
+                  },
+                  "pinned": ["wave", "portfolio_id"],
+                  "titles": {
+                    "wave": "Wave",
+                    "portfolio_id": "Portfolio",
+                    "mandate_name": "Mandate",
+                    "account_usd": "Account",
+                    "asked_usd": "Asked",
+                    "bought_usd": "Bought",
+                    "fill_ratio": "Filled",
+                    "net_gain_bps": "Gained",
+                    "tracking_error_before": "TE before",
+                    "tracking_error": "TE after"
+                  },
+                  "totals": [
+                    {
+                      "aggregate": "sum",
+                      "column": "account_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      }
+                    },
+                    {
+                      "aggregate": "sum",
+                      "column": "bought_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      }
+                    }
+                  ],
+                  "cells": {
+                    "fill_ratio": {
+                      "kind": "bar"
+                    },
+                    "net_gain_bps": {
+                      "kind": "heat",
+                      "scale": "diverging"
+                    },
+                    "tracking_error": {
+                      "kind": "heat"
+                    }
+                  }
+                },
+                "layout_label": "Key columns",
+                "variants": [
+                  {
+                    "id": "every_column",
+                    "label": "Every column",
+                    "layout": {
+                      "columns": [
+                        "wave",
+                        "portfolio_id",
+                        "mandate_name",
+                        "benchmark_name",
+                        "account_usd",
+                        "asked_usd",
+                        "bought_usd",
+                        "fill_ratio",
+                        "sold_usd",
+                        "turnover_pct",
+                        "net_gain_bps",
+                        "tracking_error_before",
+                        "tracking_error",
+                        "dts_ratio_before",
+                        "dts_ratio",
+                        "duration_gap"
+                      ],
+                      "sort": [
+                        {
+                          "column": "wave"
+                        }
+                      ],
+                      "formats": {
+                        "account_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "asked_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "bought_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "sold_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        }
+                      },
+                      "column_widths": {
+                        "wave": 108,
+                        "portfolio_id": 132,
+                        "account_usd": 98,
+                        "asked_usd": 84,
+                        "bought_usd": 90,
+                        "fill_ratio": 90,
+                        "sold_usd": 84,
+                        "turnover_pct": 106,
+                        "net_gain_bps": 90,
+                        "tracking_error_before": 114,
+                        "tracking_error": 106,
+                        "dts_ratio_before": 130,
+                        "dts_ratio": 130,
+                        "duration_gap": 106
+                      },
+                      "pinned": ["wave", "portfolio_id"],
+                      "titles": {
+                        "wave": "Wave",
+                        "portfolio_id": "Portfolio",
+                        "mandate_name": "Mandate",
+                        "benchmark_name": "Benchmark",
+                        "account_usd": "Account",
+                        "asked_usd": "Asked",
+                        "bought_usd": "Bought",
+                        "fill_ratio": "Filled",
+                        "sold_usd": "Sold",
+                        "turnover_pct": "Turnover",
+                        "net_gain_bps": "Gained",
+                        "tracking_error_before": "TE before",
+                        "tracking_error": "TE after",
+                        "dts_ratio_before": "Risk before",
+                        "dts_ratio": "Credit risk",
+                        "duration_gap": "Dur. gap"
+                      },
+                      "totals": [
+                        {
+                          "aggregate": "sum",
+                          "column": "account_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          }
+                        },
+                        {
+                          "aggregate": "sum",
+                          "column": "bought_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          }
+                        },
+                        {
+                          "aggregate": "sum",
+                          "column": "sold_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          }
+                        }
+                      ],
+                      "cells": {
+                        "fill_ratio": {
+                          "kind": "bar"
+                        },
+                        "net_gain_bps": {
+                          "kind": "heat",
+                          "scale": "diverging"
+                        },
+                        "tracking_error": {
+                          "kind": "heat"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": "portfolio_id",
+                "type": "grid",
+                "row_key": "portfolio_id"
+              }
+            ]
+          },
+          {
+            "id": "orders",
+            "title": "Trades and rules",
+            "description": "Every trade, and every check.",
+            "panels": [
+              {
+                "id": "trade_pivot",
+                "title": "Trades by account and sleeve",
+                "subtitle": "",
+                "dataset": "proposals",
+                "span": 12,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["mandate_name", "sleeve"],
+                  "split_by": ["side"],
+                  "measures": [
+                    {
+                      "aggregate": "sum",
+                      "column": "net_money_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Net",
+                      "width": 130
+                    },
+                    {
+                      "aggregate": "weighted_mean",
+                      "column": "oas",
+                      "weight": "net_money_usd",
+                      "format": {
+                        "decimals": 0,
+                        "bps": true
+                      },
+                      "title": "OAS",
+                      "width": 130
+                    }
+                  ],
+                  "expand_depth": 1,
+                  "column_widths": {
+                    "__tree": 232
+                  },
+                  "titles": {
+                    "mandate_name": "Mandate",
+                    "sleeve": "Sleeve",
+                    "side": "Side"
+                  },
+                  "orders": {
+                    "sleeve": {
+                      "values": ["Treasury", "Agency", "MBS", "IG", "HY"]
+                    }
+                  }
+                },
+                "layout_label": "By sleeve",
+                "variants": [
+                  {
+                    "id": "by_sector",
+                    "label": "By sector",
+                    "layout": {
+                      "group_by": ["sector", "issuer_name"],
+                      "split_by": ["side"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "net_money_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          },
+                          "title": "Net",
+                          "width": 130
+                        },
+                        {
+                          "aggregate": "sum",
+                          "column": "cost_usd",
+                          "format": {
+                            "decimals": 0,
+                            "abbreviate": "thousands"
+                          },
+                          "title": "Cost",
+                          "width": 138
+                        }
+                      ],
+                      "column_widths": {
+                        "__tree": 282
+                      },
+                      "titles": {
+                        "sector": "Sector",
+                        "issuer_name": "Issuer",
+                        "side": "Side"
+                      },
+                      "orders": {
+                        "sector": {
+                          "values": [
+                            "Treasury",
+                            "STRIPS",
+                            "Agency",
+                            "Agency MBS",
+                            "Financials",
+                            "Technology",
+                            "Industrials",
+                            "Energy",
+                            "Utilities",
+                            "Healthcare",
+                            "Consumer"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": "mandate_name",
+                "type": "pivot"
+              },
+              {
+                "id": "trades",
+                "title": "Proposed trades",
+                "subtitle": "",
+                "dataset": "proposals",
+                "span": 12,
+                "height": "lg",
+                "empty_message": null,
+                "layout": {
+                  "columns": [
+                    "wave",
+                    "mandate_name",
+                    "side",
+                    "issuer_name",
+                    "rating",
+                    "face_usd",
+                    "limit_price",
+                    "expected_return",
+                    "weight_change"
+                  ],
+                  "sort": [
+                    {
+                      "column": "wave"
+                    },
+                    {
+                      "column": "mandate_name"
+                    },
+                    {
+                      "column": "side"
+                    },
+                    {
+                      "column": "net_money_usd",
+                      "descending": true
+                    }
+                  ],
+                  "formats": {
+                    "face_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "net_money_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "cost_usd": {
+                      "decimals": 0,
+                      "abbreviate": "thousands"
+                    }
+                  },
+                  "column_widths": {
+                    "wave": 118,
+                    "side": 120,
+                    "rating": 90,
+                    "face_usd": 84,
+                    "limit_price": 84,
+                    "expected_return": 90,
+                    "weight_change": 90,
+                    "mandate_name": 196
+                  },
+                  "pinned": ["wave", "mandate_name", "side"],
+                  "titles": {
+                    "wave": "Wave",
+                    "mandate_name": "Mandate",
+                    "side": "Side",
+                    "issuer_name": "Issuer",
+                    "rating": "Rating",
+                    "face_usd": "Face",
+                    "limit_price": "Price",
+                    "expected_return": "Return",
+                    "weight_change": "Weight",
+                    "net_money_usd": "Net"
+                  },
+                  "orders": {
+                    "rating": {
+                      "values": [
+                        "AAA",
+                        "AA+",
+                        "AA",
+                        "AA-",
+                        "A+",
+                        "A",
+                        "A-",
+                        "BBB+",
+                        "BBB",
+                        "BBB-",
+                        "BB+",
+                        "BB",
+                        "BB-",
+                        "B+",
+                        "B",
+                        "B-",
+                        "CCC+",
+                        "CCC",
+                        "CCC-",
+                        "D"
+                      ]
+                    }
+                  },
+                  "cells": {
+                    "side": {
+                      "kind": "badge",
+                      "values": {
+                        "Buy": "positive",
+                        "Sell": "negative"
+                      }
+                    },
+                    "weight_change": {
+                      "kind": "heat",
+                      "scale": "diverging"
+                    }
+                  }
+                },
+                "layout_label": "Key columns",
+                "variants": [
+                  {
+                    "id": "every_column",
+                    "label": "Every column",
+                    "layout": {
+                      "columns": [
+                        "wave",
+                        "mandate_name",
+                        "side",
+                        "issuer_name",
+                        "sector",
+                        "rating",
+                        "maturity_date",
+                        "face_usd",
+                        "limit_price",
+                        "net_money_usd",
+                        "concession_bps",
+                        "cost_usd",
+                        "oas",
+                        "expected_return",
+                        "weight_change"
+                      ],
+                      "sort": [
+                        {
+                          "column": "wave"
+                        },
+                        {
+                          "column": "mandate_name"
+                        },
+                        {
+                          "column": "side"
+                        },
+                        {
+                          "column": "net_money_usd",
+                          "descending": true
+                        }
+                      ],
+                      "formats": {
+                        "face_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "net_money_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "cost_usd": {
+                          "decimals": 0,
+                          "abbreviate": "thousands"
+                        }
+                      },
+                      "column_widths": {
+                        "wave": 118,
+                        "side": 120,
+                        "rating": 90,
+                        "maturity_date": 108,
+                        "face_usd": 84,
+                        "limit_price": 84,
+                        "net_money_usd": 92,
+                        "concession_bps": 122,
+                        "cost_usd": 84,
+                        "oas": 84,
+                        "expected_return": 90,
+                        "weight_change": 90,
+                        "mandate_name": 196
+                      },
+                      "pinned": ["wave", "mandate_name", "side"],
+                      "titles": {
+                        "wave": "Wave",
+                        "mandate_name": "Mandate",
+                        "side": "Side",
+                        "issuer_name": "Issuer",
+                        "sector": "Sector",
+                        "rating": "Rating",
+                        "maturity_date": "Maturity",
+                        "face_usd": "Face",
+                        "limit_price": "Price",
+                        "net_money_usd": "Net",
+                        "concession_bps": "Concession",
+                        "cost_usd": "Cost",
+                        "oas": "OAS",
+                        "expected_return": "Return",
+                        "weight_change": "Weight"
+                      },
+                      "orders": {
+                        "rating": {
+                          "values": [
+                            "AAA",
+                            "AA+",
+                            "AA",
+                            "AA-",
+                            "A+",
+                            "A",
+                            "A-",
+                            "BBB+",
+                            "BBB",
+                            "BBB-",
+                            "BB+",
+                            "BB",
+                            "BB-",
+                            "B+",
+                            "B",
+                            "B-",
+                            "CCC+",
+                            "CCC",
+                            "CCC-",
+                            "D"
+                          ]
+                        }
+                      },
+                      "cells": {
+                        "side": {
+                          "kind": "badge",
+                          "values": {
+                            "Buy": "positive",
+                            "Sell": "negative"
+                          }
+                        },
+                        "weight_change": {
+                          "kind": "heat",
+                          "scale": "diverging"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "grid",
+                "row_key": "proposal_id"
+              },
+              {
+                "id": "compliance",
+                "title": "Rule checks",
+                "subtitle": "",
+                "dataset": "compliance",
+                "span": 12,
+                "height": "lg",
+                "empty_message": null,
+                "type": "compliance",
+                "display": "table",
+                "rule_column": "rule",
+                "category_column": "category",
+                "status_column": "status",
+                "actual_column": "actual",
+                "limit_column": "limit",
+                "unit_column": "unit",
+                "detail_column": "detail"
+              }
+            ]
+          }
+        ],
+        "sweep": {
+          "default_param": "offer_share",
+          "x": {
+            "metric": "bought_usd",
+            "label": "Bought from offers",
+            "format": {
+              "kind": "currency",
+              "decimals": 2,
+              "abbreviate": "millions",
+              "signed": false,
+              "change_in": "points"
+            },
+            "rollup": "sum",
+            "weight": null,
+            "good": "neutral"
+          },
+          "y": {
+            "metric": "net_gain_bps",
+            "label": "Return gained",
+            "format": {
+              "kind": "bps",
+              "decimals": 1,
+              "abbreviate": null,
+              "signed": true,
+              "change_in": "points"
+            },
+            "rollup": "weighted_mean",
+            "weight": "account_usd",
+            "good": "up"
+          },
+          "frontier": "min_x_max_y",
+          "reading": "How much each account's result depends on supply. A steep line says the offers are worth chasing.",
+          "table_metrics": [
+            {
+              "metric": "bought_usd",
+              "label": "Bought",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "sum",
+              "weight": null,
+              "good": "neutral"
+            },
+            {
+              "metric": "fill_ratio",
+              "label": "Filled",
+              "format": {
+                "kind": "percent",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "asked_usd",
+              "good": "up"
+            },
+            {
+              "metric": "net_gain_bps",
+              "label": "Return gained",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": true,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "account_usd",
+              "good": "up"
+            },
+            {
+              "metric": "tracking_error",
+              "label": "Tracking error",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "account_usd",
+              "good": "down"
+            },
+            {
+              "metric": "dts_ratio",
+              "label": "Credit risk",
+              "format": {
+                "kind": "ratio",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "account_usd",
+              "good": "neutral"
+            },
+            {
+              "metric": "turnover_pct",
+              "label": "Turnover",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "account_usd",
+              "good": "down"
+            }
+          ]
+        },
+        "diff": {
+          "headline_metrics": [
+            {
+              "metric": "bought_usd",
+              "label": "Bought",
+              "format": {
+                "kind": "currency",
+                "decimals": 2,
+                "abbreviate": "millions",
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "sum",
+              "weight": null,
+              "good": "neutral"
+            },
+            {
+              "metric": "fill_ratio",
+              "label": "Filled",
+              "format": {
+                "kind": "percent",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "asked_usd",
+              "good": "up"
+            },
+            {
+              "metric": "net_gain_bps",
+              "label": "Return gained",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": true,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "account_usd",
+              "good": "up"
+            },
+            {
+              "metric": "tracking_error",
+              "label": "Tracking error",
+              "format": {
+                "kind": "bps",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "account_usd",
+              "good": "down"
+            }
+          ],
+          "breakdown_title": "Purchases by account",
+          "breakdown_dataset": "inventory_fills",
+          "dimension_column": "mandate_name",
+          "metric_column": "taken_usd",
+          "metric_label": "Taken from offers",
+          "metric_rollup": "sum",
+          "before_after_layout": {
+            "group_by": ["mandate_name"],
+            "split_by": ["sleeve"],
+            "measures": [
+              {
+                "aggregate": "sum",
+                "column": "taken_usd",
+                "format": {
+                  "decimals": 1,
+                  "abbreviate": "millions"
+                },
+                "title": "Taken"
+              }
+            ],
+            "chart": {
+              "kind": "bar",
+              "stacked": true
+            },
+            "titles": {
+              "mandate_name": "Mandate",
+              "sleeve": "Sleeve"
+            },
+            "orders": {
+              "sleeve": {
+                "values": ["Treasury", "Agency", "MBS", "IG", "HY"]
+              }
+            }
+          },
+          "trade_dataset": "proposals",
+          "trade_key": ["portfolio_id", "bond_id", "side"],
+          "trade_diff_columns": ["issuer_name", "face_usd", "limit_price", "weight_change"]
+        },
+        "blotter": {
+          "dataset": "proposals",
+          "allowed_sides": ["Buy", "Sell"],
+          "lot_increment_usd": 100000,
+          "min_trade_usd": 100000,
+          "price_tolerance_pts": 0.5,
+          "extra_columns": [
+            {
+              "column": "wave",
+              "label": "Wave",
+              "good": "neutral"
+            },
+            {
+              "column": "concession_bps",
+              "label": "Concession",
+              "good": "up"
+            },
+            {
+              "column": "expected_return",
+              "label": "Return, 12m",
+              "good": "up"
+            },
+            {
+              "column": "weight_change",
+              "label": "Weight change",
+              "good": "neutral"
+            }
+          ],
+          "compliance_badges": [
+            {
+              "rule_id": "inventory",
+              "label": "Within the offer",
+              "tone_when_pass": "positive"
+            },
+            {
+              "rule_id": "high_yield",
+              "label": "High yield",
+              "tone_when_pass": "positive"
+            },
+            {
+              "rule_id": "duration_gap",
+              "label": "Duration",
+              "tone_when_pass": "positive"
+            }
+          ],
+          "submit_label": "Send allocation",
+          "guardrail_notes": [
+            "Raising a size here can take a bond another account was given: change the params and solve again instead.",
+            "An offer's split is pro rata to what each account asked for. Record a reason for any change to it."
+          ]
+        }
+      },
+      "trellis_schema": {
+        "model": "inst_allocator",
+        "module": "trellis_examples.models.inst_allocator.model",
+        "trellis_version": "0.8.0",
+        "solve": ["solve", "solve_group"],
+        "uses_state": true,
+        "hooks": ["prepare_run", "prepare_portfolio", "plan", "initial_state", "next_state"],
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "allocation_policy": {
+              "default": "waves",
+              "description": "Who shares. `waves` solves accounts of equal priority together; `sequential` lets every account buy alone, one after\nanother; `pooled` puts all of them in one wave, pro rata.",
+              "enum": ["waves", "sequential", "pooled"],
+              "title": "Allocation Policy",
+              "type": "string"
+            },
+            "line_up": {
+              "default": "assigned",
+              "description": "Who goes first: the assigned priorities, those priorities rotated a place each day so no account is always last, or\nthe reverse order.",
+              "enum": ["assigned", "rotating", "reversed"],
+              "title": "Line Up",
+              "type": "string"
+            },
+            "offer_share": {
+              "default": 1.0,
+              "description": "The share of each dealer offer these accounts can count on.",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "title": "Offer Share",
+              "type": "number"
+            },
+            "krd_penalty_bps": {
+              "default": 25.0,
+              "description": "The yearly return given up to close a year of gap to the benchmark at one key rate.",
+              "maximum": 200,
+              "minimum": 0,
+              "title": "Krd Penalty Bps",
+              "type": "number"
+            },
+            "dts_penalty_bps": {
+              "default": 6.0,
+              "description": "The yearly return given up to close a gap of 100 basis-point-years to the benchmark's credit risk.",
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Dts Penalty Bps",
+              "type": "number"
+            },
+            "duration_band": {
+              "default": 0.3,
+              "description": "How far an account's duration may be from its benchmark's, in years.",
+              "exclusiveMinimum": 0,
+              "maximum": 3,
+              "title": "Duration Band",
+              "type": "number"
+            },
+            "max_dts_ratio": {
+              "default": 1.3,
+              "description": "The most credit risk, duration times spread, as a multiple of the benchmark's.",
+              "maximum": 3,
+              "minimum": 0.5,
+              "title": "Max Dts Ratio",
+              "type": "number"
+            },
+            "min_dts_ratio": {
+              "default": 0.8,
+              "description": "The least credit risk, as a multiple of the benchmark's.",
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Min Dts Ratio",
+              "type": "number"
+            },
+            "max_issuer_pct": {
+              "default": 0.05,
+              "description": "The most of an account in one corporate issuer.",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5,
+              "title": "Max Issuer Pct",
+              "type": "number"
+            },
+            "sector_band_pct": {
+              "default": 0.06,
+              "description": "How far a corporate sector may be over its benchmark weight.",
+              "maximum": 0.5,
+              "minimum": 0,
+              "title": "Sector Band Pct",
+              "type": "number"
+            },
+            "max_turnover_pct": {
+              "default": 0.12,
+              "description": "The most of an account that may be sold.",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "title": "Max Turnover Pct",
+              "type": "number"
+            },
+            "max_cash_pct": {
+              "default": 0.01,
+              "description": "The most of an account left in cash.",
+              "maximum": 0.2,
+              "minimum": 0.001,
+              "title": "Max Cash Pct",
+              "type": "number"
+            },
+            "min_piece_usd": {
+              "default": 1000000,
+              "description": "The smallest trade, and the smallest position a sale may leave, in face.",
+              "maximum": 25000000,
+              "minimum": 100000,
+              "title": "Min Piece Usd",
+              "type": "integer"
+            }
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "datasets": {
+          "portfolios": {
+            "name": "inst_mandates",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["portfolio_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "portfolio_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Portfolio Id",
+                "type": "string"
+              },
+              "mandate_name": {
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Mandate Name",
+                "type": "string"
+              },
+              "benchmark_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Benchmark Id",
+                "type": "string"
+              },
+              "cash_usd": {
+                "minimum": 0,
+                "title": "Cash Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "priority": {
+                "description": "The wave it buys in. Accounts of one wave share what is offered; a later wave takes what they leave.",
+                "maximum": 9,
+                "minimum": 1,
+                "title": "Priority",
+                "type": "integer"
+              },
+              "max_high_yield": {
+                "maximum": 1,
+                "minimum": 0,
+                "title": "Max High Yield",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 1,
+                  "kind": "pct"
+                }
+              }
+            }
+          },
+          "inst_holdings": {
+            "name": "inst_holdings",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": "portfolio_id",
+            "key": ["portfolio_id", "bond_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": "portfolios",
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "allow",
+            "check": null,
+            "columns": {
+              "portfolio_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Portfolio Id",
+                "type": "string"
+              },
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "face_usd": {
+                "exclusiveMinimum": 0,
+                "title": "Face Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          },
+          "dealer_offers": {
+            "name": "dealer_offers",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["bond_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "offered_usd": {
+                "exclusiveMinimum": 0,
+                "title": "Offered Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "concession_bps": {
+                "description": "How much under the usual offer it is shown, as a fraction of price.",
+                "maximum": 1,
+                "minimum": 0,
+                "title": "Concession Bps",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "bps"
+                }
+              }
+            }
+          },
+          "taxable_universe": {
+            "name": "taxable_universe",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["bond_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "issuer_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Issuer Id",
+                "type": "string"
+              },
+              "issuer_name": {
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Issuer Name",
+                "type": "string"
+              },
+              "sector": {
+                "enum": [
+                  "Treasury",
+                  "STRIPS",
+                  "Agency",
+                  "Agency MBS",
+                  "Financials",
+                  "Technology",
+                  "Industrials",
+                  "Energy",
+                  "Utilities",
+                  "Healthcare",
+                  "Consumer"
+                ],
+                "title": "Sector",
+                "type": "string"
+              },
+              "sleeve": {
+                "enum": ["Treasury", "Agency", "MBS", "IG", "HY"],
+                "title": "Sleeve",
+                "type": "string"
+              },
+              "rating": {
+                "$ref": "#/$defs/Rating"
+              },
+              "prior_rating": {
+                "$ref": "#/$defs/Rating",
+                "description": "The rating a year ago. A fall from investment grade to high yield makes a fallen angel."
+              },
+              "naic": {
+                "$ref": "#/$defs/Naic",
+                "description": "The NAIC designation category, 1.A to 6."
+              },
+              "c1_factor": {
+                "description": "The life RBC C-1 charge per dollar of book value, before tax. Bonds the US government backs in full carry none.",
+                "maximum": 1,
+                "minimum": 0,
+                "title": "C1 Factor",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "pct"
+                }
+              },
+              "credit_status": {
+                "enum": ["Clear", "Watchlist", "Fallen angel", "Restricted"],
+                "title": "Credit Status",
+                "type": "string"
+              },
+              "coupon": {
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Coupon",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "maturity_date": {
+                "format": "date",
+                "title": "Maturity Date",
+                "type": "string"
+              },
+              "years": {
+                "description": "Time to maturity.",
+                "title": "Years",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "price": {
+                "description": "The clean price, per 100 face.",
+                "exclusiveMinimum": 0,
+                "maximum": 250,
+                "title": "Price",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "price"
+                }
+              },
+              "accrued": {
+                "maximum": 250,
+                "minimum": -250,
+                "title": "Accrued",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "number"
+                }
+              },
+              "ytm": {
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Ytm",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "oas": {
+                "maximum": 1,
+                "minimum": -1,
+                "title": "Oas",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "bps"
+                }
+              },
+              "effective_duration": {
+                "title": "Effective Duration",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_2y": {
+                "title": "Krd 2Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_5y": {
+                "title": "Krd 5Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_10y": {
+                "title": "Krd 10Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_20y": {
+                "title": "Krd 20Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_30y": {
+                "title": "Krd 30Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "spread_duration": {
+                "title": "Spread Duration",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "dts": {
+                "description": "Spread duration times spread, in basis-point-years: five years at 120 bp is 600.",
+                "title": "Dts",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "number"
+                }
+              },
+              "roll_down_12m": {
+                "description": "The price gained over a year from ageing down an unchanged curve.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Roll Down 12M",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "expected_loss_12m": {
+                "description": "A year's expected loss to default and downgrade.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Expected Loss 12M",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "bid_ask_bps": {
+                "description": "What crossing half the bid-ask spread costs, as a fraction of price.",
+                "maximum": 1,
+                "minimum": -1,
+                "title": "Bid Ask Bps",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "bps"
+                }
+              },
+              "adv_usd": {
+                "description": "The face that trades on an average day.",
+                "title": "Adv Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "inventory_usd": {
+                "description": "The face dealers show for sale.",
+                "title": "Inventory Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          },
+          "benchmarks": {
+            "name": "benchmarks",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["benchmark_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "benchmark_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Benchmark Id",
+                "type": "string"
+              },
+              "benchmark_name": {
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Benchmark Name",
+                "type": "string"
+              },
+              "ytm": {
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Ytm",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "oas": {
+                "maximum": 1,
+                "minimum": -1,
+                "title": "Oas",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "bps"
+                }
+              },
+              "effective_duration": {
+                "title": "Effective Duration",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_2y": {
+                "title": "Krd 2Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_5y": {
+                "title": "Krd 5Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_10y": {
+                "title": "Krd 10Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_20y": {
+                "title": "Krd 20Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_30y": {
+                "title": "Krd 30Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "dts": {
+                "title": "Dts",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "number"
+                }
+              }
+            }
+          },
+          "benchmark_sectors": {
+            "name": "benchmark_sectors",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["benchmark_id", "sector"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "benchmark_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Benchmark Id",
+                "type": "string"
+              },
+              "sector": {
+                "enum": [
+                  "Treasury",
+                  "STRIPS",
+                  "Agency",
+                  "Agency MBS",
+                  "Financials",
+                  "Technology",
+                  "Industrials",
+                  "Energy",
+                  "Utilities",
+                  "Healthcare",
+                  "Consumer"
+                ],
+                "title": "Sector",
+                "type": "string"
+              },
+              "weight": {
+                "maximum": 10,
+                "minimum": -10,
+                "title": "Weight",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 1,
+                  "kind": "pct"
+                }
+              }
+            }
+          }
+        },
+        "load_order": [
+          "inst_mandates",
+          "inst_holdings",
+          "dealer_offers",
+          "taxable_universe",
+          "benchmarks",
+          "benchmark_sectors"
+        ],
+        "results": {
+          "proposals": {
+            "key": ["proposal_id"],
+            "columns": {
+              "proposal_id": {
+                "description": "Names the trade in every portfolio of the run.",
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Proposal Id",
+                "type": "string"
+              },
+              "side": {
+                "enum": ["Buy", "Sell"],
+                "title": "Side",
+                "type": "string"
+              },
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "face_usd": {
+                "title": "Face Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "limit_price": {
+                "description": "The clean price the trade was sized at: the offer for a buy, and the bid for a sell.",
+                "exclusiveMinimum": 0,
+                "maximum": 250,
+                "title": "Limit Price",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "price"
+                }
+              },
+              "net_money_usd": {
+                "description": "The cash the trade pays, or raises, with accrued interest.",
+                "title": "Net Money Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "cost_usd": {
+                "description": "What crossing the bid-ask spread costs, in the price already.",
+                "title": "Cost Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "expected_return": {
+                "description": "A year's yield and roll-down, less expected credit loss.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Expected Return",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "concession_bps": {
+                "maximum": 1,
+                "minimum": -1,
+                "title": "Concession Bps",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "bps"
+                }
+              },
+              "weight_change": {
+                "maximum": 10,
+                "minimum": -10,
+                "title": "Weight Change",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 1,
+                  "kind": "pct"
+                }
+              },
+              "wave": {
+                "title": "Wave",
+                "type": "integer"
+              }
+            }
+          },
+          "inventory_fills": {
+            "key": ["bond_id"],
+            "columns": {
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "wave": {
+                "title": "Wave",
+                "type": "integer"
+              },
+              "before_usd": {
+                "description": "The face still offered when the account's wave began.",
+                "title": "Before Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "asked_usd": {
+                "description": "What the account would buy with the whole offer to itself.",
+                "title": "Asked Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "taken_usd": {
+                "title": "Taken Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "after_usd": {
+                "description": "The face left for the next wave.",
+                "title": "After Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          },
+          "krd_profile": {
+            "key": ["tenor"],
+            "columns": {
+              "tenor": {
+                "$ref": "#/$defs/KeyRate"
+              },
+              "target": {
+                "title": "Target",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "before": {
+                "title": "Before",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "after": {
+                "title": "After",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              }
+            }
+          },
+          "sector_allocation": {
+            "key": ["sector"],
+            "columns": {
+              "sector": {
+                "enum": [
+                  "Treasury",
+                  "STRIPS",
+                  "Agency",
+                  "Agency MBS",
+                  "Financials",
+                  "Technology",
+                  "Industrials",
+                  "Energy",
+                  "Utilities",
+                  "Healthcare",
+                  "Consumer"
+                ],
+                "title": "Sector",
+                "type": "string"
+              },
+              "target": {
+                "maximum": 10,
+                "minimum": -10,
+                "title": "Target",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 1,
+                  "kind": "pct"
+                }
+              },
+              "before": {
+                "maximum": 10,
+                "minimum": -10,
+                "title": "Before",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 1,
+                  "kind": "pct"
+                }
+              },
+              "after": {
+                "maximum": 10,
+                "minimum": -10,
+                "title": "After",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 1,
+                  "kind": "pct"
+                }
+              }
+            }
+          },
+          "compliance": {
+            "key": ["rule_id"],
+            "columns": {
+              "rule_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Rule Id",
+                "type": "string"
+              },
+              "status": {
+                "enum": ["pass", "warn", "fail"],
+                "title": "Status",
+                "type": "string"
+              },
+              "actual": {
+                "title": "Actual",
+                "type": "number"
+              },
+              "limit": {
+                "title": "Limit",
+                "type": "number"
+              }
+            }
+          }
+        },
+        "metrics": {
+          "additionalProperties": false,
+          "properties": {
+            "account_usd": {
+              "title": "Account Usd",
+              "type": "number"
+            },
+            "wave": {
+              "description": "The wave the account bought in.",
+              "title": "Wave",
+              "type": "number"
+            },
+            "asked_usd": {
+              "description": "What it would buy with the offers to itself.",
+              "title": "Asked Usd",
+              "type": "number"
+            },
+            "bought_usd": {
+              "title": "Bought Usd",
+              "type": "number"
+            },
+            "sold_usd": {
+              "title": "Sold Usd",
+              "type": "number"
+            },
+            "turnover_pct": {
+              "title": "Turnover Pct",
+              "type": "number"
+            },
+            "fill_ratio": {
+              "description": "The share of what it asked for that it got. A bond bought in place of another does not count.",
+              "title": "Fill Ratio",
+              "type": "number"
+            },
+            "return_before": {
+              "title": "Return Before",
+              "type": "number"
+            },
+            "return_after": {
+              "title": "Return After",
+              "type": "number"
+            },
+            "net_gain_bps": {
+              "description": "The first year's return gained, less the cost of trading.",
+              "title": "Net Gain Bps",
+              "type": "number"
+            },
+            "cost_usd": {
+              "title": "Cost Usd",
+              "type": "number"
+            },
+            "tracking_error_before": {
+              "title": "Tracking Error Before",
+              "type": "number"
+            },
+            "tracking_error": {
+              "title": "Tracking Error",
+              "type": "number"
+            },
+            "dts_ratio_before": {
+              "title": "Dts Ratio Before",
+              "type": "number"
+            },
+            "dts_ratio": {
+              "title": "Dts Ratio",
+              "type": "number"
+            },
+            "duration_gap": {
+              "title": "Duration Gap",
+              "type": "number"
+            }
+          },
+          "required": [
+            "account_usd",
+            "wave",
+            "asked_usd",
+            "bought_usd",
+            "sold_usd",
+            "turnover_pct",
+            "fill_ratio",
+            "return_before",
+            "return_after",
+            "net_gain_bps",
+            "cost_usd",
+            "tracking_error_before",
+            "tracking_error",
+            "dts_ratio_before",
+            "dts_ratio",
+            "duration_gap"
+          ],
+          "title": "Metrics",
+          "type": "object"
+        },
+        "group_metrics": {
+          "additionalProperties": false,
+          "properties": {
+            "accounts": {
+              "title": "Accounts",
+              "type": "number"
+            },
+            "asked_usd": {
+              "description": "What the wave's accounts would buy, each with the offers to itself.",
+              "title": "Asked Usd",
+              "type": "number"
+            },
+            "bought_usd": {
+              "title": "Bought Usd",
+              "type": "number"
+            },
+            "fill_ratio": {
+              "title": "Fill Ratio",
+              "type": "number"
+            },
+            "contested_offers": {
+              "description": "The offers the wave asked more of than there was, and split.",
+              "title": "Contested Offers",
+              "type": "number"
+            }
+          },
+          "required": ["accounts", "asked_usd", "bought_usd", "fill_ratio", "contested_offers"],
+          "title": "GroupMetrics",
+          "type": "object"
+        },
+        "outputs": {
+          "orders": {
+            "to": "order_staging",
+            "when": "any_accepted",
+            "render": "orders"
+          }
+        },
+        "meta": {
+          "owner": {
+            "team": "Contoso Portfolio Engineering",
+            "primary": "portfolio-engineering@contoso.com",
+            "backup": null,
+            "slack": "#contoso-portfolio-alerts",
+            "email": []
+          },
+          "description": "Allocates scarce dealer offers across institutional accounts in priority waves, tracking each one's benchmark"
+        }
+      },
+      "presets": [
+        {
+          "id": "default",
+          "label": "Priority waves",
+          "description": "The pension plan first, the endowment and Core Plus together, then the short sleeve.",
+          "params": {},
+          "expects_rejections": false
+        },
+        {
+          "id": "pooled",
+          "label": "One pool, pro rata",
+          "description": "Every account shares every offer in proportion to what it asks for.",
+          "params": {
+            "allocation_policy": "pooled"
+          },
+          "expects_rejections": false
+        },
+        {
+          "id": "last_first",
+          "label": "Last goes first",
+          "description": "One account at a time, in the reverse order, to show what going first is worth.",
+          "params": {
+            "allocation_policy": "sequential",
+            "line_up": "reversed"
+          },
+          "expects_rejections": false
+        },
+        {
+          "id": "scarce",
+          "label": "A thin market",
+          "description": "Counts on a quarter of each offer and holds accounts close to their credit risk, which those who come late cannot reach.",
+          "params": {
+            "offer_share": 0.25,
+            "min_dts_ratio": 0.85
+          },
+          "expects_rejections": true
+        }
+      ],
+      "as_of_date": "2026-10-16",
+      "portfolio_count": 4,
+      "sample_portfolios": [
+        {
+          "portfolio_id": "PENSION",
+          "attributes": {
+            "mandate_name": "Corporate Pension",
+            "benchmark_id": "BM-LONG",
+            "cash_usd": 14000000.0,
+            "priority": 1,
+            "max_high_yield": 0.0
+          }
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "attributes": {
+            "mandate_name": "Endowment",
+            "benchmark_id": "BM-AGG",
+            "cash_usd": 7000000.0,
+            "priority": 2,
+            "max_high_yield": 0.05
+          }
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "attributes": {
+            "mandate_name": "Core Plus Commingled",
+            "benchmark_id": "BM-PLUS",
+            "cash_usd": 41000000.0,
+            "priority": 2,
+            "max_high_yield": 0.12
+          }
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "attributes": {
+            "mandate_name": "Short-Duration Sleeve",
+            "benchmark_id": "BM-SHORT",
+            "cash_usd": 11000000.0,
+            "priority": 3,
+            "max_high_yield": 0.0
+          }
+        }
+      ]
+    }
+  }
+}

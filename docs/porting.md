@@ -1,10 +1,10 @@
 # Pilot to AKS
 
-The local tests cover the synthetic Studio book on a disposable k3s VM. The following
-steps require work-side configuration and verification. Keep real identity settings,
+The local tests cover the synthetic example book on a disposable k3s VM. The following
+steps require work-side configuration and verification. See the [model and UI porting guide](model-porting.md) for the remaining `PORT:` markers. Keep real identity settings,
 connection strings and storage locations in the work deployment configuration.
 
-1. In Studio's `worker.py` replace the synthetic fixture and catalogue export with
+1. In `worker/src/trellis_worker/__main__.py` replace the synthetic fixture and catalogue export with
    authorized dated datasets. Run the parameter and view checks in the work model
    image. Confirm Pydantic error paths are safe to disclose. Publish the model by
    digest and export a unique release. Move a large or sensitive catalogue out of

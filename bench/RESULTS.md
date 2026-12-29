@@ -1,5 +1,16 @@
 # Trellis read performance
 
+These measurements predate the repository consolidation. The script
+`scripts/benchmark-env.sh` builds the retired Python API from the imported
+parent commit `47ebb56` in a separate virtual environment. Use a full clone.
+The driver maps the renamed Python model module in a private copy of the
+snapshot manifest for the old registry. All saved data and results are unchanged.
+A short rerun on the consolidated runner verified the status and Arrow responses
+against the archived Python server. The current runner has additional report
+and paper-order paths. Benchmark the current build with representative data
+before projecting capacity.
+
+
 Measured 2026-12-29 on Linux, Ryzen 7 8745HS. The biggest improvement came from
 removing model and database work from repeated reads. For a completed status,
 Rust sustained **5.2 times** the requests per second of an optimized Python endpoint
@@ -95,14 +106,14 @@ loopback-only PostgreSQL instance on port 19546. Adjust CPU affinity for the hos
 ```sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export RUNNER_DEMO=1 TOKIO_WORKER_THREADS=2
-export RUNNER_LOCAL_PYTHON="$(cd ../trellis-studio && pwd)/.venv/bin/python"
+export RUNNER_LOCAL_PYTHON="$PWD/.venv/bin/python"
 export RUNNER_CATALOG="$PWD/.lab/catalog.json" RUNNER_ROOT="$PWD/.lab/state"
 export DATABASE_URL=postgresql://postgres@127.0.0.1:19546/trellis
 mkdir -p .lab target
-"$RUNNER_LOCAL_PYTHON" -m trellis_studio.worker --export "$RUNNER_CATALOG"
+"$RUNNER_LOCAL_PYTHON" -m trellis_worker --export "$RUNNER_CATALOG"
 CARGO_BUILD_JOBS=3 cargo build --release --locked
 rustc --edition 2024 -O bench/load.rs -o target/load
-uv pip install --target target/uvicorn-libs uvloop==0.24.0 httptools==0.9.0
+scripts/benchmark-env.sh
 taskset -c 2,3 target/release/trellis-runner >target/server.log 2>&1 &
 echo $! >target/server.pid
 curl --retry 5 --retry-connrefused -sSf http://127.0.0.1:8821/api/health
@@ -112,7 +123,7 @@ while curl -sSf "http://127.0.0.1:8821/api/runs/$rid" | jq -e '.finished_at == n
 do
   sleep 1
 done
-PYTHONPATH="$PWD/target/uvicorn-libs" "$RUNNER_LOCAL_PYTHON" bench/run.py "$rid"
+target/bench-env/bin/python bench/run.py "$rid"
 kill -INT "$(cat target/server.pid)"
 TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:19546/pressure python3 bench/pressure.py
 ```

@@ -31,6 +31,10 @@ pub enum Observed {
 // PORT: set model identity, resources and volume policy for the execution namespace.
 fn manifest(work: &Work, claim: &str, lab: bool) -> Value {
     let mut mounts = vec![json!({"name":"store","mountPath":"/work","subPath":work.attempt})];
+    if let Some(compare) = &work.compare_path {
+        mounts
+            .push(json!({"name":"store","mountPath":"/compare","subPath":compare,"readOnly":true}));
+    }
     if let Some(base) = &work.base_path {
         mounts.push(json!({"name":"store","mountPath":"/base","subPath":base,"readOnly":true}));
     }
@@ -112,8 +116,11 @@ impl Backend {
                     .env("PYTHONDONTWRITEBYTECODE", "1")
                     .env("JOB_DIR", root.join(&w.attempt))
                     .env("POD_UID", "local")
-                    .args(["-B", "-m", "trellis_studio.worker"])
+                    .args(["-B", "-m", "trellis_worker"])
                     .kill_on_drop(true);
+                if let Some(p) = &w.compare_path {
+                    cmd.env("COMPARE_DIR", root.join(p));
+                }
                 if let Some(p) = &w.base_path {
                     cmd.env("BASE_DIR", root.join(p));
                 }

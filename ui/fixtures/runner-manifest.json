@@ -1,0 +1,19 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "runner_manifest",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/runs/13/manifest"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "id": 13,
+      "files": {
+        "analysis/proposals": 12000
+      }
+    }
+  }
+}

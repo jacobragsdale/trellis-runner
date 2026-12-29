@@ -15,6 +15,8 @@ pub struct Work {
     kind: String,
     model: String,
     pub image: String,
+    context: Value,
+    pub compare_path: Option<String>,
     pub base_path: Option<String>,
     pub job_uid: Option<String>,
     status: String,
@@ -94,7 +96,7 @@ async fn claim(pool: &PgPool, slots: i64) -> Result<Vec<Work>> {
           AND (lease_until IS NULL OR lease_until<=now()) ORDER BY lease_until NULLS FIRST,id LIMIT 8 FOR UPDATE SKIP LOCKED)
         UPDATE runs r SET lease_by=$1,lease_until=now()+interval '30 seconds' FROM releases m
         WHERE r.id IN (SELECT id FROM next) AND r.release=m.version
-        RETURNING r.id,r.attempt,r.release,r.kind,r.model,r.status,r.base_path,r.job_uid,r.request,r.body::json,r.lease_by,m.image,extract(epoch FROM now()-coalesce(r.started,r.created))::float8 AS age")
+        RETURNING r.id,r.attempt,r.release,r.kind,r.model,r.status,r.base_path,r.context,r.compare_path,r.job_uid,r.request,r.body::json,r.lease_by,m.image,extract(epoch FROM now()-coalesce(r.started,r.created))::float8 AS age")
         .bind(uuid::Uuid::new_v4().to_string()).fetch_all(&mut *tx).await?;
     tx.commit().await?;
     Ok(work)
@@ -115,6 +117,7 @@ async fn reconcile(pool: &PgPool, backend: &Backend, root: &Path, w: &Work) -> R
             attempt: &'a str,
             release: &'a str,
             request: &'a RawValue,
+            context: &'a Value,
             operation: &'a str,
             model_id: &'a str,
         }
@@ -124,6 +127,7 @@ async fn reconcile(pool: &PgPool, backend: &Backend, root: &Path, w: &Work) -> R
             attempt: &w.attempt,
             release: &w.release,
             request: &raw,
+            context: &w.context,
             operation: &w.kind,
             model_id: &w.model,
         })?;
@@ -196,13 +200,13 @@ async fn outcome(path: &Path, w: &Work) -> Result<Outcome> {
         .read_to_end(&mut data)
         .await?;
     ensure!(data.len() <= 2_097_152, "manifest too large");
-    let o: Outcome = serde_json::from_slice(&data)?;
+    let mut o: Outcome = serde_json::from_slice(&data)?;
     ensure!(
         o.contract == 1 && o.id == w.id && o.release == w.release && o.attempt == w.attempt,
         "wrong execution"
     );
     ensure!(
-        w.kind == "sweep" || o.status == OutcomeStatus::Failed || o.snapshot_id.is_some(),
+        w.kind != "run" || o.status == OutcomeStatus::Failed || o.snapshot_id.is_some(),
         "missing snapshot"
     );
     if let Some(e) = &o.error {
@@ -221,7 +225,31 @@ async fn outcome(path: &Path, w: &Work) -> Result<Outcome> {
             "incomplete snapshot"
         );
     }
-    if w.kind == "sweep" {
+    if matches!(w.kind.as_str(), "comparison" | "paper") {
+        ensure!(
+            o.summary.is_empty() && o.details.is_empty() && o.snapshot_id.is_none(),
+            "unexpected action metadata"
+        );
+        if o.status != OutcomeStatus::Failed {
+            ensure!(
+                o.status == OutcomeStatus::Completed,
+                "unexpected action status"
+            );
+            if w.kind == "paper" {
+                ensure!(
+                    o.files.get("batch.json").is_some_and(|n| *n <= 32 << 20),
+                    "invalid batch"
+                );
+            } else {
+                ensure!(
+                    ["comparison.json", "analysis/trades", "analysis/breakdown"]
+                        .iter()
+                        .all(|name| o.files.contains_key(*name)),
+                    "missing comparison"
+                );
+            }
+        }
+    } else if w.kind == "sweep" {
         ensure!(
             o.snapshot_id.is_none()
                 && o.summary.is_empty()
@@ -289,6 +317,11 @@ async fn outcome(path: &Path, w: &Work) -> Result<Outcome> {
         let m = fs::metadata(file).await?;
         ensure!(m.is_file() && m.len() == *len, "incorrect file length");
     }
+    if w.kind == "paper" && o.status == OutcomeStatus::Completed {
+        let raw = fs::read_to_string(parent.join("batch.json")).await?;
+        actions::check_batch(&raw)?;
+        o.batch = Some(raw);
+    }
     Ok(o)
 }
 
@@ -299,12 +332,27 @@ async fn finish(
     status: &str,
     message: &str,
 ) -> Result<()> {
+    let mut tx = pool.begin().await?;
+    let mut status = status;
     let mut body = w.body.clone();
     let mut files = json!({});
     let mut prefix = None;
     body["message"] = json!(message);
     let mut details = BTreeMap::new();
     if let Some((o, p)) = result {
+        if let Some(batch) = o.batch {
+            let base=sqlx::query_scalar::<_,i64>("SELECT base_id FROM runs WHERE id=$1 AND lease_by=$2 AND status=$3 AND finished IS NULL FOR UPDATE")
+                .bind(w.id).bind(&w.lease_by).bind(&w.status).fetch_optional(&mut *tx).await?;
+            let Some(base) = base else { return Ok(()) };
+            match actions::record(&mut tx, base, w.id, &batch, &w.context).await? {
+                Some(receipt) => body["receipt"] = receipt,
+                None => {
+                    status = "Failed";
+                    body["message"] =
+                        json!("Orders changed during validation. Refresh and submit again.");
+                }
+            }
+        }
         files = json!(o.files);
         prefix = Some(p);
         for (key, value) in o.summary {
@@ -328,7 +376,8 @@ async fn finish(
     sqlx::query("UPDATE runs SET status=$3,finished=now(),prefix=$4,files=$5,body=$6,summary=$7,lease_until=NULL
         WHERE id=$1 AND lease_by=$2 AND status=$8 AND finished IS NULL")
         .bind(w.id).bind(&w.lease_by).bind(status).bind(prefix).bind(files).bind(body.to_string()).bind(summary).bind(&w.status)
-        .execute(pool).await?;
+        .execute(&mut *tx).await?;
+    tx.commit().await?;
     info!(id = w.id, status, "run reconciled");
     Ok(())
 }
@@ -346,6 +395,8 @@ mod tests {
             model: "sample".into(),
             image: "image".into(),
             base_path: None,
+            context: json!({}),
+            compare_path: None,
             job_uid: None,
             status: "Running".into(),
             request: "{}".into(),

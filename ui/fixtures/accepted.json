@@ -1,0 +1,133 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "list_run_portfolios",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/runs/13/portfolios",
+    "query": {
+      "limit": ["50"],
+      "status": ["accepted"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "total_count": 4,
+      "filtered_count": 4,
+      "limit": 50,
+      "offset": 0,
+      "items": [
+        {
+          "portfolio_id": "PENSION",
+          "status": "accepted",
+          "is_fault": false,
+          "reasons": [],
+          "metrics": {
+            "account_usd": 433956473.5,
+            "wave": 1.0,
+            "asked_usd": 65974517.000000015,
+            "bought_usd": 65963068.00000001,
+            "sold_usd": 52074493.99999999,
+            "turnover_pct": 0.11999934827565141,
+            "fill_ratio": 0.975171125542306,
+            "return_before": 0.049695607168202545,
+            "return_after": 0.051668813682584684,
+            "net_gain_bps": 0.0017877454948773818,
+            "cost_usd": 80482.00999600001,
+            "tracking_error_before": 0.006909249351576107,
+            "tracking_error": 0.0004064284540181934,
+            "dts_ratio_before": 0.6206231349600827,
+            "dts_ratio": 0.8002258995881134,
+            "duration_gap": -0.0019949034110826602
+          },
+          "proposal_count": 10,
+          "gross_face_usd": 116400000.0,
+          "seconds": 0.12820856092730537
+        },
+        {
+          "portfolio_id": "ENDOWMENT",
+          "status": "accepted",
+          "is_fault": false,
+          "reasons": [],
+          "metrics": {
+            "account_usd": 191897295.0,
+            "wave": 1.0,
+            "asked_usd": 29930751.000000004,
+            "bought_usd": 29940427.999999996,
+            "sold_usd": 22982153.999999996,
+            "turnover_pct": 0.11976278248216056,
+            "fill_ratio": 0.6500430276540673,
+            "return_before": 0.042802243420572955,
+            "return_after": 0.04616588815727443,
+            "net_gain_bps": 0.003178978896174645,
+            "cost_usd": 35436.875276,
+            "tracking_error_before": 0.003850676881457419,
+            "tracking_error": 0.00041336511922361726,
+            "dts_ratio_before": 0.7723992682455783,
+            "dts_ratio": 1.1241576487512774,
+            "duration_gap": -0.04259937004922332
+          },
+          "proposal_count": 8,
+          "gross_face_usd": 54400000.0,
+          "seconds": 0.12823516019852832
+        },
+        {
+          "portfolio_id": "CORE-PLUS",
+          "status": "accepted",
+          "is_fault": false,
+          "reasons": [],
+          "metrics": {
+            "account_usd": 1000860973.0,
+            "wave": 1.0,
+            "asked_usd": 160799807.50000003,
+            "bought_usd": 160637253.50000003,
+            "sold_usd": 119879687.25,
+            "turnover_pct": 0.11977656286334186,
+            "fill_ratio": 0.8445396335440265,
+            "return_before": 0.044961763622641523,
+            "return_after": 0.04751946925937385,
+            "net_gain_bps": 0.0023190670231383877,
+            "cost_usd": 238844.07499699996,
+            "tracking_error_before": 0.0020148952011238112,
+            "tracking_error": 4.4884768841881645e-5,
+            "dts_ratio_before": 0.7876808613428334,
+            "dts_ratio": 1.0228980834156705,
+            "duration_gap": -0.004474366974426047
+          },
+          "proposal_count": 23,
+          "gross_face_usd": 283400000.0,
+          "seconds": 0.1283572959364392
+        },
+        {
+          "portfolio_id": "SHORT-DUR",
+          "status": "accepted",
+          "is_fault": false,
+          "reasons": [],
+          "metrics": {
+            "account_usd": 275871535.0,
+            "wave": 1.0,
+            "asked_usd": 44004358.99999999,
+            "bought_usd": 43990292.00000001,
+            "sold_usd": 33072790.999999996,
+            "turnover_pct": 0.11988475360460801,
+            "fill_ratio": 0.7579968611745942,
+            "return_before": 0.03717373855445071,
+            "return_after": 0.03958896289048451,
+            "net_gain_bps": 0.002278006375010747,
+            "cost_usd": 37854.529537,
+            "tracking_error_before": 0.002318317740846182,
+            "tracking_error": 0.0004263988188375886,
+            "dts_ratio_before": 0.7465864399869399,
+            "dts_ratio": 1.0908018550633098,
+            "duration_gap": 0.04315388212248816
+          },
+          "proposal_count": 11,
+          "gross_face_usd": 76500000.0,
+          "seconds": 0.12819152005249634
+        }
+      ]
+    }
+  }
+}

@@ -15,6 +15,13 @@ re-encode parameter JSON before writing the Job request.
   are unsuitable for production.
 - Keep credentials, catalogues, datasets and local result files out of Git. Use
   `.lab/` for private configuration and `target/` for build and test output.
-- The sibling Studio checkout contains the model worker, OpenAPI and UI. The
-  sibling fi-core package owns the view specification. Read each checkout's
-  instructions before editing it.
+- The UI, worker and synthetic models live in `ui/`, `worker/` and `examples/`.
+  Run the Python checks and UI tests in the README. Regenerate the client
+  from `ui/openapi.json` after contract changes. Never edit generated files by hand.
+- The sibling fi-core package owns the view specification. Trellis owns model execution.
+  Read each checkout's instructions before editing it.
+
+For model and UI changes, consult `docs/models-and-views.md` and `docs/ui-design.md`.
+Keep model names out of `ui/src`. Use the release-specific view on run pages and
+read ticket prices from the JSON projections. Keep mutation keys stable for retries.
+Run browser tests with a single worker. The test launcher starts its own database.

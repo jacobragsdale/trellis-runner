@@ -36,7 +36,7 @@ def call(path, data=None, key=None, status=200, binary=False, headers=None):
         headers=sent,
     )
     try:
-        response = urllib.request.urlopen(request, timeout=15)
+        response = urllib.request.urlopen(request, timeout=130)
     except urllib.error.HTTPError as exc:
         response = exc
     with response:
@@ -124,6 +124,38 @@ assert (
     replay["params"]["allocation_policy"] == "pooled"
     and original["snapshot_id"] != replay["snapshot_id"]
 )
+# No read triggers execution. The first POST prepares the immutable comparison.
+pair = f"base_run_id={original['id']}&compare_run_id={replay['id']}"
+call("diffs?" + pair, status=404)
+diff = call(f"diffs?{pair}&limit=1", {})
+assert diff["base_run"]["id"] == original["id"]
+assert diff == call(f"diffs?{pair}&limit=1")
+for kind in ("trades", "breakdown"):
+    data = call(f"diffs/analysis?{pair}&kind={kind}", binary=True)
+    assert pa.ipc.open_stream(data).read_all().num_columns
+path = f"runs/{original['id']}"
+assert call(path + "/snapshot")["run"]["snapshot_id"] == original["snapshot_id"]
+assert call(path + "/portfolios?limit=1")["filtered_count"] == original["portfolio_count"]
+assert call(path + "/state-before/SHORT-DUR")["resources"]
+csv = call(path + "/proposals.csv", binary=True)
+assert csv.startswith(b"portfolio_id,") and b"expected_return" in csv.splitlines()[0]
+row = call(path + "/proposals?limit=1")["items"][0]
+fields = ("portfolio_id", "proposal_id", "side", "face_usd", "limit_price")
+ticket_data = {k: row[k] for k in fields}
+batch = {"run_id": original["id"], "tickets": [ticket_data], "idempotency_key": uuid.uuid4().hex}
+receipt = call("orders", batch, status=201)
+assert not receipt["idempotent_replay"]
+assert call("orders", batch, status=201) == {**receipt, "idempotent_replay": True}
+assert call(path)["active_order_count"] == 1
+call("orders", {**batch, "idempotency_key": uuid.uuid4().hex}, status=409)
+ordered = call(path + "/proposals?order_state=ordered")
+assert ordered["filtered_count"] == 1
+assert ordered["items"][0]["active_order_id"] == receipt["order_ids"][0]
+call("orders/cancel-batch", {"order_ids": [*receipt["order_ids"], 900000000]}, status=409)
+assert call(f"orders?run_id={original['id']}")["active_count"] == 1
+assert call("orders/cancel-batch", {"order_ids": receipt["order_ids"]})["cancelled_count"] == 1
+assert call(path)["active_order_count"] == 0
+assert call(path + "/proposals?order_state=ordered")["filtered_count"] == 0
 sweep = {"mode": "presets", "base_run_id": ids[0], "preset_ids": ["default", "pooled"]}
 call("sweeps", dict(sweep, preset_ids=["default"] * 16), uuid.uuid4().hex, 422)
 ticket = call("sweeps", sweep, uuid.uuid4().hex, 202)

@@ -19,3 +19,24 @@ CREATE INDEX IF NOT EXISTS runs_listing ON runs(owner, id DESC);
 CREATE INDEX IF NOT EXISTS runs_model ON runs(owner, model, id DESC);
 CREATE INDEX IF NOT EXISTS active_runs ON runs(status,lease_until,id)
     WHERE status IN ('Queued','Running','Cancelling');
+-- Widen the original two-operation constraint once, including on existing databases.
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='runs'::regclass AND conname='runs_operation') THEN
+        ALTER TABLE runs DROP CONSTRAINT IF EXISTS runs_kind_check;
+        ALTER TABLE runs ADD CONSTRAINT runs_operation CHECK(kind IN ('run','sweep','comparison','paper'));
+    END IF;
+END $$;
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS context jsonb NOT NULL DEFAULT '{}';
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS compare_path text;
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS ledger_revision bigint NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS paper_orders(
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    run_id bigint NOT NULL REFERENCES runs(id),
+    batch_id bigint NOT NULL REFERENCES runs(id),
+    ticket jsonb NOT NULL,
+    submitted_at timestamptz NOT NULL DEFAULT now(),
+    cancelled_at timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_active_ticket
+    ON paper_orders(run_id,(ticket->>'portfolio_id'),(ticket->>'proposal_id')) WHERE cancelled_at IS NULL;
+CREATE INDEX IF NOT EXISTS orders_by_run ON paper_orders(run_id,id DESC);

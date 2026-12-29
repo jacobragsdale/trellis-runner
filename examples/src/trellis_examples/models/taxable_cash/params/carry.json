@@ -1,0 +1,10 @@
+{
+  "min_rating": "BBB-",
+  "krd_penalty_bps": 3.0,
+  "duration_band": 0.75,
+  "max_dts_ratio": 2.0,
+  "max_issuer_pct": 0.06,
+  "sector_band_pct": 0.12,
+  "min_lot_usd": 25000,
+  "min_invested_pct": 0.98
+}

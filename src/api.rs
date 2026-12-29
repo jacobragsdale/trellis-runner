@@ -21,7 +21,7 @@ enum Sweep {
     Grid {
         base_run_id: i64,
         param_name: String,
-        values: Vec<Box<RawValue>>,
+        values: Vec<Value>,
     },
     Presets {
         base_run_id: i64,
@@ -64,6 +64,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use subtle::ConstantTimeEq;
 use tracing::error;
 
+#[derive(Debug)]
 pub struct Error(pub StatusCode, pub &'static str);
 pub type Reply<T> = std::result::Result<T, Error>;
 pub const MISSING: Error = Error(StatusCode::NOT_FOUND, "Resource not found");
@@ -111,6 +112,14 @@ pub async fn auth(
     mut req: axum::extract::Request,
     next: Next,
 ) -> Response {
+    if req.method() != axum::http::Method::GET
+        && req
+            .headers()
+            .get("sec-fetch-site")
+            .is_some_and(|v| v == "cross-site")
+    {
+        return StatusCode::FORBIDDEN.into_response();
+    }
     let h = req
         .headers()
         .get(header::AUTHORIZATION)
@@ -322,10 +331,64 @@ pub async fn submit(
     headers: HeaderMap,
     raw: String,
 ) -> Reply<Response> {
+    accept(a, owner, op, headers, raw, None).await
+}
+
+// Resolve identity and parameters from the saved point. The client only supplies its index.
+pub async fn promote(
+    State(a): State<Shared>,
+    Extension(User(owner)): Extension<User>,
+    Path((sweep, index)): Path<(i64, i32)>,
+    headers: HeaderMap,
+) -> Reply<Response> {
+    if !(0..15).contains(&index) {
+        return Err(INVALID);
+    }
+    let (model, base, params): (String, i64, String) = sqlx::query_as(
+        "SELECT model,base_id,(body::json->'points'->$3::int->'params')::text FROM runs
+        WHERE kind='sweep' AND owner=$1 AND id=$2 AND status='Completed'
+        AND json_typeof(body::json->'points'->$3::int->'params')='object'",
+    )
+    .bind(&owner)
+    .bind(sweep)
+    .bind(index)
+    .fetch_optional(&a.db)
+    .await?
+    .ok_or(MISSING)?;
+    let request = Request {
+        model_id: model,
+        preset_id: None,
+        as_of_date: None,
+        portfolios: None,
+        replay_from_run_id: Some(base),
+        params: Some(RawValue::from_string(params).map_err(|_| INVALID)?),
+        label: Some(format!("Sweep {sweep} point {}", index + 1)),
+    };
+    accept(
+        a,
+        owner,
+        Operation::Run,
+        headers,
+        serde_json::to_string(&request).map_err(|_| INVALID)?,
+        Some((sweep, index)),
+    )
+    .await
+}
+
+async fn accept(
+    a: Shared,
+    owner: String,
+    op: Operation,
+    headers: HeaderMap,
+    raw: String,
+    promotion: Option<(i64, i32)>,
+) -> Reply<Response> {
     let key = headers
         .get("idempotency-key")
         .and_then(|s| s.to_str().ok())
-        .filter(|s| !s.is_empty() && s.len() <= 128)
+        .filter(|s| {
+            !s.is_empty() && s.len() <= 128 && !s.starts_with("diff:") && !s.starts_with("paper:")
+        })
         .ok_or(Error(StatusCode::BAD_REQUEST, "Provide an Idempotency-Key"))?;
     let mut tx = a.db.begin().await?;
     sqlx::query("SELECT pg_advisory_xact_lock(4288822)")
@@ -412,21 +475,12 @@ pub async fn submit(
     } else {
         None
     };
-    let (total, mine): (i64, i64) = sqlx::query_as(
-        "SELECT count(*),count(*) FILTER(WHERE owner=$1)
-         FROM runs WHERE status IN ('Queued','Running','Cancelling')",
-    )
-    .bind(&owner)
-    .fetch_one(&mut *tx)
-    .await?;
-    if total >= 256 || mine >= 64 {
-        return Err(BUSY);
-    }
+    capacity(&mut tx, &owner).await?;
     let (id, created): (i64, chrono::DateTime<chrono::Utc>) = sqlx::query_as(
         "INSERT INTO runs(owner,idem,request,model,release,attempt,status,base_path,kind,base_id)
          VALUES($1,$2,$3,$4,$5,$6,'Queued',$7,$8,$9) RETURNING id,created",
     )
-    .bind(owner)
+    .bind(&owner)
     .bind(key)
     .bind(&raw)
     .bind(&req.model_id)
@@ -453,9 +507,13 @@ pub async fn submit(
             "params":{},"requested_portfolios":req.portfolios,"parent_run_id":req.replay_from_run_id,"as_of_date":date,
             "portfolio_count":req.portfolios.as_ref().map_or(model.portfolios.len(),Vec::len),"has_results":false,"snapshot_id":null,
             "accepted_count":0,"fault_count":0,"rejected_count":0,"active_order_count":0,"proposal_count":0,"gross_notional_usd":0,
-            "kpis":[],"top_rejection_reasons":[],"compliance_summary":[],"available_datasets":[],"plan":null,"sweep_id":null,"variant_index":null
+            "kpis":[],"top_rejection_reasons":[],"compliance_summary":[],"available_datasets":[],"plan":null,"sweep_id":promotion.map(|x|x.0),"variant_index":promotion.map(|x|x.1)
         })
     };
+    if let Some((sweep, index)) = promotion {
+        sqlx::query("UPDATE runs SET body=jsonb_set(body::jsonb,ARRAY['points',$2::int::text,'promoted_run_id'],to_jsonb($3::bigint))::text
+           WHERE id=$1 AND owner=$4 AND kind='sweep'").bind(sweep).bind(index).bind(id).bind(&owner).execute(&mut *tx).await?;
+    }
     sqlx::query("UPDATE runs SET body=$2,summary=$2 WHERE id=$1")
         .bind(id)
         .bind(body.to_string())
@@ -506,4 +564,29 @@ pub async fn cancel(
         Json(json!({"id":id,"status":"Cancelling"})),
     )
         .into_response())
+}
+
+pub async fn capacity(tx: &mut sqlx::Transaction<'_, sqlx::Postgres>, owner: &str) -> Reply<()> {
+    let (total, mine): (i64, i64) = sqlx::query_as(
+        "SELECT count(*),count(*) FILTER(WHERE owner=$1)
+         FROM runs WHERE status IN ('Queued','Running','Cancelling')",
+    )
+    .bind(owner)
+    .fetch_one(&mut **tx)
+    .await?;
+    if total >= 256 || mine >= 64 {
+        return Err(BUSY);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn grid_accepts_numeric_values_without_reencoding_request() {
+        let input = r#"{"base_run_id":1,"mode":"grid","param_name":"example","values":[0.1,1.0]}"#;
+        let grid: Sweep = serde_json::from_str(input).unwrap();
+        assert_eq!(grid.fields().unwrap(), (1, "grid", Some("example"), 2));
+    }
 }

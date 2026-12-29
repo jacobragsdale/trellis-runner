@@ -1,8 +1,10 @@
 //! One HTTP process with an independent, restartable dispatch loop.
+mod actions;
 mod api;
 mod artifacts;
 mod controller;
 mod jobs;
+mod reports;
 
 use anyhow::{Context, Result, ensure};
 use axum::{Router, body::Bytes, extract::DefaultBodyLimit, routing::get};
@@ -22,7 +24,8 @@ struct Catalog {
     contract: u8,
     version: String,
     image: String,
-    models: BTreeMap<String, Model>,
+    // Keep the model registry’s presentation order.
+    models: indexmap::IndexMap<String, Model>,
 }
 
 #[derive(Deserialize)]
@@ -59,6 +62,8 @@ enum OutcomeStatus {
 
 #[derive(Deserialize)]
 struct Outcome {
+    #[serde(skip)]
+    batch: Option<String>,
     contract: u8,
     id: i64,
     release: String,
@@ -78,6 +83,8 @@ struct App {
     root: PathBuf,
     catalog: Catalog,
     users: BTreeMap<String, String>,
+    documents: reports::Documents,
+    reports: Arc<Semaphore>,
     downloads: Arc<Semaphore>,
     blobs: Cache<(String, i64, String), Bytes>,
     logs: Cache<(String, i64), Bytes>,
@@ -201,12 +208,21 @@ async fn main() -> Result<()> {
         root,
         catalog,
         users,
+        documents: reports::cache(),
+        reports: Arc::new(Semaphore::new(3)),
         downloads: Arc::new(Semaphore::new(32)),
         blobs: cache(64 << 20),
         logs: cache(8 << 20),
-        terminal: cache(16 << 20),
+        terminal: Cache::builder()
+            .max_capacity(16 << 20)
+            .time_to_live(Duration::from_secs(3))
+            .weigher(|_, v: &Bytes| v.len() as u32 + 256)
+            .build(),
         notify: Default::default(),
     });
+    // A lost notification can stale a displayed count for at most one short TTL.
+    // Order validation always reads the authoritative ledger under lock.
+    tokio::spawn(actions::watch_orders(url, app.terminal.clone()));
     let backend = jobs::Backend::open(&app.catalog.image).await?;
     let slots: i64 = setting("RUNNER_SLOTS", "2").parse()?;
     ensure!((1..=64).contains(&slots), "slots must be 1..64");
@@ -217,11 +233,21 @@ async fn main() -> Result<()> {
             .layer(axum::Extension(kind))
     };
     let mut router = Router::new()
+        .merge(actions::router())
+        .merge(reports::router())
+        .route(
+            "/api/openapi.json",
+            get(|| async { api::encoded(include_str!("../ui/openapi.json")) }),
+        )
         .route("/api/health", get(api::health))
         .route("/api/models", get(api::models))
         .route("/api/models/{model}", get(api::model))
         .route("/api/models/{model}/portfolios", get(api::book))
         .nest("/api/runs", resources(api::Operation::Run))
+        .route(
+            "/api/sweeps/{id}/promote/{index}",
+            axum::routing::post(api::promote),
+        )
         .nest("/api/sweeps", resources(api::Operation::Sweep))
         .route("/api/runs/{id}/model", get(api::pinned))
         .route("/api/runs/{id}/cancel", axum::routing::post(api::cancel))

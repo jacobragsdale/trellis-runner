@@ -2,7 +2,7 @@
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const studio = createRequire(new URL("../../trellis-studio/ui/package.json", import.meta.url));
+const studio = createRequire(new URL("../ui/package.json", import.meta.url));
 const { chromium, expect } = studio("@playwright/test");
 const [, , baseURL = "http://127.0.0.1:8821", token] = process.argv.filter((x) => x !== "--all");
 const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"] });
@@ -20,7 +20,7 @@ try {
     if (r.status() >= 400 && r.status() !== 401) errors.push([r.status(), r.url()]);
   });
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Orders", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Orders", exact: true })).toBeVisible();
   const response = await page.request.get("/api/runs?limit=200");
   const { items } = await response.json();
   const run = items.find(

@@ -1,0 +1,35 @@
+[project]
+name = "trellis-examples"
+version = "0.1.0"
+description = "Ten synthetic fixed-income Trellis models"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = [
+    "scipy>=1.17",
+    "trellis-worker",
+    "fi-core>=0.5.0",
+    "numpy>=2.5.4",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
+    "trellis>=0.8.0",
+]
+
+[project.entry-points."trellis.models"]
+muni_ladder = "trellis_examples.models.muni_ladder.model"
+muni_tlh = "trellis_examples.models.muni_tlh.model"
+muni_liquidity = "trellis_examples.models.muni_liquidity.model"
+taxable_cash = "trellis_examples.models.taxable_cash.model"
+taxable_rebalance = "trellis_examples.models.taxable_rebalance.model"
+taxable_liquidation = "trellis_examples.models.taxable_liquidation.model"
+inst_allocator = "trellis_examples.models.inst_allocator.model"
+inst_ldi = "trellis_examples.models.inst_ldi.model"
+ins_new_money = "trellis_examples.models.ins_new_money.model"
+ins_alm_rebal = "trellis_examples.models.ins_alm_rebal.model"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "trellis_examples"

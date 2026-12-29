@@ -1,0 +1,21 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "runner_logs",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/runs/13/logs"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "items": [],
+      "cursor": 0,
+      "more": false,
+      "status": "Completed",
+      "truncated": false,
+      "attempt": "demo"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "list_proposals",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/runs/13/proposals",
+    "query": {
+      "limit": ["1"],
+      "order_state": ["unordered"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "total_count": 52,
+      "filtered_count": 51,
+      "limit": 1,
+      "offset": 0,
+      "items": [
+        {
+          "portfolio_id": "PENSION",
+          "proposal_id": "PENSION:T-06:S",
+          "bond_id": "T-06",
+          "issuer_name": "US Treasury Bond",
+          "side": "Sell",
+          "face_usd": 50100000,
+          "limit_price": 101.4836,
+          "net_money_usd": 51068757.304314,
+          "cost_usd": 15206.695686000001,
+          "extra": {
+            "wave": 1,
+            "concession_bps": 0.0,
+            "expected_return": 0.050166999999999996,
+            "weight_change": -0.11771679216579307
+          },
+          "compliance": {
+            "inventory": "pass",
+            "high_yield": "pass",
+            "duration_gap": "pass"
+          },
+          "active_order_id": null,
+          "ordered_face_usd": null,
+          "order_status": null
+        }
+      ],
+      "buy_face_usd": 295000000,
+      "sell_face_usd": 234700000,
+      "gross_face_usd": 529700000,
+      "est_cost_usd": 389649.408466,
+      "est_net_usd": -73902094.65846601
+    }
+  }
+}
