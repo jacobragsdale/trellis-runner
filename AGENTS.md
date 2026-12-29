@@ -21,7 +21,7 @@ re-encode parameter JSON before writing the Job request.
 - The sibling fi-core package owns the view specification. Trellis owns model execution.
   Read each checkout's instructions before editing it.
 
-For model and UI changes, consult `docs/models-and-views.md` and `docs/ui-design.md`.
+For model and UI changes, consult `docs/models-and-views.md`.
 Keep model names out of `ui/src`. Use the release-specific view on run pages and
 read ticket prices from the JSON projections. Keep mutation keys stable for retries.
 Run browser tests with a single worker. The test launcher starts its own database.

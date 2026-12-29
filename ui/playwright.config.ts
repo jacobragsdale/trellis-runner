@@ -1,4 +1,4 @@
-/* The browser tests of the whole studio: the built frontend, the API and the solver, with nothing recorded or faked.
+/* The browser tests of the whole runner: the built frontend, the API and the solver, with nothing recorded or faked.
  * `npx playwright test` builds the frontend, starts the API on a state folder of its own and stops both at the end. */
 
 import { defineConfig } from "@playwright/test";

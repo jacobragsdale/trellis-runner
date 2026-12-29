@@ -6,8 +6,6 @@ from http import HTTPStatus
 
 from pydantic import BaseModel, ConfigDict
 
-MEDIA_TYPE = "application/problem+json"
-
 
 class FieldProblem(BaseModel):
     """One field at fault: `pointer` names one of the body, such as `#/tickets/2/face_usd`, and `parameter` one of the URL."""
@@ -23,7 +21,6 @@ class Problem(BaseModel):
     model_config = ConfigDict(use_attribute_docstrings=True)
 
     type: str
-    """The kind of problem, for code to branch on: `not-found`, `conflict`, `invalid-request`, `queue-full`, `bad-request`, `internal-error`."""
     title: str
     status: int
     detail: str
@@ -33,15 +30,11 @@ class Problem(BaseModel):
 
 
 class RefusedError(Exception):
-    """A request the API turns down. Raise one anywhere under a route."""
+    """A business rule rejected a Job. Return the structured problem in the outcome."""
 
     def __init__(self, status: HTTPStatus, detail: str, *, kind: str, errors: Sequence[FieldProblem] = ()) -> None:
         super().__init__(detail)
         self.problem = Problem(type=kind, title=status.phrase, status=status, detail=detail, errors=list(errors))
-
-
-def not_found(detail: str) -> RefusedError:
-    return RefusedError(HTTPStatus.NOT_FOUND, detail, kind="not-found")
 
 
 def conflict(detail: str, errors: Sequence[FieldProblem] = ()) -> RefusedError:
@@ -50,14 +43,6 @@ def conflict(detail: str, errors: Sequence[FieldProblem] = ()) -> RefusedError:
 
 def invalid(detail: str, errors: Sequence[FieldProblem] = ()) -> RefusedError:
     return RefusedError(HTTPStatus.UNPROCESSABLE_CONTENT, detail, kind="invalid-request", errors=errors)
-
-
-def bad_request(detail: str) -> RefusedError:
-    return RefusedError(HTTPStatus.BAD_REQUEST, detail, kind="bad-request")
-
-
-def queue_full(detail: str) -> RefusedError:
-    return RefusedError(HTTPStatus.TOO_MANY_REQUESTS, detail, kind="queue-full")
 
 
 def pointer(*path: str | int) -> str:

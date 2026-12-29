@@ -1,4 +1,4 @@
-"""Release exporter and batch entry point for Studio models. Run once per Job."""
+"""Release exporter and batch entry point for Trellis models. Run once per Job."""
 
 import argparse
 import json
@@ -10,17 +10,15 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
-import pyarrow as pa
 import trellis
 from fi_core.views import validate_view_spec
 from pydantic import JsonValue, ValidationError
 
 from trellis_worker import registry
-from trellis_worker.registry import StudioModel
-from trellis_worker.results import blotter, catalog, diffing, inspecting, launch, orders, problems, records, sweeps
-from trellis_worker.results.arrow_ipc import write_arrow
-from trellis_worker.results.schemas import ModelDetail, RunSummary, SweepPoint
-from trellis_worker.results.snapshots import Snapshots
+from trellis_worker.registry import RegisteredModel
+from trellis_worker.results import blotter, catalog, diffing, inspecting, orders, problems, records, sweeps
+from trellis_worker.results.arrow_ipc import read_arrow, write_arrow
+from trellis_worker.results.schemas import ModelDetail, RunSummary
 
 STDERR = sys.stderr
 
@@ -33,10 +31,9 @@ def dump(path: Path, data: object) -> None:
 
 def release(path: Path, version: str, image: str) -> None:
     """Export the release and a dated listing from the synthetic pilot."""
-    books = catalog.Books()
     models = {}
     for key, model in registry.discover().items():
-        book = books.of(model)
+        book = catalog.read_book(model)
         detail = ModelDetail(
             summary=model.summary,
             view_spec=model.spec,
@@ -50,10 +47,10 @@ def release(path: Path, version: str, image: str) -> None:
     dump(path, {"contract": 1, "version": version, "trellis_version": trellis.__version__, "image": image, "models": models})
 
 
-def report(run_id: int, output: Path, model: StudioModel, snapshot_id: str, params: dict[str, Any]) -> dict[str, Any]:
-    snapshots = Snapshots(output / "snapshots")
-    measured = records.measured(model, params, snapshots, snapshot_id)
-    tables = snapshots.tables(model, snapshot_id)
+def report(run_id: int, output: Path, model: RegisteredModel, snapshot_id: str, params: dict[str, Any]) -> dict[str, Any]:
+    path = output / "snapshots" / snapshot_id
+    run = trellis.open_run(path, env_file=None)
+    tables = registry.extract_analysis_datasets(model.model_id, run)
     validate_view_spec(model.module, model.spec, tables)
     analysis = output / "analysis"
     analysis.mkdir()
@@ -61,53 +58,21 @@ def report(run_id: int, output: Path, model: StudioModel, snapshot_id: str, para
         if not name.isascii() or not name.replace("_", "").replace("-", "").isalnum():
             msg = "Invalid analysis dataset name"
             raise ValueError(msg)
-        with pa.OSFile(str(analysis / name), "wb") as stream:
-            write_arrow(table, stream)
-    run = snapshots.open(snapshot_id)
-    portfolios = inspecting.portfolio_results(model, run, tables[model.spec.blotter.dataset].to_pandas())
+        write_arrow(table, analysis / name)
+    rows = blotter.proposal_rows(tables[model.spec.blotter.dataset])
+    portfolios = inspecting.portfolio_results(model, run, rows)
     dump(output / "portfolios.json", [one.model_dump(mode="json") for one in portfolios])
     dump(output / "snapshot.json", inspecting.snapshot_file(run).model_dump(mode="json"))
-    book = blotter.Blotters(snapshots).of(model, snapshot_id)
-    rows = book.matching(blotter.ProposalFilter(), {})
-    # Write in blocks and retain the model's search text and signed totals.
     with (output / "proposals.json").open("w") as stream:
         stream.write("[")
-        for start in range(0, len(rows), 512):
-            page = book.page(rows, limit=512, offset=start)
-            for index, proposal in enumerate(page.items, start):
-                row = proposal.model_dump(mode="json")
-                row["_search"] = rows["__search"].iloc[index]
-                row["_net"] = proposal.net_money_usd * (1 if proposal.side == "Sell" else -1)
-                row["_buy"] = proposal.face_usd if proposal.side == "Buy" else 0
-                row["_sell"] = proposal.face_usd if proposal.side == "Sell" else 0
-                if index:
-                    stream.write(",")
-                json.dump(row, stream, allow_nan=False, separators=(",", ":"))
+        for index, row in enumerate(blotter.proposals(model, tables, rows)):
+            if index:
+                stream.write(",")
+            json.dump(row, stream, allow_nan=False, separators=(",", ":"))
         stream.write("]")
     if model.trellis.uses_state:
-        states = {}
-        for portfolio in portfolios:
-            try:
-                state = inspecting.state_before(model, snapshots, run_id, snapshot_id, portfolio.portfolio_id)
-            except problems.RefusedError:
-                continue
-            states[portfolio.portfolio_id] = state.model_dump(mode="json")
-        dump(output / "states.json", states)
-    return {
-        "status": measured.status,
-        "snapshot_id": snapshot_id,
-        "summary": {
-            "params": params,
-            "portfolio_count": len(portfolios),
-            "accepted_count": measured.accepted,
-            "rejected_count": measured.rejected,
-            "fault_count": measured.faults,
-            "proposal_count": measured.proposals,
-            "gross_notional_usd": measured.gross_notional,
-            "kpis": [one.model_dump(mode="json") for one in measured.kpis],
-        },
-        "details": measured.results.model_dump(mode="json"),
-    }
+        dump(output / "states.json", inspecting.states_before(model, run, run_id, path))
+    return records.report(model, params, run, tables, portfolios).model_dump(mode="json")
 
 
 class Events:
@@ -157,28 +122,29 @@ def execute(output: Path, request: dict[str, Any], events: Events) -> dict[str, 
     spec = request["request"]
     model = registry.find(spec["model_id"])
     base = Path(os.environ.get("BASE_DIR", "/base"))
-    replay = spec.get("replay_from_run_id")
     events.write("validating", model=model.model_id)
-    if spec.get("preset_id") and not any(p.id == spec["preset_id"] for p in model.spec.presets):
-        return failure("invalid_params", "Unknown preset.", [{"path": ["preset_id"], "message": "Unknown preset."}])
+    original = json.loads((base / "outcome.json").read_bytes()) if spec.get("replay_from_run_id") else None
+    preset = spec.get("preset_id")
     try:
-        if replay and not spec.get("preset_id"):
-            defaults = json.loads((base / "outcome.json").read_bytes())["summary"]["params"]
+        if preset is not None:
+            defaults = model.params(preset).model_dump(mode="json")
+        elif original is not None:
+            defaults = original["summary"]["params"]
         else:
-            defaults = catalog.preset_params(model, spec.get("preset_id"))
+            # A nested group may override its field defaults. Preserve siblings of dotted overrides.
+            defaults = model.trellis.params.model_validate_json("{}").model_dump(mode="json")
         raw = catalog.overlaid(defaults, spec.get("params") or {})
         params = model.trellis.params.model_validate_json(json.dumps(raw, allow_nan=False))
+    except LookupError:
+        return failure("invalid_params", "Unknown preset.", [{"path": ["preset_id"], "message": "Unknown preset."}])
     except ValidationError as exc:
         fields = [{"path": list(err["loc"]), "message": err["msg"][:256]} for err in exc.errors(include_input=False, include_url=False)[:32]]
         return failure("invalid_params", "Correct the highlighted parameters.", fields)
-    except catalog.ParamsError:
-        return failure("invalid_params", "Unknown preset.", [{"path": ["preset_id"], "message": "Unknown preset."}])
     events.write("solving")
     os.environ["FI_LOG_FORMAT"] = "json"
     with redirect_stdout(sys.stderr), redirect_stderr(ModelLogs(events)):
-        if replay:
-            original = json.loads((base / "outcome.json").read_bytes())["snapshot_id"]
-            run = trellis.replay(model.trellis, str(base / "snapshots" / original), params=params, snapshots=output / "snapshots", workers=1, env_file=None)
+        if original is not None:
+            run = trellis.replay(model.trellis, str(base / "snapshots" / original["snapshot_id"]), params=params, snapshots=output / "snapshots", workers=1, env_file=None)
         else:
             # PORT: replace the synthetic fixture with the configured environment's datasets.
             run = trellis.run(
@@ -209,13 +175,11 @@ def sweep(request: dict[str, Any], events: Events) -> dict[str, Any]:
     try:
         if spec["mode"] == "grid":
             name = spec["param_name"]
-            variants = launch.grid_variants(model, original["summary"]["params"], name, spec["values"])
+            variants = sweeps.grid_variants(model, original["summary"]["params"], name, spec["values"])
             label = model.spec.param_fields()[name].label
         else:
-            variants = launch.preset_variants(model, spec["preset_ids"])
+            variants = sweeps.preset_variants(model, spec["preset_ids"])
             label = None
-        for variant in variants:
-            model.trellis.params.model_validate_json(json.dumps(variant.params, allow_nan=False))
     except problems.RefusedError as exc:
         return failure("invalid_params", exc.problem.detail, [{"path": [err.pointer or ""], "message": err.detail} for err in exc.problem.errors])
     except ValidationError:
@@ -224,8 +188,7 @@ def sweep(request: dict[str, Any], events: Events) -> dict[str, Any]:
     os.environ["FI_LOG_FORMAT"] = "json"
     with redirect_stdout(sys.stderr), redirect_stderr(ModelLogs(events)):
         data = trellis.sweep(model.trellis, str(base / "snapshots" / original["snapshot_id"]), params=[v.params for v in variants], workers=1, env_file=None)
-    points = sweeps.sweep_points(model, data, len(variants))
-    answers = [SweepPoint(**v.model_dump(), **point.model_dump(), promoted_run_id=None) for v, point in zip(variants, points, strict=True)]
+    answers = sweeps.sweep_points(model, data, variants)
     return {
         "status": "Completed",
         "details": {"param_label": label, "variants": [v.model_dump(mode="json") for v in variants], "points": [p.model_dump(mode="json") for p in answers]},
@@ -237,25 +200,18 @@ def action(output: Path, request: dict[str, Any], events: Events) -> dict[str, A
     context = request["context"]
     model = registry.find(request["model_id"])
     events.write("validating", model=model.model_id)
-    base = Path(os.environ.get("BASE_DIR", "/base")) / "snapshots"
-    other = Path(os.environ.get("COMPARE_DIR", "/compare")) / "snapshots"
-    snapshots = Snapshots(base, other)
+    base = Path(os.environ.get("BASE_DIR", "/base"))
     if request["operation"] == "comparison":
         events.write("comparing")
-        left, right = (diffing.Side(RunSummary.model_validate(context[key]), context[key]["snapshot_id"]) for key in ("base", "compare"))
-        diffs = diffing.Diffs(snapshots)
-        found = diffs.between(model, left, right)
-        page = diffing.trade_page(found.trades, change_type="all", search=None, limit=len(found.trades.rows), offset=0)
-        report = diffing.run_diff(model, left, right, found, page)
+        other = Path(os.environ.get("COMPARE_DIR", "/compare"))
+        left, right = (diffing.Side(RunSummary.model_validate(context[key]), root, context[key]["snapshot_id"]) for key, root in (("base", base), ("compare", other)))
+        report = diffing.compare_runs(model, left, right, output / "analysis")
         dump(output / "comparison.json", report.model_dump(mode="json"))
-        (output / "analysis").mkdir()
-        for kind in ("trades", "breakdown"):
-            (output / "analysis" / kind).write_bytes(diffs.stream(model, left, right, kind))
     else:
         events.write("checking_tickets")
-        book = blotter.Blotters(snapshots).of(model, context["base"]["snapshot_id"])
+        rows = blotter.proposal_rows(read_arrow(base / "analysis" / model.spec.blotter.dataset))
         taken = {(a, b) for a, b in context["occupied"]}
-        tickets = orders.decide(model, book, request["request"], taken, filtered=context["filtered"])
+        tickets = orders.decide(model, rows, request["request"], taken, filtered=context["filtered"])
         dump(output / "batch.json", tickets)
     return {"status": "Completed"}
 

@@ -2,7 +2,7 @@
 
 import { StateBefore } from "./answers.ts";
 
-import { ask, drawn, expect, seededRun, tabsOf, test } from "./studio.ts";
+import { ask, drawn, expect, seededRun, tabsOf, test } from "./runner.ts";
 
 test("the plan runs in three waves, and the last account finds what the others left", async ({
   page,

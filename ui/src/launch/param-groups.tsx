@@ -3,7 +3,7 @@
 import { Badge, ChevronDownIcon } from "@basis/ui";
 import type { ReactElement } from "react";
 
-import type { ParamProblem, ViewSpec } from "#api/client.ts";
+import type { ViewSpec } from "#api/client.ts";
 
 import { changedBetween } from "./draft.ts";
 import type { DraftParams, DraftValue } from "./draft.ts";
@@ -13,28 +13,20 @@ interface ParamGroupsProps {
   readonly spec: ViewSpec;
   readonly params: DraftParams;
   readonly baseline: DraftParams;
-  readonly problems: readonly ParamProblem[];
   readonly onChange: (name: string, value: DraftValue) => void;
 }
 
-function ParamGroups({
-  spec,
-  params,
-  baseline,
-  problems,
-  onChange,
-}: ParamGroupsProps): ReactElement {
+function ParamGroups({ spec, params, baseline, onChange }: ParamGroupsProps): ReactElement {
   const changed = new Set(changedBetween(baseline, params));
   return (
     <div className="flex flex-col gap-3">
       {spec.params_ui.map((group) => {
         const count = group.fields.filter(({ name }) => changed.has(name)).length;
-        const wrong = group.fields.some(({ name }) => problems.some(({ field }) => field === name));
         return (
           <details
             className="group/params rounded-lg border border-border"
             key={group.id}
-            open={group.collapsed !== true || wrong || undefined}
+            open={group.collapsed !== true || undefined}
           >
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 select-none">
               <span className="-rotate-90 text-muted-foreground group-open/params:rotate-0">
@@ -50,9 +42,6 @@ function ParamGroups({
               {group.fields.map((field) => (
                 <ParamControl
                   baseline={baseline[field.name] ?? null}
-                  errors={problems
-                    .filter((problem) => problem.field === field.name)
-                    .map(({ message }) => message)}
                   field={field}
                   key={field.name}
                   onChange={(value) => {

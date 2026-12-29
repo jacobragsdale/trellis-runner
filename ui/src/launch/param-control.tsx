@@ -5,7 +5,7 @@ import { useId } from "react";
 import type { ReactElement } from "react";
 
 import type { ParamFieldSpec } from "#api/client.ts";
-import { AmountField, unreadable } from "#format/amount-field.tsx";
+import { AmountField } from "#format/amount-field.tsx";
 import { entryText, paramText } from "#format/value-text.ts";
 
 import type { DraftValue } from "./draft.ts";
@@ -17,8 +17,6 @@ interface ParamControlProps {
   readonly value: DraftValue;
   /** What the form started from, to show a change against and go back to. */
   readonly baseline: DraftValue;
-  /** What the API says is wrong with it. */
-  readonly errors: readonly string[];
   readonly onChange: (value: DraftValue) => void;
 }
 
@@ -27,37 +25,11 @@ interface InputProps {
   readonly describedBy: string;
   readonly field: ParamFieldSpec;
   readonly value: DraftValue;
-  readonly invalid: boolean;
   readonly onChange: (value: DraftValue) => void;
 }
 
-/** The field that takes a number. A rate is typed with its unit, `4.6%` or `460bp`, and reads as its spec writes it once
- * the field is left. */
-function NumberInput({
-  id,
-  describedBy,
-  field,
-  value,
-  invalid,
-  onChange,
-}: InputProps): ReactElement {
-  return (
-    <AmountField
-      aria-describedby={describedBy}
-      className="w-38"
-      id={id}
-      invalid={invalid}
-      onValueChange={onChange}
-      suffixes={suffixesOf(field)}
-      unit={isRate(field) ? undefined : (field.unit ?? undefined)}
-      value={typeof value === "boolean" ? null : value}
-      written={(amount) => entryText(amount, field.format)}
-    />
-  );
-}
-
 function ControlInput(props: InputProps): ReactElement {
-  const { id, describedBy, field, value, invalid, onChange } = props;
+  const { id, describedBy, field, value, onChange } = props;
   switch (field.control) {
     case "toggle": {
       return (
@@ -73,7 +45,6 @@ function ControlInput(props: InputProps): ReactElement {
       return (
         <NativeSelect
           aria-describedby={describedBy}
-          aria-invalid={invalid}
           id={id}
           onChange={(event) => {
             onChange(event.currentTarget.value);
@@ -91,7 +62,18 @@ function ControlInput(props: InputProps): ReactElement {
     }
     case "slider":
     case "number": {
-      return <NumberInput {...props} />;
+      return (
+        <AmountField
+          aria-describedby={describedBy}
+          className="w-38"
+          id={id}
+          onValueChange={onChange}
+          suffixes={suffixesOf(field)}
+          unit={isRate(field) ? undefined : (field.unit ?? undefined)}
+          value={typeof value === "boolean" ? null : value}
+          written={(amount) => entryText(amount, field.format)}
+        />
+      );
     }
     default: {
       return field.control satisfies never;
@@ -99,20 +81,10 @@ function ControlInput(props: InputProps): ReactElement {
   }
 }
 
-function ParamControl({
-  field,
-  value,
-  baseline,
-  errors,
-  onChange,
-}: ParamControlProps): ReactElement {
+function ParamControl({ field, value, baseline, onChange }: ParamControlProps): ReactElement {
   const id = useId();
   const helpId = `${id}-help`;
   const { min, max } = field;
-  // What the API refuses, once it has; a number that does not read as one says why in the field's own terms.
-  const typed = typeof value === "string" && field.control !== "select";
-  const unread = typed && errors.length > 0 ? unreadable(value, suffixesOf(field)) : undefined;
-  const wrong = unread === undefined ? errors : [unread];
   const slides = field.control === "slider" && typeof min === "number" && typeof max === "number";
   return (
     <div className="flex flex-col gap-1" data-param={field.name}>
@@ -137,7 +109,6 @@ function ParamControl({
           describedBy={helpId}
           field={field}
           id={id}
-          invalid={errors.length > 0}
           onChange={onChange}
           value={value}
         />
@@ -156,11 +127,6 @@ function ParamControl({
       <p className="text-xs text-muted-foreground" id={helpId}>
         {field.help}
       </p>
-      {wrong.map((error) => (
-        <p className="text-xs text-destructive" key={error} role="alert">
-          {error}
-        </p>
-      ))}
     </div>
   );
 }

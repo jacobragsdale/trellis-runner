@@ -34,12 +34,12 @@ import {
   useListProposals,
 } from "#api/client.ts";
 import type { DownloadProposalsParams, Proposal, RunDetail, Side, ViewSpec } from "#api/client.ts";
+import { idempotencyKey } from "#api/idempotency.ts";
 import { useOnePress } from "#api/one-press.ts";
 import { proposalsCsvHref } from "#api/links.ts";
 import { BatchBar } from "#blotter/batch-bar.tsx";
 import { BatchRefused } from "#blotter/batch-refused.tsx";
 import { Guardrails } from "#blotter/guardrails.tsx";
-import { idempotencyKey } from "#blotter/idempotency-key.ts";
 import { OrderEverything } from "#blotter/order-everything.tsx";
 import type { ProposalFilters } from "#blotter/order-everything.tsx";
 import { PortfolioFilter } from "#blotter/portfolio-filter.tsx";

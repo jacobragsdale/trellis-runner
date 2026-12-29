@@ -1,4 +1,4 @@
-/* The studio's routes. Three pages stand on their own: the catalogue, every run, and every order. The rest are pages of
+/* The runner's routes. Three pages stand on their own: the catalogue, every run, and every order. The rest are pages of
  * a model, whichever it is: `$modelId` is all they are told, and the model's spec says what they draw. They sit under
  * one layout, which starts Parallax's engine. */
 

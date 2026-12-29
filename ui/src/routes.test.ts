@@ -1,4 +1,4 @@
-/* Every route of the studio, on its fixtures in fixtures/: one test each, which fails on a request nothing answers, an
+/* Every route of the runner, on its fixtures in fixtures/: one test each, which fails on a request nothing answers, an
  * error the page reports or logs, and what axe finds. `scripts/record_fixtures.py` records them. */
 
 import { checkRoutes } from "@basis/ui/testing";

@@ -1,7 +1,7 @@
 """The arithmetic under the API: rolling metrics up, telling faults apart, grouping reasons and finding a frontier."""
 
-import io
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -9,8 +9,7 @@ import pyarrow as pa
 import pytest
 from pydantic import JsonValue
 
-from trellis_worker.results.arrow_ipc import BATCH_ROWS, FIRST_ROWS, arrow_bytes
-from trellis_worker.results.cache import Cache
+from trellis_worker.results.arrow_ipc import BATCH_ROWS, FIRST_ROWS, read_arrow, write_arrow
 from trellis_worker.results.catalog import overlaid
 from trellis_worker.results.records import status_of
 from trellis_worker.results.rollups import efficient, is_fault, plain, rejection_reasons, rolled
@@ -76,10 +75,13 @@ def test_params_are_changed_by_name_or_path() -> None:
     assert base == {"a": 1, "group": {"b": 2, "c": 3}}
 
 
-def test_a_long_table_streams_a_small_batch_and_then_large_ones() -> None:
+def test_a_long_table_streams_a_small_batch_and_then_large_ones(tmp_path: Path) -> None:
     text = pa.chunked_array([pa.array(["a", "b"] * 40_000).dictionary_encode(), pa.array(["c", "a"] * 40_000).dictionary_encode()])
     table = pa.table({"text": text, "number": pa.array(range(160_000))}).replace_schema_metadata({"basis.format": "{}"})
-    batches = list(pa.ipc.open_stream(io.BytesIO(arrow_bytes(table))))
+    path = tmp_path / "large"
+    write_arrow(table, path)
+    with pa.ipc.open_stream(str(path)) as stream:
+        batches = list(stream)
     assert batches[0].num_rows == FIRST_ROWS
     assert max(batch.num_rows for batch in batches) <= BATCH_ROWS
     assert {tuple(batch["text"].dictionary.to_pylist()) for batch in batches} == {("a", "b", "c")}, "a batch has its own dictionary"
@@ -89,24 +91,9 @@ def test_a_long_table_streams_a_small_batch_and_then_large_ones() -> None:
     assert back["text"].to_pylist() == table["text"].to_pylist()
 
 
-def test_an_empty_table_still_streams_its_schema() -> None:
+def test_an_empty_table_still_streams_its_schema(tmp_path: Path) -> None:
     table = pa.table({"text": pa.array([], type=pa.dictionary(pa.int32(), pa.string())), "number": pa.array([], type=pa.float64())})
-    back = pa.ipc.open_stream(io.BytesIO(arrow_bytes(table))).read_all()
+    path = tmp_path / "empty"
+    write_arrow(table, path)
+    back = read_arrow(path)
     assert (back.num_rows, back.schema) == (0, table.schema)
-
-
-def test_a_cache_keeps_the_latest_and_no_more() -> None:
-    made: list[str] = []
-
-    def make(key: str) -> str:
-        made.append(key)
-        return key * 10
-
-    cache: Cache[str, str] = Cache(2)
-    for key in "abaca":
-        assert cache.get(key, lambda key=key: make(key)) == key * 10
-    assert made == ["a", "b", "c"], "a value in use was dropped"
-    sized: Cache[str, str] = Cache(10, most_bytes=25, size=len)
-    for key in "abc":
-        sized.get(key, lambda key=key: make(key))
-    assert len(sized) == 2

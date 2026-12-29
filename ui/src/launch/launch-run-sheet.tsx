@@ -1,4 +1,3 @@
-import { submissionHeaders } from "#runner.ts";
 /* The sheet that starts a run: from the model's presets, from a saved run's params, or as a replay of one on the data it
  * had. The form is the spec's `params_ui`, and the model validates it when the Job starts. */
 
@@ -22,6 +21,7 @@ import type { ReactElement } from "react";
 
 import { createRun, getCreateRunMutationKey, useCreateRun } from "#api/client.ts";
 import type { ModelDetail, RunRequest, RunSummary } from "#api/client.ts";
+import { submissionHeaders } from "#api/idempotency.ts";
 import { useOnePress } from "#api/one-press.ts";
 import { plural } from "#format/labels.ts";
 import { useRunsChanged } from "#runs/queries.ts";
@@ -156,7 +156,6 @@ function LaunchForm(props: LaunchFormProps): ReactElement {
             setParams((held) => ({ ...held, [name]: value }));
           }}
           params={params}
-          problems={[]}
           spec={spec}
         />
       </div>

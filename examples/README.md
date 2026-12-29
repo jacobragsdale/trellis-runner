@@ -11,4 +11,4 @@ To regenerate one example's synthetic data and parameters, use
 `uv run python -m trellis_examples.regenerate muni_ladder`.
 
 Use the [runner setup](../README.md#setup) for the UI and Job image.
-Review the [porting notes](../docs/model-porting.md) before using other inputs.
+Review the [porting notes](../docs/porting.md) before using other inputs.

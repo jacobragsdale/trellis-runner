@@ -1,4 +1,4 @@
-/* The studio's front page: every model the API has, by mandate, by direction and by name. */
+/* The runner's front page: every model the API has, by mandate, by direction and by name. */
 
 import { Page, QueryState, SearchInput, ToggleGroup, ToggleGroupItem } from "@basis/ui";
 import { useNavigate, useSearch } from "@tanstack/react-router";

@@ -2,18 +2,17 @@
 whole run as a JSON file small enough to open."""
 
 import dataclasses
+from pathlib import Path
 
 import pandas as pd
 import trellis
 from fi_core import logs
 from pydantic import JsonValue, TypeAdapter
-from trellis.plan import Plan
 
-from trellis_worker.registry import StudioModel
-from trellis_worker.results import problems, rollups
+from trellis_worker.registry import RegisteredModel
+from trellis_worker.results import rollups
 from trellis_worker.results.rollups import plain
 from trellis_worker.results.schemas import Answer, PortfolioResult, PortfolioStatus, SharedResource, StateBefore
-from trellis_worker.results.snapshots import Snapshots
 
 SAVED_ROWS = 200
 """The rows of each table a snapshot's JSON holds; its Arrow stream and CSV hold them all."""
@@ -23,7 +22,7 @@ _JSON = TypeAdapter(JsonValue)
 # portfolios
 
 
-def portfolio_results(model: StudioModel, run: trellis.OpenedRun, trades: pd.DataFrame) -> list[PortfolioResult]:
+def portfolio_results(model: RegisteredModel, run: trellis.OpenedRun, trades: pd.DataFrame) -> list[PortfolioResult]:
     """Every portfolio of the run, in its order."""
     reasons: dict[str, list[str]] = {}
     for portfolio, reason in zip(run.reasons["portfolio_id"].astype(str), run.reasons["reason"].astype(str), strict=True):
@@ -55,46 +54,37 @@ def portfolio_results(model: StudioModel, run: trellis.OpenedRun, trades: pd.Dat
     return found
 
 
-# state
-
-
-def needs_state(model: StudioModel) -> None:
-    if not model.trellis.uses_state:
-        raise problems.bad_request(f"{model.model_id} keeps no state between portfolios: each is decided on its own.")
-
-
-def state_before(model: StudioModel, snapshots: Snapshots, run_id: int, snapshot_id: str, portfolio_id: str) -> StateBefore:
-    """What the run's portfolios shared, as it stood when this one's turn came: rebuilt from the saved decisions before it,
-    without solving."""
-    needs_state(model)
-    run = snapshots.open(snapshot_id)
-    if portfolio_id not in run.info.portfolios:
-        raise problems.not_found(f"This run has no {model.spec.portfolio_noun} {portfolio_id!r}.")
+def states_before(model: RegisteredModel, run: trellis.OpenedRun, run_id: int, path: Path) -> dict[str, dict[str, object]]:
+    """Each planned group shares one entry state. Portfolios rejected before planning have none."""
     plan = run.info.plan
-    step = None if plan is None else next((leaf for leaf in plan.leaves() if portfolio_id in leaf.portfolios()), None)
-    if plan is None or step is None:
-        raise problems.conflict(f"{portfolio_id} was turned down before the run was planned, so it saw no state.")
-    path = str(snapshots.path(snapshot_id))
-    try:
-        state, first = (trellis.state_before(model.trellis, path, portfolio_id=one, env_file=None) for one in (portfolio_id, next(plan.leaves()).portfolios()[0]))
-    finally:
-        logs.unbind("run_id", "model")
-    began = {resource.id: resource.amount for resource in model.resources(run, first)}
-    waves = plan.steps if plan.kind == "series" else (plan,)
-    return StateBefore(
-        run_id=run_id,
-        portfolio_id=portfolio_id,
-        wave=next(number for number, wave in enumerate(waves, 1) if step in tuple(wave.leaves())),
-        group_id=step.id if step.kind == "group" else None,
-        decided_before=_accepted_before(plan, step, run),
-        resources=[SharedResource(id=one.id, label=one.label, unit=one.unit, at_start=began.get(one.id, one.amount), left=one.amount) for one in model.resources(run, state)],
-        state=_as_json(state),
-    )
-
-
-def _accepted_before(plan: Plan, step: Plan, run: trellis.OpenedRun) -> list[str]:
+    if plan is None:
+        return {}
     accepted = set(run.portfolios.loc[run.portfolios["status"] == "accepted", "portfolio_id"].astype(str))
-    return [portfolio for leaf in plan.predecessors(step) for portfolio in leaf.portfolios() if portfolio in accepted]
+    waves = plan.steps if plan.kind == "series" else (plan,)
+    states: dict[str, dict[str, object]] = {}
+    initial: dict[str, float] | None = None
+    for number, wave in enumerate(waves, 1):
+        for step in wave.leaves():
+            members = step.portfolios()
+            try:
+                state = trellis.state_before(model.trellis, str(path), portfolio_id=members[0], env_file=None)
+            finally:
+                logs.unbind("run_id", "model")
+            resources = model.resources(run, state)
+            if initial is None:
+                initial = {one.id: one.amount for one in resources}
+            entry = StateBefore(
+                run_id=run_id,
+                portfolio_id=members[0],
+                wave=number,
+                group_id=step.id if step.kind == "group" else None,
+                decided_before=[p for leaf in plan.predecessors(step) for p in leaf.portfolios() if p in accepted],
+                resources=[SharedResource(id=one.id, label=one.label, unit=one.unit, at_start=initial.get(one.id, one.amount), left=one.amount) for one in resources],
+                state=_as_json(state),
+            ).model_dump(mode="json")
+            for member in members:
+                states[member] = dict(entry, portfolio_id=member)
+    return states
 
 
 def _as_json(state: object) -> JsonValue:

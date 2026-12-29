@@ -17,10 +17,10 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { submissionHeaders } from "#runner.ts";
 import { useMutation } from "@tanstack/react-query";
 import { promoteSweepPoint, getPromoteSweepPointMutationKey } from "#api/client.ts";
 import type { SweepDetail } from "#api/client.ts";
+import { submissionHeaders } from "#api/idempotency.ts";
 import { useOnePress } from "#api/one-press.ts";
 import { plural, runCode } from "#format/labels.ts";
 import { isActive } from "#runs/active.ts";

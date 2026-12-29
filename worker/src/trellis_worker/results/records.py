@@ -1,39 +1,55 @@
-"""The app's rows as the API returns them, and what a finished run is worth recording: its status, counts and headline
-numbers, so a list of runs opens no snapshot."""
+"""Compute summary fields once when publishing a run."""
 
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import cast
 
-from pydantic import Field, JsonValue
+import pandas as pd
+import pyarrow as pa
+import trellis
+from pydantic import JsonValue
 
-from trellis_worker.registry import StudioModel
+from trellis_worker.analysis import SavedTables
+from trellis_worker.registry import RegisteredModel
 from trellis_worker.results import rollups
-from trellis_worker.results.schemas import Answer, DatasetInfo, KpiValue, RejectionReason, RuleSummary, RunPlan, RunStatus
-from trellis_worker.results.snapshots import Everyone, Snapshots, all_checks
-
-
-class RunResults(Answer):
-    """The part of a run's record only its own page reads, kept as one JSON column."""
-
-    compliance_summary: list[RuleSummary] = Field(default_factory=list)
-    plan: RunPlan | None = None
-    top_rejection_reasons: list[RejectionReason] = Field(default_factory=list)
-    available_datasets: list[DatasetInfo] = Field(default_factory=list)
+from trellis_worker.results.schemas import Answer, DatasetInfo, KpiValue, PortfolioResult, RejectionReason, RuleSummary, RunPlan, RunStatus
 
 
 @dataclass(frozen=True)
-class Measured:
-    """A finished run as its record holds it."""
+class AllPortfolios:
+    """Analysis inputs with rejected portfolios included for compliance reporting."""
 
-    status: RunStatus
-    accepted: int
-    rejected: int
-    faults: int
-    proposals: int
-    gross_notional: float
+    inputs: SavedTables
+    tables: SavedTables
+    metrics: pd.DataFrame
+    portfolios: pd.DataFrame
+    reasons: pd.DataFrame
+
+
+class RunResults(Answer):
+    compliance_summary: list[RuleSummary]
+    plan: RunPlan | None
+    top_rejection_reasons: list[RejectionReason]
+    available_datasets: list[DatasetInfo]
+
+
+class Summary(Answer):
+    params: Mapping[str, JsonValue]
+    portfolio_count: int
+    accepted_count: int
+    rejected_count: int
+    fault_count: int
+    proposal_count: int
+    gross_notional_usd: float
     kpis: list[KpiValue]
-    results: RunResults
+
+
+class Report(Answer):
+    status: RunStatus
+    snapshot_id: str
+    summary: Summary
+    details: RunResults
 
 
 def status_of(accepted: int, rejected: int, faults: int) -> RunStatus:
@@ -44,41 +60,34 @@ def status_of(accepted: int, rejected: int, faults: int) -> RunStatus:
     return "Partial" if rejected or faults else "Completed"
 
 
-def measured(model: StudioModel, params: Mapping[str, JsonValue], snapshots: Snapshots, snapshot_id: str) -> Measured:
-    """What a run just saved came to."""
-    run, spec = snapshots.open(snapshot_id), model.spec
-    tables = snapshots.tables(model, snapshot_id)
+def report(model: RegisteredModel, params: Mapping[str, JsonValue], run: trellis.OpenedRun, tables: Mapping[str, pa.Table], portfolios: list[PortfolioResult]) -> Report:
+    spec = model.spec
     trades = tables[spec.blotter.dataset]
-    faulty = {portfolio for portfolio, reason in zip(run.reasons["portfolio_id"].astype(str), run.reasons["reason"].astype(str), strict=True) if rollups.is_fault(reason)}
-    counts = Counter(
-        "fault" if portfolio in faulty else status for portfolio, status in zip(run.portfolios["portfolio_id"].astype(str), run.portfolios["status"].astype(str), strict=True)
-    )
-    panel = rollups.compliance_panel(spec)
-    return Measured(
+    counts = Counter(row.status for row in portfolios)
+    compliance: list[RuleSummary] = []
+    if panel := rollups.compliance_panel(spec):
+        checks = tables[panel.dataset]
+        if counts["accepted"] != len(portfolios):
+            all_rows = AllPortfolios(run.inputs, run.all, run.metrics, run.portfolios, run.reasons)
+            checks = model.module.build_analysis_datasets(all_rows)[panel.dataset]
+        compliance = rollups.rule_summaries(panel, cast("pd.DataFrame", checks.to_pandas()))
+    return Report(
         status=status_of(counts["accepted"], counts["rejected"], counts["fault"]),
-        accepted=counts["accepted"],
-        rejected=counts["rejected"],
-        faults=counts["fault"],
-        proposals=trades.num_rows,
-        gross_notional=float(trades["face_usd"].to_numpy().sum()),
-        kpis=rollups.kpi_values(spec, params, rollups.accepted_metrics(model, run), rollups.group_metrics(run)),
-        results=RunResults(
-            compliance_summary=[] if panel is None else rollups.rule_summaries(panel, all_checks(model, Everyone(run), panel.dataset)),
+        snapshot_id=run.info.run_id,
+        summary=Summary(
+            params=params,
+            portfolio_count=len(portfolios),
+            accepted_count=counts["accepted"],
+            rejected_count=counts["rejected"],
+            fault_count=counts["fault"],
+            proposal_count=trades.num_rows,
+            gross_notional_usd=float(trades["face_usd"].to_numpy().sum()),
+            kpis=rollups.kpi_values(spec, params, rollups.accepted_metrics(model, run), rollups.group_metrics(run)),
+        ),
+        details=RunResults(
+            compliance_summary=compliance,
             plan=rollups.run_plan(run.info.plan),
             top_rejection_reasons=rollups.rejection_reasons(run.reasons),
             available_datasets=[DatasetInfo(name=dataset.name, title=dataset.title, row_count=tables[dataset.name].num_rows) for dataset in spec.datasets],
         ),
     )
-
-
-class SolvedPoint(Answer):
-    """A sweep's point as its record holds it: a `SweepPoint` less what the variant says and what came of it later."""
-
-    x_value: float | None
-    y_value: float | None
-    table_values: dict[str, float | None]
-    accepted_count: int
-    rejected_count: int
-    fault_count: int
-    seconds: float
-    is_frontier: bool

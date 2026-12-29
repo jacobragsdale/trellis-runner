@@ -1,35 +1,72 @@
-# Pilot to AKS
+# Adapting the runner to AKS
 
-The local tests cover the synthetic example book on a disposable k3s VM. The following
-steps require work-side configuration and verification. See the [model and UI porting guide](model-porting.md) for the remaining `PORT:` markers. Keep real identity settings,
-connection strings and storage locations in the work deployment configuration.
+The work fork has its own Trellis API. Trace one successful run and one invalid
+request through that fork first. Match the inputs, saved outputs and failure
+semantics before choosing any code to reuse.
 
-1. In `worker/src/trellis_worker/__main__.py` replace the synthetic fixture and catalogue export with
-   authorized dated datasets. Run the parameter and view checks in the work model
-   image. Confirm Pydantic error paths are safe to disclose. Publish the model by
-   digest and export a unique release. Move a large or sensitive catalogue out of
-   the example ConfigMap.
-2. In `src/main.rs` replace the lab token map with the approved identity integration.
-   Supply a stable owner ID, enforce model and portfolio scope, and decide whether
-   shared results need per-read authorization. A mutable ACL needs invalidation or
-   a fresh permission check on cache hits. The current cache assumes immutable ownership.
-3. In `src/jobs.rs` configure the execution identity, resource profiles and permitted
-   volume mounts. Enforce the resulting template with admission policy. Check that
-   the service account cannot mount unrelated secrets or impersonate other identities.
-   Test image pulls, non-root permissions, timeouts and resource exhaustion.
-4. In `deploy/runner.yaml` supply the pinned runner image and pull policy. Use a
-   dedicated execution namespace, managed PostgreSQL, verified TLS and a shared
-   filesystem. Replace the lab ConfigMap and Secrets with release-specific configuration
-   and secret injection. Omit the offline and demo flags. Run schema changes with
-   approved migration privileges. Do not run the lab installer in AKS.
-5. Test the work fork against the actual storage provider. Confirm atomic publication,
-   old release reads, quota behavior, node loss, backup, restore and retention.
-   Configure a log backend for raw operator logs and an alert for stalled leases.
-   Check scheduled work isolation and size the queue using observed solve times.
-6. Shadow reads first. Test launches only on approved dry-run inputs. Keep previously
-   accepted work draining during a rollback. Retain compatible model images, catalogues,
-   SQL state and corresponding artifact directories.
+## Future Trellis CLI
 
-The lab exercises no Azure identity, private registry, real financial data, order
-system, scheduler, enterprise proxy or monitoring backend. Changing databases or using
-native object storage requires an adapter and new concurrency and recovery tests.
+**Proposed change to Trellis.** Let the model image use the Trellis CLI as its
+Job entry point. Rust still creates and monitors a Kubernetes Job per request.
+The Python model and its dependencies stay isolated from HTTP traffic.
+
+The proposed syntax below uses two new flags, `--output` and `--build-views`.
+Neither is implemented here.
+
+```text
+trellis run inst_allocator --params /work/params.json --output /work/results --build-views
+```
+
+Today's [entry point](../worker/src/trellis_worker/__main__.py)
+reads `$JOB_DIR/request.json` and writes into `$JOB_DIR/$POD_UID/`.
+
+Before retiring the adapter, give Trellis a versioned way to do the following.
+
+1. Accept the request envelope or map it to CLI inputs. Preserve the request ID,
+   release, attempt, as-of date, portfolio selection and exact parameter types.
+   Apply the preset and overrides, then run the model's Pydantic validation
+   before fetching data. Return safe field paths for invalid input.
+2. Run the model, save the native snapshot and invoke its declared analysis hooks.
+   Validate the tables against the pinned fi-core view. Write Arrow streams, the
+   summary and any JSON projections the UI needs. Keep formulas in model code.
+3. Emit bounded structured events. Publish the manifest and terminal outcome
+   atomically **after** closing all outputs. Preserve identity, relative paths,
+   byte lengths and the distinction between rejection, partial success and failure.
+   Define how exit codes map to these outcomes. The [controller](../src/controller.rs)
+   rejects stale or incomplete results.
+4. Compare both entry points on the same fixtures, including an invalid parameter,
+   partial run, interrupted write and replay. Test reading older releases.
+   Define separate paths for catalogue export, sweeps, comparisons and paper
+   orders before removing the worker. A direct solve alone covers none of those.
+
+## Where to adapt this example
+
+Find integration points with `git grep -n 'PORT:' -- src deploy worker examples ui '*.toml'`.
+
+| Concern | Files to inspect | Work to verify |
+| --- | --- | --- |
+| Packages | `pyproject.toml`, `ui/pnpm-workspace.yaml`, `examples/tests/test_parallax_layouts.py` | Pin the fork, fi-core and Basis UI. Check view layouts against the installed UI. |
+| Identity | `src/main.rs`, `ui/src/sign-in.ts`, `ui/src/shell/shell.tsx`, `ui/playwright.config.ts` | Replace demo tokens, check book access and recheck mutable entitlements on cache hits. Test the deployed browser. |
+| Model release | `examples/src/trellis_examples/meta.py`, `worker/src/trellis_worker/__main__.py`, `worker/src/trellis_worker/results/catalog.py`, `src/api.rs` | Replace the fixed book and date. Export the catalogue with a unique version and pinned model image digest. |
+| Data | `environments.toml`, `examples/src/trellis_examples/datasets/source.py` | Map dated warehouse queries, keys and snapshot storage. Inject credentials outside Git. |
+| Fixtures | `examples/src/trellis_examples/market/curves.py`, `examples/src/trellis_examples/market/institutional.py`, `examples/src/trellis_examples/market/muni_accounts.py` | Replace synthetic curves, tax lots and trade history. Review reserve, capital, tax and ticket policies with their owners. |
+| Kubernetes | `src/jobs.rs`, `deploy/runner.yaml` | Pin images by digest, restrict Job identity and mounts, enforce resource limits and test admission policy. Leave offline, demo and local Python options unset. |
+
+## Capacity and recovery
+
+The lab defaults to two concurrent Jobs. Set `RUNNER_SLOTS` consistently across
+replicas. Admission caps outstanding requests at 64 per owner and 256 overall.
+Measure queue delay, model runtime, log polling and artifact reads separately.
+Test using the work data sizes and burst pattern before choosing limits.
+
+Keep PostgreSQL and the shared volume in sync through backup, restore and rollback.
+Test atomic rename and cross-node visibility. Keep release catalogues and images
+for accepted work. Configure retention and operator logging. The lab keeps files
+indefinitely and only exposes selected structured events through the API.
+
+## Not verified from here
+
+- SQL Server and Oracle access, warehouse performance and production data quality.
+- Windows sign-in, Citrix and Azure DevOps package feeds.
+- AKS identity, private registry, shared storage, failover and live workload limits.
+- Order routing. The example validates a paper ledger against saved proposals.

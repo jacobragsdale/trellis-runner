@@ -18,7 +18,6 @@ URL = f"http://127.0.0.1:{PORT}/api/"
 os.chdir(ROOT)
 os.environ.update(RAYON_NUM_THREADS="2", CARGO_BUILD_JOBS="3", OPENBLAS_NUM_THREADS="1")
 subprocess.run(["cargo", "build", "--release", "--locked"], check=True)
-subprocess.run(["npx", "vp", "build"], cwd="ui", check=True)
 
 
 def stop(*_args):
@@ -46,6 +45,8 @@ def seed():
 
 
 with tempfile.TemporaryDirectory(dir=ROOT / "target", prefix="browser-") as folder:
+    ui = Path(folder) / "ui"
+    subprocess.run(["npx", "vp", "build", "--outDir", ui], cwd="ui", check=True)
     catalog = Path(folder) / "catalog.json"
     subprocess.run([PYTHON, "-m", "trellis_worker", "--export", catalog], check=True)
     container = subprocess.check_output([
@@ -60,7 +61,7 @@ with tempfile.TemporaryDirectory(dir=ROOT / "target", prefix="browser-") as fold
                 break
             time.sleep(0.4)
         env = dict(os.environ, RUNNER_BIND=f"127.0.0.1:{PORT}", RUNNER_ROOT=folder, RUNNER_DEMO="1",
-                   RUNNER_LOCAL_PYTHON=str(PYTHON), RUNNER_UI=str(ROOT / "target/ui"), RUNNER_CATALOG=str(catalog),
+                   RUNNER_LOCAL_PYTHON=str(PYTHON), RUNNER_UI=str(ui), RUNNER_CATALOG=str(catalog),
                    DATABASE_URL=f"postgresql://postgres@{address}/postgres", RUNNER_SLOTS="1", TOKIO_WORKER_THREADS="2")
         env.pop("RUNNER_USERS", None)
         # The browser waits for all seed receipts before checking active workers.

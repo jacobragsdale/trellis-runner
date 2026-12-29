@@ -1,5 +1,5 @@
 /* What every browser test starts from: a page that fails its test on any error nobody expected, and the few things the
- * tests ask of the studio in common. */
+ * tests ask of the runner in common. */
 
 import { test as base, expect } from "@playwright/test";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
@@ -8,7 +8,7 @@ import type { z } from "zod";
 import { Health, ModelDetail, RunDetail, RunPage, RunReceipt } from "./answers.ts";
 import type { ModelDetailOutput, RunDetailOutput, RunRequest } from "./answers.ts";
 
-/** The studio's models, in the order it lists them. A test holds the catalogue to this list. */
+/** The runner's models, in the order it lists them. A test holds the catalogue to this list. */
 const modelIds = [
   "muni_ladder",
   "muni_tlh",
@@ -116,7 +116,7 @@ async function ask<Schema extends z.ZodType>(
   return schema.parse(await answer.json());
 }
 
-/** Waits until the studio has nothing left to solve. */
+/** Waits until the runner has nothing left to solve. */
 async function idle(request: APIRequestContext): Promise<void> {
   await expect
     .poll(
@@ -133,7 +133,7 @@ async function runOf(request: APIRequestContext, id: number): Promise<RunDetailO
   return ask(request, `/api/runs/${String(id)}`, RunDetail);
 }
 
-/** The run the studio seeded with a preset. */
+/** The run the runner seeded with a preset. */
 async function seededRun(
   request: APIRequestContext,
   model: ModelId,
@@ -142,7 +142,7 @@ async function seededRun(
   const { items } = await ask(request, `/api/runs?model_id=${model}&limit=100`, RunPage);
   const run = items.findLast((each) => each.preset_id === preset && each.status === "Completed");
   if (run === undefined) {
-    throw new Error(`The studio has no ${preset} run of ${model}.`);
+    throw new Error(`The runner has no ${preset} run of ${model}.`);
   }
   return runOf(request, run.id);
 }

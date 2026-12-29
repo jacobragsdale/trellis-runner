@@ -1,9 +1,9 @@
-/** Run after the API smoke against the same instance. Exercise the real Studio build. */
+/** Run after the API smoke against the same instance. Exercise the real Runner build. */
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const studio = createRequire(new URL("../ui/package.json", import.meta.url));
-const { chromium, expect } = studio("@playwright/test");
+const requireUI = createRequire(new URL("../ui/package.json", import.meta.url));
+const { chromium, expect } = requireUI("@playwright/test");
 const [, , baseURL = "http://127.0.0.1:8821", token] = process.argv.filter((x) => x !== "--all");
 const browser = await chromium.launch({ args: ["--disable-dev-shm-usage"] });
 try {

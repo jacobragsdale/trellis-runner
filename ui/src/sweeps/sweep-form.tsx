@@ -21,10 +21,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import type { ReactElement } from "react";
 
-import { submissionHeaders } from "#runner.ts";
 import type { CreateSweepMutationVariables } from "#api/client.ts";
 import { createSweep, getCreateSweepMutationKey, useCreateSweep } from "#api/client.ts";
 import type { ParamFieldSpec, RunSummary, ViewSpec } from "#api/client.ts";
+import { submissionHeaders } from "#api/idempotency.ts";
 import { useOnePress } from "#api/one-press.ts";
 import { AmountField, unreadable } from "#format/amount-field.tsx";
 import { plural } from "#format/labels.ts";

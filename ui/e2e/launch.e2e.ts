@@ -1,7 +1,7 @@
 /* The sheet that starts a run: parameter errors from the Job, and a run watched from the queue to its page. */
 
 import { RunDetail, RunPage } from "./answers.ts";
-import { ask, drawn, expect, idle, runOf, seededRun, startRun, test } from "./studio.ts";
+import { ask, drawn, expect, idle, runOf, seededRun, startRun, test } from "./runner.ts";
 
 test("the model reports invalid input after submission", async ({ page }) => {
   await page.goto("/models/taxable_cash?launch=new");

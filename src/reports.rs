@@ -12,13 +12,30 @@ use axum::{
 };
 use std::{cmp::Ordering, collections::HashMap};
 
+#[derive(Clone, Copy)]
+enum Report {
+    Portfolios,
+    Proposals,
+    ProposalsCsv,
+    Comparison,
+}
+
 pub fn router() -> Router<Shared> {
     Router::new()
-        .route("/api/runs/{id}/portfolios", get(portfolios))
+        .route(
+            "/api/runs/{id}/portfolios",
+            get(list).layer(Extension(Report::Portfolios)),
+        )
         .route("/api/runs/{id}/state-before/{portfolio}", get(state))
         .route("/api/runs/{id}/snapshot", get(snapshot))
-        .route("/api/runs/{id}/proposals", get(proposals))
-        .route("/api/runs/{id}/proposals.csv", get(csv))
+        .route(
+            "/api/runs/{id}/proposals",
+            get(list).layer(Extension(Report::Proposals)),
+        )
+        .route(
+            "/api/runs/{id}/proposals.csv",
+            get(list).layer(Extension(Report::ProposalsCsv)),
+        )
 }
 const BAD_FILE: Error = Error(StatusCode::INTERNAL_SERVER_ERROR, "Invalid report file");
 pub struct Document {
@@ -111,10 +128,18 @@ pub struct Filters {
 type Overlay = HashMap<String, HashMap<String, (i64, i64, bool)>>;
 async fn orders(app: &App, u: &User, id: i64) -> Reply<Overlay> {
     let mut overlay = Overlay::new();
-    let rows=sqlx::query_as::<_,(String,String,i64,i64,bool)>("SELECT DISTINCT ON (ticket->>'portfolio_id',ticket->>'proposal_id')
-        ticket->>'portfolio_id',ticket->>'proposal_id',p.id,(ticket->>'face_usd')::bigint,cancelled_at IS NULL
-        FROM paper_orders p JOIN runs r ON r.id=p.run_id WHERE r.owner=$1 AND p.run_id=$2
-        ORDER BY 1,2,p.id DESC").bind(&u.0).bind(id).fetch_all(&app.db).await?;
+    let rows = sqlx::query_as::<_, (String, String, i64, i64, bool)>(
+        "SELECT DISTINCT ON (ticket->>'portfolio_id', ticket->>'proposal_id')
+            ticket->>'portfolio_id', ticket->>'proposal_id', p.id,
+            (ticket->>'face_usd')::bigint, cancelled_at IS NULL
+         FROM paper_orders p JOIN runs r ON r.id = p.run_id
+         WHERE r.owner = $1 AND p.run_id = $2
+         ORDER BY 1, 2, p.id DESC",
+    )
+    .bind(&u.0)
+    .bind(id)
+    .fetch_all(&app.db)
+    .await?;
     for (pid, proposal, oid, face, active) in rows {
         overlay
             .entry(pid)
@@ -144,27 +169,29 @@ fn compare(l: &Value, r: &Value, desc: bool) -> Ordering {
     };
     if desc { ord.reverse() } else { ord }
 }
-fn page(
-    rows: &[Value],
+fn select_rows<'a>(
+    rows: &'a [Value],
     f: &Filters,
-    overlay: &Overlay,
-    proposals: bool,
-    export: bool,
-) -> Reply<Value> {
+    orders: Option<&Overlay>,
+) -> Reply<Vec<&'a Value>> {
     let search = f.search.as_deref().unwrap_or("").trim().to_lowercase();
     let mut matched = vec![];
-    let (mut buy, mut sell, mut cost, mut net) = (0i64, 0i64, 0.0, 0.0);
     for row in rows {
         if [
             ("portfolio_id", &f.portfolio_id),
             ("status", &f.status),
             ("side", &f.side),
-            ("change_type", &f.change_type),
         ]
         .iter()
         .any(|(k, v)| v.as_ref().is_some_and(|s| s != "all" && row[*k] != *s))
         {
             continue;
+        }
+        match f.change_type.as_deref() {
+            None | Some("all") => (),
+            Some("changed") if row["change_type"] != "unchanged" => (),
+            Some(kind) if row["change_type"] == kind => (),
+            _ => continue,
         }
         if !search.is_empty()
             && !row["_search"].as_str().map_or_else(
@@ -182,7 +209,7 @@ fn page(
         {
             continue;
         }
-        if proposals {
+        if let Some(overlay) = orders {
             let ordered = ticket(overlay, row).is_some_and(|t| t.2);
             match f.order_state.as_deref().unwrap_or("all") {
                 "ordered" if !ordered => continue,
@@ -190,10 +217,6 @@ fn page(
                 "all" | "ordered" | "unordered" => (),
                 _ => return Err(INVALID),
             }
-            buy += row["_buy"].as_i64().ok_or(BAD_FILE)?;
-            sell += row["_sell"].as_i64().ok_or(BAD_FILE)?;
-            cost += row["cost_usd"].as_f64().ok_or(BAD_FILE)?;
-            net += row["_net"].as_f64().ok_or(BAD_FILE)?;
         }
         matched.push(row);
     }
@@ -202,13 +225,22 @@ fn page(
         let desc = sort.starts_with('-');
         matched.sort_by(|a, b| compare(field(a, key), field(b, key), desc));
     }
-    if export {
-        return Ok(Value::String(csv_text(rows, matched, overlay)?));
-    }
+    Ok(matched)
+}
+
+fn page(total: usize, matched: Vec<&Value>, f: &Filters, orders: Option<&Overlay>) -> Reply<Value> {
     let limit = f.limit.unwrap_or(100).clamp(1, 500);
     let offset = f.offset.unwrap_or_default();
-    let mut result = json!({"limit":limit,"offset":offset,"total_count":rows.len(),"filtered_count":matched.len()});
-    if proposals {
+    let mut result =
+        json!({"limit":limit,"offset":offset,"total_count":total,"filtered_count":matched.len()});
+    if orders.is_some() {
+        let (mut buy, mut sell, mut cost, mut net) = (0i64, 0i64, 0.0, 0.0);
+        for row in &matched {
+            buy += row["_buy"].as_i64().ok_or(BAD_FILE)?;
+            sell += row["_sell"].as_i64().ok_or(BAD_FILE)?;
+            cost += row["cost_usd"].as_f64().ok_or(BAD_FILE)?;
+            net += row["_net"].as_f64().ok_or(BAD_FILE)?;
+        }
         result["buy_face_usd"] = json!(buy);
         result["sell_face_usd"] = json!(sell);
         result["gross_face_usd"] = json!(buy + sell);
@@ -217,7 +249,7 @@ fn page(
     }
     let mut items = vec![];
     for original in matched.into_iter().skip(offset).take(limit) {
-        let row = if proposals {
+        let row = if let Some(overlay) = orders {
             with_order(original, overlay)?
         } else {
             original.clone()
@@ -307,38 +339,52 @@ fn download(text: String) -> Reply<Response> {
         .into_response())
 }
 
+async fn list(
+    State(app): State<Shared>,
+    Extension(user): Extension<User>,
+    Extension(report): Extension<Report>,
+    Path(id): Path<i64>,
+    Query(filters): Query<Filters>,
+) -> Reply<Response> {
+    respond(&app, &user, id, filters, report).await
+}
+
+pub async fn comparison(app: &Shared, user: &User, id: i64, filters: Filters) -> Reply<Response> {
+    respond(app, user, id, filters, Report::Comparison).await
+}
+
 async fn respond(
     app: &Shared,
-    u: &User,
+    user: &User,
     id: i64,
     f: Filters,
-    name: &'static str,
-    export: bool,
+    report: Report,
 ) -> Reply<Response> {
     let slot = app.reports.clone().try_acquire_owned().map_err(|_| BUSY)?;
-    let doc = load(app, u, id, name).await?;
-    let proposals = name == "proposals.json";
-    let overlay = if proposals {
-        orders(app, u, id).await?
-    } else {
-        Overlay::new()
+    let name = match report {
+        Report::Portfolios => "portfolios.json",
+        Report::Proposals | Report::ProposalsCsv => "proposals.json",
+        Report::Comparison => "comparison.json",
+    };
+    let doc = load(app, user, id, name).await?;
+    let overlay = match report {
+        Report::Proposals | Report::ProposalsCsv => Some(orders(app, user, id).await?),
+        _ => None,
     };
     tokio::task::spawn_blocking(move || {
         let _permit = slot;
-        let diff = name == "comparison.json";
-        let rows = if diff {
-            &doc.data["trade_diffs"]["items"]
-        } else {
-            &doc.data
-        };
-        let mut data = page(
-            rows.as_array().ok_or(BAD_FILE)?,
-            &f,
-            &overlay,
-            proposals,
-            export,
-        )?;
-        if diff {
+        let rows = match report {
+            Report::Comparison => &doc.data["trade_diffs"]["items"],
+            _ => &doc.data,
+        }
+        .as_array()
+        .ok_or(BAD_FILE)?;
+        let matched = select_rows(rows, &f, overlay.as_ref())?;
+        if let (Report::ProposalsCsv, Some(orders)) = (report, &overlay) {
+            return download(csv_text(rows, matched, orders)?);
+        }
+        let mut data = page(rows.len(), matched, &f, overlay.as_ref())?;
+        if matches!(report, Report::Comparison) {
             let mut result: serde_json::Map<_, _> = doc
                 .data
                 .as_object()
@@ -350,43 +396,10 @@ async fn respond(
             result.insert("trade_diffs".into(), data);
             data = Value::Object(result);
         }
-        if export {
-            let Value::String(text) = data else {
-                return Err(BAD_FILE);
-            };
-            return download(text);
-        }
         Ok(Json(data).into_response())
     })
     .await
     .map_err(|_| BAD_FILE)?
-}
-pub async fn comparison(app: &Shared, u: &User, id: i64, f: Filters) -> Reply<Response> {
-    respond(app, u, id, f, "comparison.json", false).await
-}
-async fn portfolios(
-    State(a): State<Shared>,
-    Extension(u): Extension<User>,
-    Path(id): Path<i64>,
-    Query(f): Query<Filters>,
-) -> Reply<Response> {
-    respond(&a, &u, id, f, "portfolios.json", false).await
-}
-async fn proposals(
-    State(a): State<Shared>,
-    Extension(u): Extension<User>,
-    Path(id): Path<i64>,
-    Query(f): Query<Filters>,
-) -> Reply<Response> {
-    respond(&a, &u, id, f, "proposals.json", false).await
-}
-async fn csv(
-    State(a): State<Shared>,
-    Extension(u): Extension<User>,
-    Path(id): Path<i64>,
-    Query(f): Query<Filters>,
-) -> Reply<Response> {
-    respond(&a, &u, id, f, "proposals.json", true).await
 }
 
 #[cfg(test)]
@@ -401,6 +414,19 @@ mod tests {
         assert!(text.contains("\"a,\"\"b\""));
     }
     #[test]
+    fn changed_includes_added_removed_and_modified_trades() {
+        let rows =
+            ["added", "removed", "modified", "unchanged"].map(|kind| json!({"change_type":kind}));
+        let query = Filters {
+            change_type: Some("changed".into()),
+            ..Default::default()
+        };
+        assert_eq!(
+            select_rows(&rows, &query, None).unwrap(),
+            [&rows[0], &rows[1], &rows[2]]
+        );
+    }
+    #[test]
     fn pages_sort_before_slicing_and_keep_missing_values_last() {
         let rows = [
             json!({"metrics":{}}),
@@ -412,7 +438,8 @@ mod tests {
             limit: Some(1),
             ..Default::default()
         };
-        let out = page(&rows, &q, &Overlay::new(), false, false).unwrap();
+        let matched = select_rows(&rows, &q, None).unwrap();
+        let out = page(rows.len(), matched, &q, None).unwrap();
         assert_eq!(out["filtered_count"], 3);
         assert_eq!(out["items"][0]["metrics"]["x"], 8);
     }

@@ -1,6 +1,6 @@
 /* Every tab of every model, drawn from real rows by the real engine, in both themes. */
 
-import { drawn, expect, modelIds, seededRun, sideways, tabsOf, test } from "./studio.ts";
+import { drawn, expect, modelIds, seededRun, sideways, tabsOf, test } from "./runner.ts";
 
 test("the catalogue lists every model, as cards and as a table", async ({ page }) => {
   for (const address of ["/", "/?view=table"]) {

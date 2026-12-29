@@ -5624,25 +5624,6 @@
         "title": "ParamPreset",
         "description": "A named set of params. `params` holds only what differs from the model's defaults; `params/<id>.json` in the\nmodel's folder holds the whole set."
       },
-      "ParamProblem": {
-        "properties": {
-          "field": {
-            "type": "string",
-            "title": "Field",
-            "description": "The param, by its dotted path; empty where the params disagree with each other."
-          },
-          "message": {
-            "type": "string",
-            "title": "Message"
-          }
-        },
-        "type": "object",
-        "required": [
-          "field",
-          "message"
-        ],
-        "title": "ParamProblem"
-      },
       "ParamValue": {
         "anyOf": [
           {
@@ -5686,72 +5667,6 @@
           "message"
         ],
         "title": "ParameterIssue"
-      },
-      "ParamsCandidate": {
-        "properties": {
-          "params": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue"
-            },
-            "type": "object",
-            "title": "Params",
-            "default": {}
-          },
-          "preset_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 64,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Preset Id",
-            "description": "The preset `params` change; the model's defaults when left out."
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "ParamsCandidate"
-      },
-      "ParamsVerdict": {
-        "properties": {
-          "valid": {
-            "type": "boolean",
-            "title": "Valid"
-          },
-          "normalized_params": {
-            "anyOf": [
-              {
-                "additionalProperties": {
-                  "$ref": "#/components/schemas/JsonValue"
-                },
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Normalized Params",
-            "description": "Every param as a run would use it, defaults included; None when invalid."
-          },
-          "field_errors": {
-            "items": {
-              "$ref": "#/components/schemas/ParamProblem"
-            },
-            "type": "array",
-            "title": "Field Errors"
-          }
-        },
-        "type": "object",
-        "required": [
-          "valid",
-          "normalized_params",
-          "field_errors"
-        ],
-        "title": "ParamsVerdict"
       },
       "PivotPanelSpec": {
         "properties": {

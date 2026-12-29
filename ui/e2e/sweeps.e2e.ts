@@ -1,6 +1,6 @@
 /* A sweep of one param: its frontier, how many accepted at each point, and a point made a run of its own. */
 
-import { drawn, expect, runOf, test } from "./studio.ts";
+import { drawn, expect, runOf, test } from "./runner.ts";
 
 test("a sweep draws its frontier, and a point of it becomes a run", async ({ page, request }) => {
   await page.goto("/models/ins_new_money/sweeps");

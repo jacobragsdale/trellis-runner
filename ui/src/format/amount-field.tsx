@@ -17,7 +17,7 @@ interface AmountFieldProps {
   /** The number as the field writes it once left. The field must read it back as the same number. */
   readonly written: (value: number) => string;
   readonly suffixes: Suffixes;
-  readonly invalid: boolean;
+  readonly invalid?: boolean;
   /** What the number counts, for one whose text does not say: `$` stands before it and `yrs` after. */
   readonly unit?: string | undefined;
   readonly id?: string | undefined;

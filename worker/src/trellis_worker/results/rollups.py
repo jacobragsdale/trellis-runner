@@ -17,7 +17,7 @@ from fi_core.views.spec import ReferenceComparison, Rollup, RuleStatus
 from pydantic import JsonValue
 
 from trellis_worker.analysis import SLACK, wide_metrics
-from trellis_worker.registry import StudioModel
+from trellis_worker.registry import RegisteredModel
 from trellis_worker.results.schemas import KpiValue, PlainValue, PlanStep, RejectionReason, RuleSummary, RunPlan
 
 NEAR = 0.05
@@ -86,7 +86,7 @@ def along(metrics: pd.DataFrame, axis: MetricAxis) -> float | None:
     return rolled(metrics, axis.metric, axis.rollup, axis.weight)
 
 
-def accepted_metrics(model: StudioModel, run: trellis.OpenedRun) -> pd.DataFrame:
+def accepted_metrics(model: RegisteredModel, run: trellis.OpenedRun) -> pd.DataFrame:
     """A row per accepted portfolio and a column per metric the model reports."""
     declared = model.trellis.metrics
     return pd.DataFrame() if declared is None else wide_metrics(run, declared)

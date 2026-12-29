@@ -1,68 +1,38 @@
-"""What the API takes and returns. Its OpenAPI document is made from these, and the frontend's types from that.
-
-Two rules hold throughout. A percentage or a spread is a fraction: 0.0525 is 5.25%. And cash has a sign: `est_net_usd` is
-positive when trades raise cash and negative when they spend it."""
+"""Typed model inputs and published results used by the Job. The HTTP contract lives in ui/openapi.json."""
 
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from fi_core.views import MetricAxis, ParamPreset, ValueFormat, ViewSpec
+from fi_core.views import ParamPreset, ValueFormat, ViewSpec
 from fi_core.views.spec import GoodDirection, ReferenceComparison, RuleStatus, Side
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
 from trellis_worker.registry import ModelSummary
 
 type RunStatus = Literal["Queued", "Running", "Cancelling", "Cancelled", "Completed", "Partial", "Rejected", "Failed"]
-type SweepStatus = Literal["Queued", "Running", "Completed", "Failed"]
 type OrderStatus = Literal["Active", "Cancelled"]
-type OrderState = Literal["all", "unordered", "ordered"]
 type PortfolioStatus = Literal["accepted", "rejected", "fault"]
 type ChangeType = Literal["added", "removed", "modified", "unchanged"]
 type PlainValue = str | int | float | bool | None
 
 Identifier = Annotated[str, StringConstraints(min_length=1, max_length=64)]
-Label = Annotated[str, StringConstraints(min_length=1, max_length=120, strip_whitespace=True)]
 MAX_ID = 2**53 - 1
 """Largest record ID that JavaScript can represent exactly."""
 RecordId = Annotated[int, Field(gt=0, le=MAX_ID)]
 MAX_TICKETS = 1_000
-MAX_VARIANTS = 15
 
 
 class Request(BaseModel):
-    """Base of every body a caller sends: a key it does not know is refused."""
+    """Reject unknown fields on paper order requests."""
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, use_attribute_docstrings=True)
 
 
 class Answer(BaseModel):
-    """Base of everything the API returns."""
+    """Shared serialization settings for worker results."""
 
     model_config = ConfigDict(use_attribute_docstrings=True, json_schema_serialization_defaults_required=True)
-
-
-class Page(Answer):
-    """A page of a longer list."""
-
-    total_count: int
-    """Every row there is, before any filter."""
-    filtered_count: int
-    """The rows that match the filters, on every page."""
-    limit: int
-    offset: int
-
-
-# health and the catalogue
-
-
-class Health(Answer):
-    status: Literal["ok"] = "ok"
-    trellis_version: str
-    model_count: int
-    active_jobs: int
-    """The runs and sweeps solving now: at most one, since they solve one after another."""
-    queued_jobs: int
 
 
 class KpiValue(Answer):
@@ -131,28 +101,11 @@ class RunSummary(Answer):
     """From start to finish, saving included."""
 
 
-class RunPage(Page):
-    items: list[RunSummary]
-
-
-class ModelEntry(ModelSummary):
-    """A model in the catalogue, with what has been run of it."""
-
-    latest_run: RunSummary | None
-    run_count: int
-    completed_run_count: int
-    """The runs that finished with a portfolio accepted, `Completed` or `Partial`."""
-
-
 class Portfolio(Answer):
     """A portfolio the model can be run on, and what its listing says of it."""
 
     portfolio_id: str
     attributes: dict[str, PlainValue]
-
-
-class PortfolioPage(Page):
-    items: list[Portfolio]
 
 
 class ModelDetail(Answer):
@@ -166,49 +119,6 @@ class ModelDetail(Answer):
     """The date of the data a run reads, and so of the run."""
     portfolio_count: int
     sample_portfolios: list[Portfolio]
-
-
-class ParamsCandidate(Request):
-    params: dict[str, JsonValue] = {}
-    preset_id: Identifier | None = None
-    """The preset `params` change; the model's defaults when left out."""
-
-
-class ParamProblem(Answer):
-    field: str
-    """The param, by its dotted path; empty where the params disagree with each other."""
-    message: str
-
-
-class ParamsVerdict(Answer):
-    valid: bool
-    normalized_params: dict[str, JsonValue] | None
-    """Every param as a run would use it, defaults included; None when invalid."""
-    field_errors: list[ParamProblem]
-
-
-# runs
-
-
-class RunRequest(Request):
-    """A new run, or, with `replay_from_run_id`, a saved run solved again on the inputs it had."""
-
-    model_id: Identifier
-    preset_id: Identifier | None = None
-    params: dict[str, JsonValue] | None = None
-    """What to change: of the preset; or, for a replay that names no preset, of the saved run's params."""
-    portfolios: Annotated[list[Identifier], Field(min_length=1, max_length=10_000)] | None = None
-    """The portfolios to solve; every one the model lists when left out. A replay solves its run's."""
-    label: Label | None = None
-    as_of_date: date | None = None
-    """Must be the date the model's data is of. A replay keeps its run's."""
-    replay_from_run_id: RecordId | None = None
-
-
-class RunReceipt(Answer):
-    id: int
-    status: RunStatus
-    model_id: str
 
 
 class RuleSummary(Answer):
@@ -258,31 +168,6 @@ class DatasetInfo(Answer):
     row_count: int
 
 
-class ParameterIssue(Answer):
-    path: list[str | int]
-    message: str
-
-
-class JobError(Answer):
-    code: str
-    message: str
-    retryable: bool
-    fields: list[ParameterIssue]
-
-
-class RunDetail(RunSummary):
-    error: JobError | None = None
-    snapshot_id: str | None
-    requested_portfolios: list[str] | None
-    """The portfolios asked for; None for every one."""
-    compliance_summary: list[RuleSummary]
-    plan: RunPlan | None
-    """None for a model that solves each portfolio on its own."""
-    top_rejection_reasons: list[RejectionReason]
-    """Faults first, then the most common."""
-    available_datasets: list[DatasetInfo]
-
-
 class PortfolioResult(Answer):
     portfolio_id: str
     status: PortfolioStatus
@@ -294,10 +179,6 @@ class PortfolioResult(Answer):
     proposal_count: int
     gross_face_usd: float
     seconds: float
-
-
-class PortfolioResultPage(Page):
-    items: list[PortfolioResult]
 
 
 class Proposal(Answer):
@@ -323,17 +204,6 @@ class Proposal(Answer):
     ordered_face_usd: int | None
     order_status: OrderStatus | None
     """The latest order's; None when it was never ordered. A cancelled one can be ordered again."""
-
-
-class ProposalPage(Page):
-    """The totals are over every row that matches the filters, not the page's alone."""
-
-    items: list[Proposal]
-    buy_face_usd: int
-    sell_face_usd: int
-    gross_face_usd: int
-    est_cost_usd: float
-    est_net_usd: float
 
 
 class SharedResource(Answer):
@@ -364,32 +234,6 @@ class StateBefore(Answer):
 # sweeps
 
 
-class GridSweep(Request):
-    """One param over several values; every other param is the base run's."""
-
-    mode: Literal["grid"]
-    base_run_id: RecordId
-    param_name: str
-    values: Annotated[list[JsonValue], Field(min_length=2, max_length=MAX_VARIANTS)]
-
-
-class PresetSweep(Request):
-    """The model's presets beside one another, on the base run's inputs."""
-
-    mode: Literal["presets"]
-    base_run_id: RecordId
-    preset_ids: Annotated[list[Identifier], Field(min_length=1, max_length=MAX_VARIANTS)]
-
-
-type SweepRequest = Annotated[GridSweep | PresetSweep, Field(discriminator="mode")]
-
-
-class SweepReceipt(Answer):
-    id: int
-    status: SweepStatus
-    model_id: str
-
-
 class SweepVariant(Answer):
     """One set of params the sweep solves."""
 
@@ -418,40 +262,6 @@ class SweepPoint(SweepVariant):
     """No other point is as good on both axes and better on one."""
     promoted_run_id: int | None
     """The latest full run made of this point."""
-
-
-class SweepSummary(Answer):
-    id: int
-    model_id: str
-    base_run_id: int
-    mode: Literal["grid", "presets"]
-    param_name: str | None
-    param_label: str | None
-    status: SweepStatus
-    message: str
-    variant_count: int
-    created_at: datetime
-    started_at: datetime | None
-    finished_at: datetime | None
-
-
-class SweepPage(Page):
-    items: list[SweepSummary]
-
-
-class SweepDetail(SweepSummary):
-    variants: list[SweepVariant]
-    """What was asked, from the moment it is queued."""
-    points: list[SweepPoint]
-    """What was found: empty until the sweep completes."""
-    x_axis: MetricAxis
-    y_axis: MetricAxis
-    frontier: Literal["min_x_max_y", "min_x_min_y", "max_x_max_y", "max_x_min_y"]
-    reading: str
-    table_metrics: list[MetricAxis]
-
-
-# comparing two runs
 
 
 class ParamDiff(Answer):
@@ -525,7 +335,11 @@ class TradeDiff(Answer):
     delta_face_usd: float
 
 
-class TradeDiffPage(Page):
+class TradeDiffPage(Answer):
+    total_count: int
+    filtered_count: int
+    limit: int
+    offset: int
     items: list[TradeDiff]
 
 
@@ -572,83 +386,3 @@ class FilterOrderRequest(Request):
     expected_count: Annotated[int, Field(gt=0)] | None = None
     """How many the sender saw. The batch is refused when that is not how many there are now."""
     idempotency_key: IdempotencyKey | None = None
-
-
-class BatchReceipt(Answer):
-    batch_id: int
-    run_id: int
-    order_ids: list[int]
-    ticket_count: int
-    gross_face_usd: int
-    est_net_usd: float
-    idempotent_replay: bool
-    """The batch had been made before by the same key, and nothing was added."""
-
-
-class Order(Answer):
-    id: int
-    batch_id: int
-    run_id: int
-    run_code: str
-    model_id: str
-    portfolio_id: str
-    proposal_id: str
-    bond_id: str
-    issuer_name: str | None
-    side: Side
-    face_usd: int
-    proposed_face_usd: int
-    limit_price: float
-    proposed_price: float
-    est_net_usd: float
-    status: OrderStatus
-    submitted_at: datetime
-    cancelled_at: datetime | None
-
-
-class OrderPage(Page):
-    """The totals follow every filter but `status`, so tabs of active and cancelled orders can both show a count."""
-
-    items: list[Order]
-    active_count: int
-    cancelled_count: int
-    active_gross_face_usd: int
-    active_est_net_usd: float
-
-
-class CancelRequest(Request):
-    order_ids: Annotated[list[RecordId], Field(min_length=1, max_length=10_000)]
-
-
-class CancelReceipt(Answer):
-    order_ids: list[int]
-    cancelled_count: int
-
-
-class RunEvent(BaseModel):
-    time: str
-    event: str
-    message: str | None = None
-    dataset: str | None = None
-    ms: str | None = None
-    status: str | None = None
-    code: str | None = None
-
-
-class RunLog(Answer):
-    items: list[RunEvent]
-    cursor: int
-    truncated: bool
-    more: bool
-    status: RunStatus
-    attempt: str
-
-
-class RunFiles(Answer):
-    id: int
-    files: dict[str, int]
-
-
-class Cancellation(Answer):
-    id: int
-    status: Literal["Cancelling"]

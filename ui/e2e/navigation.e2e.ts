@@ -1,6 +1,6 @@
 /* Addresses, the keyboard, a narrow window and a reader who asked for less motion. */
 
-import { drawn, expect, modelIds, seededRun, sideways, test } from "./studio.ts";
+import { drawn, expect, modelIds, seededRun, sideways, test } from "./runner.ts";
 
 test("an address opens its tab, survives a reload, and Back and Forward retrace the way", async ({
   page,

@@ -4,20 +4,21 @@ trade. The model's spec says what to compare: its `diff` names the metrics, the 
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Literal, cast
+from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
 import pyarrow as pa
+import trellis
 from fi_core.views import MetricAxis
 from fi_core.views.layout import ListedOrder
 from pydantic import JsonValue
 
-from trellis_worker.registry import StudioModel
-from trellis_worker.results import problems, rollups
-from trellis_worker.results.arrow_ipc import arrow_bytes
+from trellis_worker.registry import RegisteredModel
+from trellis_worker.results import rollups
+from trellis_worker.results.arrow_ipc import read_arrow, write_arrow
 from trellis_worker.results.blotter import plain_text
-from trellis_worker.results.cache import Cache
 from trellis_worker.results.rollups import finite, plain
 from trellis_worker.results.schemas import (
     BreakdownDiff,
@@ -34,9 +35,7 @@ from trellis_worker.results.schemas import (
     TradeDiffPage,
     TradeDiffSummary,
 )
-from trellis_worker.results.snapshots import MEGABYTE, Snapshots
 
-type DiffKind = Literal["breakdown", "trades"]
 BOTH = ("base", "compare")
 SAME = 1e-9
 """How far apart two numbers may be, as a part of them, and still be the same: a solver's last digits are noise."""
@@ -50,6 +49,7 @@ class Side:
     """One of the two runs."""
 
     summary: RunSummary
+    root: Path
     snapshot_id: str
 
 
@@ -64,71 +64,49 @@ class Trades:
     """By column, whether it differs on each row."""
 
 
-@dataclass(frozen=True)
-class Compared:
-    """What two finished runs differ by, which never changes."""
+def compare_runs(model: RegisteredModel, base: Side, compare: Side, output: Path) -> RunDiff:
+    """Read the saved trade and breakdown tables instead of rebuilding every view."""
+    spec = model.spec.diff
+    sides = (base, compare)
+    runs = [trellis.open_run(side.root / "snapshots" / side.snapshot_id, env_file=None) for side in sides]
+    metrics = [rollups.accepted_metrics(model, run) for run in runs]
+    trade_tables = [read_arrow(side.root / "analysis" / spec.trade_dataset) for side in sides]
+    breakdown_tables = [read_arrow(side.root / "analysis" / spec.breakdown_dataset) for side in sides]
+    trades = _trades([plain_text(table.to_pandas()) for table in trade_tables], spec.trade_key, spec.trade_diff_columns)
+    breakdown = _breakdown(model, [plain_text(table.to_pandas()) for table in breakdown_tables])
+    output.mkdir()
+    write_arrow(trades_table(trades, trade_tables[1].schema), output / "trades")
+    write_arrow(breakdown_table(breakdown, breakdown_tables[1].schema.field(spec.metric_column), spec.dimension_column), output / "breakdown")
+    count = len(trades.rows)
+    return RunDiff(
+        base_run=base.summary,
+        compare_run=compare.summary,
+        param_diffs=param_diffs(model, base.summary.params, compare.summary.params),
+        kpi_diffs=[_kpi_diff(axis, *(rollups.along(values, axis) for values in metrics)) for axis in spec.headline_metrics],
+        portfolio_transitions=_transitions(*(_standing(run.portfolios, run.reasons) for run in runs)),
+        breakdown_diffs=breakdown,
+        trade_diff_summary=_trade_summary(trades.rows),
+        trade_diffs=TradeDiffPage(items=[_trade(trades, i) for i in range(count)], total_count=count, filtered_count=count, limit=count, offset=0),
+    )
 
-    kpis: list[KpiDiff]
-    portfolios: PortfolioTransitions
-    breakdown: list[BreakdownDiff]
-    trades: Trades
-    trade_summary: TradeDiffSummary
 
-
-class Diffs:
-    """The comparisons in use."""
-
-    def __init__(self, snapshots: Snapshots) -> None:
-        self._snapshots = snapshots
-        self._found: Cache[tuple[str, str], Compared] = Cache(16)
-        self._streams: Cache[tuple[str, str, DiffKind], bytes] = Cache(32, most_bytes=64 * MEGABYTE, size=len)
-
-    def between(self, model: StudioModel, base: Side, compare: Side) -> Compared:
-        return self._found.get((base.snapshot_id, compare.snapshot_id), lambda: self._compare(model, (base, compare)))
-
-    def stream(self, model: StudioModel, base: Side, compare: Side, kind: DiffKind) -> bytes:
-        """The breakdown or the trades as an Arrow IPC stream."""
-
-        def make() -> bytes:
-            spec, found = model.spec.diff, self.between(model, base, compare)
-            tables = self._snapshots.tables(model, compare.snapshot_id)
-            if kind == "breakdown":
-                return arrow_bytes(breakdown_table(found, tables[spec.breakdown_dataset].schema.field(spec.metric_column), spec.dimension_column))
-            return arrow_bytes(trades_table(found, tables[spec.trade_dataset].schema))
-
-        return self._streams.get((base.snapshot_id, compare.snapshot_id, kind), make)
-
-    def _compare(self, model: StudioModel, sides: tuple[Side, Side]) -> Compared:
-        spec = model.spec.diff
-        runs = [self._snapshots.open(side.snapshot_id) for side in sides]
-        tables = [self._snapshots.tables(model, side.snapshot_id) for side in sides]
-        metrics = [rollups.accepted_metrics(model, run) for run in runs]
-        trades = _trades([plain_text(found[spec.trade_dataset].to_pandas()) for found in tables], spec.trade_key, spec.trade_diff_columns)
-        return Compared(
-            kpis=[_kpi_diff(axis, *(rollups.along(found, axis) for found in metrics)) for axis in spec.headline_metrics],
-            portfolios=_transitions(*(_standing(run.portfolios, run.reasons) for run in runs)),
-            breakdown=self._breakdown(model, [plain_text(found[spec.breakdown_dataset].to_pandas()) for found in tables]),
-            trades=trades,
-            trade_summary=_trade_summary(trades.rows),
-        )
-
-    def _breakdown(self, model: StudioModel, frames: Sequence[pd.DataFrame]) -> list[BreakdownDiff]:
-        spec = model.spec.diff
-        base, compare = (_grouped(frame, spec.dimension_column, spec.metric_column, spec.metric_rollup) for frame in frames)
-        ordered = (spec.before_after_layout.orders or {}).get(spec.dimension_column)
-        listed = list(ordered.values) if isinstance(ordered, ListedOrder) else []
-        empty = 0.0 if spec.metric_rollup == "sum" else None  # nothing held of a sector is zero dollars, but no average
-        found = []
-        for dimension in sorted({*base, *compare}, key=lambda one: _place(one, listed)):
-            before, after = base.get(dimension, empty), compare.get(dimension, empty)
-            found.append(BreakdownDiff(dimension=dimension, base_value=before, compare_value=after, delta=_less(after, before)))
-        return found
+def _breakdown(model: RegisteredModel, frames: Sequence[pd.DataFrame]) -> list[BreakdownDiff]:
+    spec = model.spec.diff
+    base, compare = (_grouped(frame, spec.dimension_column, spec.metric_column, spec.metric_rollup) for frame in frames)
+    ordered = (spec.before_after_layout.orders or {}).get(spec.dimension_column)
+    listed = list(ordered.values) if isinstance(ordered, ListedOrder) else []
+    empty = 0.0 if spec.metric_rollup == "sum" else None  # nothing held of a sector is zero dollars, but no average
+    found = []
+    for dimension in sorted({*base, *compare}, key=lambda one: _place(one, listed)):
+        before, after = base.get(dimension, empty), compare.get(dimension, empty)
+        found.append(BreakdownDiff(dimension=dimension, base_value=before, compare_value=after, delta=_less(after, before)))
+    return found
 
 
 # the parts
 
 
-def param_diffs(model: StudioModel, base: Mapping[str, JsonValue], compare: Mapping[str, JsonValue]) -> list[ParamDiff]:
+def param_diffs(model: RegisteredModel, base: Mapping[str, JsonValue], compare: Mapping[str, JsonValue]) -> list[ParamDiff]:
     """Each param that differs, in the order of the model's form."""
     return [
         ParamDiff(name=name, label=field.label, format=field.format, base=before, compare=after)
@@ -243,28 +221,6 @@ def _trade_summary(rows: pd.DataFrame) -> TradeDiffSummary:
     )
 
 
-def trade_page(trades: Trades, *, change_type: str, search: str | None, limit: int, offset: int) -> TradeDiffPage:
-    """A page of the trades of one kind, or `all`, or every one `changed`."""
-    rows = trades.rows
-    keep = (
-        np.ones(len(rows), dtype=bool)
-        if change_type == "all"
-        else (rows["change_type"] != "unchanged").to_numpy()
-        if change_type == "changed"
-        else (rows["change_type"] == change_type).to_numpy()
-    )
-    if search is not None:
-        text = search.casefold()
-        found = np.zeros(len(rows), dtype=bool)
-        for name in [name for name in rows.columns if rows[name].dtype == object and name != "change_type"]:
-            found |= rows[name].fillna("").astype(str).str.casefold().str.contains(text, regex=False).to_numpy()
-        keep &= found
-    places = np.flatnonzero(keep)
-    return TradeDiffPage(
-        items=[_trade(trades, int(place)) for place in places[offset : offset + limit]], total_count=len(rows), filtered_count=len(places), limit=limit, offset=offset
-    )
-
-
 def _trade(trades: Trades, place: int) -> TradeDiff:
     row = trades.rows.iloc[place]
     kind = cast("ChangeType", row["change_type"])
@@ -284,21 +240,19 @@ def _trade(trades: Trades, place: int) -> TradeDiff:
 # as Arrow
 
 
-def breakdown_table(compared: Compared, source: pa.Field, dimension: str) -> pa.Table:
+def breakdown_table(rows: list[BreakdownDiff], source: pa.Field, dimension: str) -> pa.Table:
     """The breakdown as a chart reads it: the dimension by its own name, then `base_value`, `compare_value` and `delta`, in the
     metric's own format."""
-    rows = compared.breakdown
     values = {"base_value": [row.base_value for row in rows], "compare_value": [row.compare_value for row in rows], "delta": [row.delta for row in rows]}
     names = pa.array([None if row.dimension is None else str(row.dimension) for row in rows], type=pa.string())
     fields = [pa.field(dimension, pa.string()), *(pa.field(name, pa.float64(), metadata=source.metadata) for name in values)]
     return pa.Table.from_arrays([names, *(pa.array(column, type=pa.float64()) for column in values.values())], schema=pa.schema(fields))
 
 
-def trades_table(compared: Compared, source: pa.Schema) -> pa.Table:
+def trades_table(trades: Trades, source: pa.Schema) -> pa.Table:
     """Every trade of either run, flat: `change_type`, the key, `base_` and `compare_` beside each other for each number, and
     `delta_face_usd`, with each number in its own format. Text says what a trade is, so it has one column under its own name,
     dictionary-encoded: `A → B` where the runs differ."""
-    trades = compared.trades
     texts = {name: _either(trades, name) for name in trades.columns if is_text(source.field(name).type)}
     fields = [pa.field("change_type", pa.dictionary(pa.int32(), pa.string())), *(source.field(name) for name in trades.key)]
     fields += [source.field(name).with_nullable(True) for name in texts]
@@ -323,26 +277,3 @@ def _column(values: pd.Series, kind: pa.DataType) -> pa.Array:
     if pa.types.is_integer(kind) or pa.types.is_boolean(kind):  # an outer join leaves gaps, which pandas holds as floats or objects
         return pa.array([plain(value) for value in values], type=pa.float64() if pa.types.is_integer(kind) else kind).cast(kind)
     return pa.array(values, type=kind, from_pandas=True)
-
-
-def run_diff(model: StudioModel, base: Side, compare: Side, found: Compared, trades: TradeDiffPage) -> RunDiff:
-    return RunDiff(
-        base_run=base.summary,
-        compare_run=compare.summary,
-        param_diffs=param_diffs(model, base.summary.params, compare.summary.params),
-        kpi_diffs=found.kpis,
-        portfolio_transitions=found.portfolios,
-        breakdown_diffs=found.breakdown,
-        trade_diff_summary=found.trade_summary,
-        trade_diffs=trades,
-    )
-
-
-def same_model(base: RunSummary, compare: RunSummary) -> str:
-    """The model both are runs of. Runs of two models have nothing to compare."""
-    if base.model_id != compare.model_id:
-        raise problems.invalid(
-            f"{base.code} is a run of {base.model_id} and {compare.code} of {compare.model_id}: compare two runs of one model.",
-            [problems.FieldProblem(detail=f"{compare.code} is of {compare.model_id}.", parameter="compare_run_id")],
-        )
-    return base.model_id

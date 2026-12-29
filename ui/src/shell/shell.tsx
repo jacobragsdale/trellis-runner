@@ -1,4 +1,4 @@
-/* The studio's shell: AppShell, whose sidebar holds the three pages and every model, and whose palette opens any of
+/* The runner's shell: AppShell, whose sidebar holds the three pages and every model, and whose palette opens any of
  * them by name. */
 
 import { AppShell, LandmarkIcon } from "@basis/ui";

@@ -3,8 +3,8 @@
 
 import type { Page } from "@playwright/test";
 
-import { drawn, expect, modelIds, test } from "./studio.ts";
-import type { ModelId } from "./studio.ts";
+import { drawn, expect, modelIds, test } from "./runner.ts";
+import type { ModelId } from "./runner.ts";
 
 declare global {
   /** The memories the worker's modules made, which the page's own script cannot see. */

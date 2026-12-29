@@ -30,7 +30,7 @@ MANDATES: tuple[Mandate, ...] = ("muni_sma", "taxable_sma", "institutional", "in
 DIRECTIONS: tuple[Direction, ...] = ("buy_only", "mixed", "sell_only")
 
 
-class StudioModule(Protocol):
+class ModelModule(Protocol):
     """A model's `model.py`, with the two functions this package asks for beyond Trellis' own."""
 
     __name__: str
@@ -64,12 +64,12 @@ class ModelSummary(BaseModel):
 
 
 @dataclass(frozen=True)
-class StudioModel:
+class RegisteredModel:
     """One model, loaded."""
 
     model_id: str
     trellis: models.LoadedModel
-    module: StudioModule
+    module: ModelModule
 
     @cached_property
     def spec(self) -> ViewSpec:
@@ -120,7 +120,7 @@ class StudioModel:
 
 
 @lru_cache(maxsize=1)
-def discover() -> dict[str, StudioModel]:
+def discover() -> dict[str, RegisteredModel]:
     """Every installed model that describes its views, by id, in the order a menu lists them: by mandate, then buying
     before selling."""
     found = [_loaded(name) for name in models.installed()]
@@ -130,15 +130,15 @@ def discover() -> dict[str, StudioModel]:
     return {model.model_id: model for model in ordered}
 
 
-def _loaded(name: str) -> StudioModel | None:
+def _loaded(name: str) -> RegisteredModel | None:
     loaded = models.load(name)
     module = import_module(loaded.module)
     if not (callable(getattr(module, "describe_views", None)) and callable(getattr(module, "build_analysis_datasets", None))):
         return None
-    return StudioModel(name, loaded, cast("StudioModule", module))
+    return RegisteredModel(name, loaded, cast("ModelModule", module))
 
 
-def find(model_id: str) -> StudioModel:
+def find(model_id: str) -> RegisteredModel:
     known = discover()
     if model_id not in known:
         msg = f"no model {model_id!r}: there are {', '.join(known) or 'none installed'}"

@@ -5,7 +5,7 @@ import type { Locator, Page } from "@playwright/test";
 import { OrderPage, ProposalPage } from "./answers.ts";
 import type { RunDetailOutput } from "./answers.ts";
 
-import { ask, expect, newRun, test } from "./studio.ts";
+import { ask, expect, newRun, test } from "./runner.ts";
 
 async function openBlotter(page: Page, run: RunDetailOutput): Promise<Locator> {
   await page.goto(`/models/${run.model_id}/runs/${String(run.id)}/blotter`);

@@ -1,6 +1,6 @@
 /* What a user has set in the sheet that starts a run, before it is asked for: every param's value, by its name. */
 
-import type { ParamFieldSpec, ParamPreset, ParamsCandidate, ViewSpec } from "#api/client.ts";
+import type { ParamFieldSpec, ParamPreset, ViewSpec } from "#api/client.ts";
 import { isParamInput } from "#format/value-text.ts";
 import type { ParamInput } from "#format/value-text.ts";
 
@@ -53,10 +53,5 @@ function changedBetween(before: DraftParams, after: DraftParams): readonly strin
   return Object.keys(after).filter((name) => before[name] !== after[name]);
 }
 
-/** The draft as the API takes it. An emptied field is sent as null, for the API to refuse by name. */
-function candidateOf(params: DraftParams): ParamsCandidate {
-  return { params: { ...params } };
-}
-
-export { atPath, candidateOf, changedBetween, draftOf, fieldsOf, presetOf };
+export { atPath, changedBetween, draftOf, fieldsOf, presetOf };
 export type { DraftParams, DraftValue, LaunchMode };

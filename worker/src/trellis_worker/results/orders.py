@@ -1,16 +1,17 @@
 """Validate and price paper tickets in the model Job. No order leaves the simulation."""
 
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from decimal import Decimal
-from typing import Any, Self, cast
+from typing import Any, cast
 
+import pandas as pd
 from fi_core.views import BlotterSpec
 from fi_core.views.spec import Side
 
-from trellis_worker.registry import StudioModel
+from trellis_worker.registry import RegisteredModel
 from trellis_worker.results import problems
-from trellis_worker.results.blotter import TICKS, Blotter, Key, ProposalFilter, keys_of
+from trellis_worker.results.blotter import TICKS, Key, keys_of
 from trellis_worker.results.problems import FieldProblem, RefusedError, pointer
 from trellis_worker.results.schemas import FilterOrderRequest, OrderRequest, Ticket
 
@@ -95,13 +96,8 @@ def _price(ticks: int) -> str:
 class _Refusals:
     """What is wrong with a batch: every ticket at fault, not only the first."""
 
-    invalid: list[FieldProblem]
-    taken: list[FieldProblem]
-    audit: list[tuple[str, str, list[Check]]]
-
-    @classmethod
-    def none(cls) -> Self:
-        return cls([], [], [])
+    invalid: list[FieldProblem] = field(default_factory=list)
+    taken: list[FieldProblem] = field(default_factory=list)
 
     def error(self, tickets: int) -> RefusedError | None:
         for found, make in ((self.invalid, problems.invalid), (self.taken, problems.conflict)):
@@ -118,30 +114,34 @@ def _checked(rails: Guardrails, offer: Offer, ticket: Ticket, place: int, refusa
     checks = rails.check(offer, ticket.face_usd, ticks, ticket.side or offer.side)
     failed = [check for check in checks if not check.passed]
     refusals.invalid += [FieldProblem(detail=f"{offer.proposal_id}: {check.detail}", pointer=pointer("tickets", place, check.field)) for check in failed]
-    refusals.audit += [(offer.portfolio_id, offer.proposal_id, checks)] if failed else []
     return Placed(offer, ticket.face_usd, ticks, checks)
 
 
-def _offers(blotter: Blotter) -> dict[Key, Offer]:
-    rows = blotter.rows
+def _offers(rows: pd.DataFrame) -> dict[Key, Offer]:
     issuers = cast("Iterable[str | None]", rows["issuer_name"] if "issuer_name" in rows.columns else [None] * len(rows))
     columns = zip(keys_of(rows), rows["bond_id"].astype(str), issuers, rows["side"], rows["face_usd"], rows["__ticks"], rows["net_money_usd"], strict=True)
     return {key: Offer(*key, bond, issuer, cast("Side", side), round(face), int(ticks), round(net * 100)) for key, bond, issuer, side, face, ticks, net in columns}
 
 
-def decide(model: StudioModel, blotter: Blotter, raw: dict[str, Any], occupied: set[Key], *, filtered: bool) -> list[dict[str, Any]]:
+def _matching(rows: pd.DataFrame, query: FilterOrderRequest) -> pd.DataFrame:
+    if query.portfolio_id is not None:
+        rows = rows[rows["portfolio_id"] == query.portfolio_id]
+    if query.side is not None:
+        rows = rows[rows["side"] == query.side]
+    if query.search is not None:
+        rows = rows[rows["__search"].str.contains(query.search.strip().casefold(), regex=False)]
+    return rows
+
+
+def decide(model: RegisteredModel, rows: pd.DataFrame, raw: dict[str, Any], occupied: set[Key], *, filtered: bool) -> list[dict[str, Any]]:
     """Make a paper batch on the version of the order book supplied by the runner."""
-    offers = _offers(blotter)
     rails = Guardrails(model.spec.blotter)
-    refused = _Refusals.none()
     placed: list[Placed] = []
     if filtered:
         query = FilterOrderRequest.model_validate(raw)
-        wanted = ProposalFilter(portfolio_id=query.portfolio_id, side=query.side, search=query.search)
-        for key in keys_of(blotter.matching(wanted, {})):
+        for key, offer in _offers(_matching(rows, query)).items():
             if key in occupied:
                 continue
-            offer = offers[key]
             checks = rails.check(offer, offer.face_usd, offer.ticks, offer.side)
             if any(not one.passed for one in checks):
                 raise problems.invalid("A filtered proposal fails the model's order policy.")
@@ -150,6 +150,8 @@ def decide(model: StudioModel, blotter: Blotter, raw: dict[str, Any], occupied: 
             raise problems.conflict("The set of available proposals changed. Refresh the blotter.")
     else:
         batch = OrderRequest.model_validate(raw)
+        offers = _offers(rows)
+        refused = _Refusals()
         seen: set[Key] = set()
         for i, ticket in enumerate(batch.tickets):
             key = ticket.portfolio_id, ticket.proposal_id

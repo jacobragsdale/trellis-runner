@@ -22,8 +22,8 @@ import type { ReactElement } from "react";
 
 import { getCreateOrdersFromFilterMutationKey, useCreateOrdersFromFilter } from "#api/client.ts";
 import type { ProposalPage, Side } from "#api/client.ts";
+import { idempotencyKey } from "#api/idempotency.ts";
 import { useOnePress } from "#api/one-press.ts";
-import { idempotencyKey } from "#blotter/idempotency-key.ts";
 import { plural } from "#format/labels.ts";
 import { valueText } from "#format/value-text.ts";
 import { useOrdersChanged } from "#orders/changed.ts";

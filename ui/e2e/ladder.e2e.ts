@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 import { ProposalPage } from "./answers.ts";
 
-import { ask, drawn, expect, seededRun, test } from "./studio.ts";
+import { ask, drawn, expect, seededRun, test } from "./runner.ts";
 
 const clients = "1,000";
 const proposals = 8281;
