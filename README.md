@@ -9,10 +9,13 @@ presentation and computes the analytics. The HTTP process contains no Python.
 
 ## Try it on a disposable k3s cluster
 
-Use sibling checkouts of `fi-core`, `trellis` and `trellis-studio`. Install the Studio UI
-dependencies first using the instructions in its AGENTS.md. The build uses Python 3.14,
-uv, the Linux Rust toolchain, Docker and the native host architecture. Use a matching
-node architecture. The scripts below use synthetic fixtures only.
+Clone [fi-core](https://github.com/jacobragsdale/fi-core),
+[Trellis](https://github.com/jacobragsdale/trellis) and
+[Trellis Studio](https://github.com/jacobragsdale/trellis-studio) beside this repository.
+Follow [Studio's UI setup](https://github.com/jacobragsdale/trellis-studio#serve-it)
+to install its dependencies, including the local Basis UI package.
+The build uses Python 3.14, uv, the Linux Rust toolchain, Docker and the native
+host architecture. Use a matching node architecture. The scripts below use synthetic fixtures only.
 
 ```sh
 scripts/build-lab.sh
