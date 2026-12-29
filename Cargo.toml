@@ -1,0 +1,28 @@
+[package]
+name = "trellis-runner"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+base64 = "0.22"
+anyhow = "1"
+axum = "0.8"
+bytes = "1"
+chrono = {version = "0.4", features=["serde"]}
+futures-util = "0.3"
+k8s-openapi = {version="0.24", features=["v1_31"]}
+kube = {version="0.98",default-features=false,features=["client","rustls-tls"]}
+moka = {version="0.12",features=["future"]}
+serde = {version="1",features=["derive"]}
+serde_json = {version="1",features=["raw_value"]}
+sqlx = {version="0.8",default-features=false,features=["runtime-tokio", "tls-rustls", "postgres","chrono","json","derive"]}
+subtle = "2"
+tokio = {version="1",features=["fs","io-util","macros","net","rt-multi-thread","process","signal","time","sync"]}
+tokio-util = {version="0.7",features=["io"]}
+tower-http = {version="0.6",features=["fs","trace","limit"]}
+tracing = "0.1"
+tracing-subscriber = {version="0.3",features=["env-filter"]}
+uuid = {version="1", features=["v4"]}
+
+[profile.release]
+codegen-units = 8

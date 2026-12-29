@@ -1,0 +1,79 @@
+# Apply inside a dedicated namespace with restricted Pod Security.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: trellis-runner}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: trellis-model}
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: trellis-jobs}
+rules:
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["get", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: trellis-jobs}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: trellis-jobs}
+subjects:
+- {kind: ServiceAccount, name: trellis-runner}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: trellis}
+spec:
+  selector: {app: trellis-runner}
+  ports: [{port: 8821, targetPort: 8821}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: trellis-runner}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: trellis-runner}}
+  template:
+    metadata: {labels: {app: trellis-runner}}
+    spec:
+      serviceAccountName: trellis-runner
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: runner
+        # PORT: replace the offline image with the runner image by digest and use IfNotPresent.
+        image: trellis-runner:demo
+        imagePullPolicy: Never
+        ports: [{containerPort: 8821}]
+        envFrom: [{secretRef: {name: trellis-config}}]
+        env:
+        - {name: RUNNER_BIND, value: "0.0.0.0:8821"}
+        - {name: RUNNER_ROOT, value: /store}
+        - {name: RUNNER_UI, value: /ui}
+        - {name: RUNNER_CLAIM, value: trellis-store}
+        - {name: RUNNER_CATALOG, value: /release/catalog.json}
+        - {name: TOKIO_WORKER_THREADS, value: "2"}
+        - name: RUNNER_NAMESPACE
+          valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+        resources:
+          requests: {cpu: 100m, memory: 100Mi}
+          limits: {cpu: "2", memory: 512Mi}
+        readinessProbe: {tcpSocket: {port: 8821}, periodSeconds: 3}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: ["ALL"]}
+        volumeMounts:
+        - {name: data, mountPath: /store}
+        - {name: release, mountPath: /release, readOnly: true}
+      volumes:
+      - {name: data, persistentVolumeClaim: {claimName: trellis-store}}
+      - {name: release, configMap: {name: trellis-catalog}}
