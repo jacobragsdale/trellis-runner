@@ -1,13 +1,13 @@
 # Trellis Studio
 
-Ten portfolio models on [Trellis](../trellis), and a declared workspace for each: its parameters, headline numbers,
+Ten portfolio models on [Trellis](https://github.com/jacobragsdale/trellis), and a declared workspace for each: its parameters, headline numbers,
 charts, sweeps, run comparisons and order rules, as data an app can draw without knowing the model. An HTTP API runs them,
 compares them and keeps paper orders, the same way for each.
 
 ## Rust runner and model Jobs
 
 The standalone preview uses FastAPI. To use the Rust runner, follow the
-[runner setup](../trellis-runner/README.md). Build the same Studio UI with
+[runner setup](https://github.com/jacobragsdale/trellis-runner#try-it-on-a-disposable-k3s-cluster). Build the same Studio UI with
 `npx vp build --mode runner`. This mode reads the pinned model definition for
 each run, shows structured logs and snapshot downloads, and launches runs,
 replays and sweeps. The Job reports Pydantic errors after submission.
@@ -36,7 +36,9 @@ continues to list only the routes it serves.
 
 ## Start
 
-The repo builds against `../trellis` and `../fi-core`, so check those out beside it.
+Clone [Trellis](https://github.com/jacobragsdale/trellis) and
+[fi-core](https://github.com/jacobragsdale/fi-core) beside this repository.
+The Python project uses the sibling paths `../trellis` and `../fi-core`.
 
 ```console
 $ uv sync
@@ -58,8 +60,10 @@ The API is at <http://127.0.0.1:8820/api>, with its documentation at `/api/docs`
 takes about twenty seconds, and later ones are ready at once. Runs, sweeps and paper orders are kept in `state/`; give
 `--state-dir` to keep them elsewhere.
 
-The app is at <http://127.0.0.1:8820> once it is built. It needs Node 26, and `../basis-ui-dist/basis-ui.tgz` beside the
-repo; build it before starting the API, which looks for it once.
+The app is at <http://127.0.0.1:8820> once it is built. Use Node 26 and place the
+[Basis UI](https://github.com/jacobragsdale/basis-ui/tree/main/packages/ui) package
+at `../basis-ui-dist/basis-ui.tgz` relative to the Studio repository root.
+Build the UI before starting the API, which checks for it at startup.
 
 ```console
 $ cd ui
