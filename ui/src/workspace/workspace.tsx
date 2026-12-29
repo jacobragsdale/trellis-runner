@@ -193,4 +193,5 @@ function Workspace(props: WorkspaceProps): ReactElement {
   );
 }
 
-export { Workspace };
+export { Workspace, RunTabs };
+export type { WorkspaceProps };

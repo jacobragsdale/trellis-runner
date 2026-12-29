@@ -16,6 +16,7 @@ from typing import Annotated, Literal
 import numpy as np
 import pandas as pd
 import trellis
+from fi_core.views import ViewSpec
 from numpy.typing import NDArray
 from pydantic import Field
 from trellis import Output, Table
@@ -35,7 +36,6 @@ from trellis_studio.quant.ratings import SCORE, goes_to_avr, naic_bucket
 from trellis_studio.quant.trading import TradeProgram, Trades
 from trellis_studio.rows import only
 from trellis_studio.taxable import MILLION, Bonds, Floats, trade_frame
-from trellis_studio.views import ViewSpec
 
 __all__ = ["Data", "Meta", "Metrics", "Outputs", "Params", "Results", "build_analysis_datasets", "describe_views", "prepare_portfolio", "prepare_run", "solve"]
 

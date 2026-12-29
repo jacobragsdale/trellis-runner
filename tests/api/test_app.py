@@ -193,7 +193,7 @@ def test_the_document_is_fit_to_make_a_client_from(api: Api, tmp_path: Path) -> 
 
 def test_the_frontend_s_client_is_made_from_this_document() -> None:
     """`ui/openapi.json` is a copy, so a change to a route or schema must pull it again: AGENTS.md has the command."""
-    assert json.loads((ROOT / "ui" / "openapi.json").read_text()) == document(prefix=False)
+    assert json.loads((ROOT / "ui" / "openapi.json").read_text()) == document(prefix=False, runner=True)
 
 
 @pytest.mark.slow

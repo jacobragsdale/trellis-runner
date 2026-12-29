@@ -1,6 +1,8 @@
 """The general-account workspace: what the trades realize and in which reserve, the capital they use, and the gap they
 close."""
 
+from fi_core.views import builders as b
+from fi_core.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 from pydantic import BaseModel
 
 from trellis_studio.compliance import COMPLIANCE
@@ -8,8 +10,6 @@ from trellis_studio.insurance_views import ALM, DESIGNATION_ORDER, NAIC_ORDER, R
 from trellis_studio.models.ins_alm_rebal.analysis import PARTS, BudgetView, ImpactView, IncomeView, InsurerView, ProposalView
 from trellis_studio.models.ins_alm_rebal.tables import RESERVES
 from trellis_studio.quant.ratings import RATINGS
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 
 DATASETS: tuple[DatasetSpec, ...] = (
     b.dataset("insurers", "Insurers", "one row per insurer", InsurerView, key=()),

@@ -1,3 +1,4 @@
+import { runnerMode, submissionHeaders } from "#runner.ts";
 /* The sheet that starts a run: from the model's presets, from a saved run's params, or as a replay of one on the data it
  * had. The form is the spec's `params_ui`, and the API checks it as it changes. */
 
@@ -23,7 +24,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import type { ReactElement } from "react";
 
-import { getCreateRunMutationKey, useCreateRun, validateParams } from "#api/client.ts";
+import { createRun, getCreateRunMutationKey, useCreateRun, validateParams } from "#api/client.ts";
 import type { ModelDetail, ParamProblem, RunRequest, RunSummary, ViewSpec } from "#api/client.ts";
 import { useOnePress } from "#api/one-press.ts";
 import { useDebounced } from "#format/debounced.ts";
@@ -86,12 +87,13 @@ function useVerdict(
 } {
   const settled = useDebounced(params);
   const verdict = useQuery({
+    enabled: !runnerMode,
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }) => validateParams(spec.model_id, candidateOf(settled), { signal }),
     queryKey: ["validate-params", spec.model_id, settled],
   });
   return {
-    checking: settled !== params || verdict.isFetching,
+    checking: !runnerMode && (settled !== params || verdict.isFetching),
     error: verdict.error,
     problems: verdict.data?.data.field_errors ?? [],
   };
@@ -155,6 +157,12 @@ function LaunchForm(props: LaunchFormProps): ReactElement {
   const launch = useCreateRun({
     mutation: {
       meta: { errorToast: false },
+      ...(runnerMode
+        ? {
+            mutationFn: ({ data }: { data: RunRequest }) =>
+              createRun(data, submissionHeaders(data)),
+          }
+        : {}),
       onSuccess: async ({ data: receipt }) => {
         void runsChanged();
         await navigate({

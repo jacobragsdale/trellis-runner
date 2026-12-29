@@ -24,7 +24,7 @@ missing here with `git grep -n PORT:`.
 7. **Tax lots and recent trades**: `src/trellis_studio/market/muni_accounts.py`. The harvester needs *every* trade in the
    client's household for 30 days each side, in `tlh_trades`, or its wash-sale check is only as good as what it was given.
 8. **Parallax's layout check**: `tests/test_parallax_layouts.py`. Point it at the installed package.
-9. **What a run reads**: `src/trellis_studio/api/runner.py` and `api/catalog.py`. Each run reads the model's fixture, and
+9. **What a run reads**: `src/trellis_studio/worker.py`, `src/trellis_studio/api/runner.py` and `api/catalog.py`. Each run reads the model's fixture, and
    refuses any `as_of_date` but the fixture's. Drop `data=` from `trellis.run` and give it the environments file, as in
    step 3; read the portfolio listing for the date asked for; then take the date check out of `api/launch.py`.
 10. **Sign-in and roles**: `src/trellis_studio/api/app.py`. There is none, so the server listens on 127.0.0.1 only. Put the

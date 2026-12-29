@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
+from fi_core.views import ParamFieldSpec, ValueFormat
 from pydantic import JsonValue
 
 from trellis_studio.api import catalog, problems, records
@@ -13,7 +14,6 @@ from trellis_studio.api.db import Database
 from trellis_studio.api.problems import FieldProblem, pointer
 from trellis_studio.api.schemas import GridSweep, PresetSweep, RunRequest, SweepVariant
 from trellis_studio.registry import StudioModel
-from trellis_studio.views import ParamFieldSpec, ValueFormat
 
 
 @dataclass(frozen=True)
@@ -130,13 +130,13 @@ def checked_sweep(request: GridSweep | PresetSweep, db: Database) -> SweepLaunch
     model = catalog.find(saved.model_id)
     match request:
         case GridSweep():
-            variants = _grid(model, saved.params, request.param_name, request.values)
+            variants = grid_variants(model, saved.params, request.param_name, request.values)
         case PresetSweep():
-            variants = _presets(model, request.preset_ids)
+            variants = preset_variants(model, request.preset_ids)
     return SweepLaunch(model=model, base_run_id=saved.id, mode=request.mode, param_name=request.param_name if isinstance(request, GridSweep) else None, variants=variants)
 
 
-def _grid(model: StudioModel, base: Mapping[str, JsonValue], name: str, values: Sequence[JsonValue]) -> list[SweepVariant]:
+def grid_variants(model: StudioModel, base: Mapping[str, JsonValue], name: str, values: Sequence[JsonValue]) -> list[SweepVariant]:
     """A variant for each value of one param. Its label is the value alone: the param is the sweep's, and the same for all."""
     field = model.spec.param_fields().get(name)
     if field is None:
@@ -158,7 +158,7 @@ def _grid(model: StudioModel, base: Mapping[str, JsonValue], name: str, values: 
     return variants
 
 
-def _presets(model: StudioModel, preset_ids: Sequence[str]) -> list[SweepVariant]:
+def preset_variants(model: StudioModel, preset_ids: Sequence[str]) -> list[SweepVariant]:
     labels = {preset.id: preset.label for preset in model.spec.presets}
     wrong = [
         FieldProblem(detail=f"{model.model_id} has no preset {preset_id!r}." if preset_id not in labels else "This preset is given twice.", pointer=pointer("preset_ids", place))

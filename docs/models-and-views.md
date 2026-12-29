@@ -288,7 +288,7 @@ gives it such runs without a database.
 
 ## The view contract
 
-`views/` holds a strict, immutable set of pydantic models. It imports nothing but pydantic, so reading a spec costs nothing
+`fi_core/views/` holds a strict, immutable set of pydantic models. It imports nothing but pydantic, so reading a spec costs nothing
 and a `model.py` may import it. A model exposes two functions beside Trellis' own:
 
 ```python
@@ -351,7 +351,7 @@ checks that:
 - every preset is a set of params the model accepts
 - each table's columns, types, formats, nulls and key are what the spec says
 - each layout is one Parallax can read, and draws few enough groups and series to show
-- each table's first look fits its card at 1440px, with every number, id and title whole (`views/fit.py`)
+- each table's first look fits its card at 1440px, with every number, id and title whole (`fi_core/views/fit.py`)
 - each chart has eight colored series at most, cuts none of its names, and gives a column's values the colors they have in the
   spec's other charts
 - a metric reads in one unit and one sign everywhere

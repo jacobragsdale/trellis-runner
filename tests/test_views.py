@@ -7,12 +7,11 @@ from typing import Any
 
 import pyarrow as pa
 import pytest
+from fi_core.views import Layout, ViewSpec, ViewSpecError, validate_view_spec
+from fi_core.views.layout import AxisRange
+from fi_core.views.spec import Reference, ValueFormat
 from helpers import MODELS, decide_all, fixture, module, preset, spec_of
 from pydantic import ValidationError
-
-from trellis_studio.views import Layout, ViewSpec, ViewSpecError, validate_view_spec
-from trellis_studio.views.layout import AxisRange
-from trellis_studio.views.spec import Reference, ValueFormat
 
 type Analysed = Callable[[str], dict[str, pa.Table]]
 SMALL = [model_id for model_id in MODELS if model_id != "muni_ladder"]
@@ -66,9 +65,9 @@ def test_a_preset_rejects_some_accounts_only_when_it_says_so(model_id: str, pres
 
 def test_the_view_contract_imports_only_the_standard_library_and_pydantic() -> None:
     """A model's `model.py` imports it, so it must reach no I/O; it also keeps a spec cheap to read."""
-    script = "import sys; before = set(sys.modules); import trellis_studio.views; print(*sorted({name.split('.')[0] for name in set(sys.modules) - before}))"
+    script = "import sys; before = set(sys.modules); import fi_core.views; print(*sorted({name.split('.')[0] for name in set(sys.modules) - before}))"
     found = set(subprocess.run([sys.executable, "-c", script], check=True, capture_output=True, text=True).stdout.split())
-    third_party = found - set(sys.stdlib_module_names) - {"trellis_studio"}
+    third_party = found - set(sys.stdlib_module_names) - {"fi_core"}
     assert {name for name in third_party if not name.startswith("_")} <= {"pydantic", "pydantic_core", "annotated_types", "typing_extensions", "typing_inspection"}
 
 

@@ -1,13 +1,13 @@
 """The harvester's workspace: what the harvest is worth, which lots it takes, and what replaces them."""
 
+from fi_core.views import builders as b
+from fi_core.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, Tone, ViewSpec, ViewTabSpec
 from pydantic import BaseModel
 
 from trellis_studio.compliance import COMPLIANCE
 from trellis_studio.models.muni_tlh.analysis import BRIDGE, AccountView, BridgeView, LotView, PairView, ProposalView
 from trellis_studio.models.muni_tlh.tables import ACTIONS
 from trellis_studio.quant.ratings import RATINGS
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, Tone, ViewSpec, ViewTabSpec
 
 DATASETS: tuple[DatasetSpec, ...] = (
     b.dataset("accounts", "Accounts", "one row per account harvested", AccountView, key=()),

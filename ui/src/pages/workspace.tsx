@@ -1,3 +1,4 @@
+import { runnerMode } from "#runner.ts";
 /* A model's workspace, at the run its address names or, without one, at its latest. */
 
 import {
@@ -13,6 +14,7 @@ import {
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 
+import { RunnerWorkspace } from "#workspace/runner-workspace.tsx";
 import { useGetModel } from "#api/client.ts";
 import type { ModelDetail, RunSummary } from "#api/client.ts";
 import type { LaunchMode } from "#launch/draft.ts";
@@ -54,7 +56,7 @@ function RunWorkspace({
   runId,
   runs,
 }: {
-  readonly model: ModelDetail;
+  readonly model: ModelDetail | undefined;
   readonly runId: number;
   readonly runs: readonly RunSummary[];
 }): ReactElement {
@@ -62,7 +64,13 @@ function RunWorkspace({
   const search = useWorkspaceSearch();
   return (
     <QueryState className="min-h-0 flex-1" query={run}>
-      {(detail) => <Workspace {...search} model={model} run={detail} runs={runs} />}
+      {(detail) =>
+        runnerMode || model === undefined ? (
+          <RunnerWorkspace {...search} model={model} run={detail} runs={runs} />
+        ) : (
+          <Workspace {...search} model={model} run={detail} runs={runs} />
+        )
+      }
     </QueryState>
   );
 }
@@ -123,8 +131,18 @@ function ModelPage(): ReactElement {
 
 function RunPage(): ReactElement {
   const { modelId, runId } = useParams({ from: "/data/models/$modelId/runs/$runId/" });
-  const model = useGetModel(modelId);
+  const model = useGetModel(modelId, { query: { retry: runnerMode ? false : 2 } });
   const runs = useModelRuns(modelId);
+  if (runnerMode) {
+    return (
+      <RunWorkspace
+        key={runId}
+        model={model.data?.data}
+        runId={runId}
+        runs={runs.data?.data.items ?? []}
+      />
+    );
+  }
   return (
     <QueryState className="min-h-0 flex-1" query={model}>
       {(detail) => (

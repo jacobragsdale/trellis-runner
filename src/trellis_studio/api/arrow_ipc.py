@@ -14,12 +14,17 @@ BATCH_ROWS = 65_536
 
 def arrow_bytes(table: pa.Table) -> bytes:
     """`table` as an Arrow IPC stream. Dictionaries are unified first, so a batch never replaces another's."""
-    table = table.unify_dictionaries()
     sink = pa.BufferOutputStream()
+    write_arrow(table, sink)
+    return cast("bytes", sink.getvalue().to_pybytes())
+
+
+def write_arrow(table: pa.Table, sink: pa.NativeFile) -> None:
+    """Keep one IPC format for HTTP buffers and batch output written directly to disk."""
+    table = table.unify_dictionaries()
     with pa.ipc.new_stream(sink, table.schema) as writer:
         writer.write_table(table.slice(0, FIRST_ROWS))
         writer.write_table(table.slice(FIRST_ROWS), max_chunksize=BATCH_ROWS)
-    return cast("bytes", sink.getvalue().to_pybytes())
 
 
 class ArrowResponse(Response):

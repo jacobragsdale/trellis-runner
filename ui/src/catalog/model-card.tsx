@@ -1,3 +1,4 @@
+import { runnerMode } from "#runner.ts";
 /* A model in the catalogue: what it trades, for whom, and how its latest run came out. */
 
 import {
@@ -37,13 +38,15 @@ function ModelActions({ model }: { readonly model: ModelEntry }): ReactElement {
       >
         New run
       </ButtonLink>
-      <ButtonLink
-        render={<Link params={params} to="/models/$modelId/diff" />}
-        size="sm"
-        variant="outline"
-      >
-        Compare
-      </ButtonLink>
+      {runnerMode ? null : (
+        <ButtonLink
+          render={<Link params={params} to="/models/$modelId/diff" />}
+          size="sm"
+          variant="outline"
+        >
+          Compare
+        </ButtonLink>
+      )}
     </div>
   );
 }

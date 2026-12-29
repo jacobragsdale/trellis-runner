@@ -14,6 +14,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import contextmanager, redirect_stdout
 from typing import cast
 
+import pandas as pd
 import trellis
 from fi_core import logs
 
@@ -151,7 +152,7 @@ class Runner:
         log.info("sweep %s of %s: %s points in %.1f s", sweep_id, row["model_id"], len(points), time.perf_counter() - start)
 
     def _points(self, model: StudioModel, row: sqlite3.Row) -> list[SolvedPoint]:
-        variants, spec = records.variants_of(row), model.spec.sweep
+        variants = records.variants_of(row)
         with self._db.read() as db:
             count = records.run_row(db, row["base_run_id"])["portfolio_count"]
         with _one_job():
@@ -163,29 +164,7 @@ class Runner:
                 snapshots=self._snapshots.root,
                 env_file=None,
             )
-        # Trellis returns the variants in the order given, each with every portfolio
-        size, left = divmod(len(swept), len(variants))
-        if left:
-            msg = f"the sweep returned {len(swept)} rows for {len(variants)} variants"
-            raise RuntimeError(msg)
-        blocks = [swept.iloc[place * size : (place + 1) * size] for place in range(len(variants))]
-        accepted = [block[block["accepted"].astype(bool)] for block in blocks]
-        faults = [sum(rollups.is_fault(str(reasons)) for reasons in block.loc[~block["accepted"].astype(bool), "reasons"]) for block in blocks]
-        axes = [(rollups.along(kept, spec.x), rollups.along(kept, spec.y)) for kept in accepted]
-        best = rollups.efficient([None if x is None or y is None else (x, y) for x, y in axes], spec.frontier)
-        return [
-            SolvedPoint(
-                x_value=x,
-                y_value=y,
-                table_values={axis.metric: rollups.along(kept, axis) for axis in spec.table_metrics},
-                accepted_count=len(kept),
-                rejected_count=len(block) - len(kept) - faulty,
-                fault_count=faulty,
-                seconds=float(block["seconds"].sum()),
-                is_frontier=on_frontier,
-            )
-            for block, kept, faulty, (x, y), on_frontier in zip(blocks, accepted, faults, axes, best, strict=True)
-        ]
+        return sweep_points(model, swept, len(variants))
 
     def _saved(self, run_id: int) -> str:
         """Where a run's snapshot is."""
@@ -257,3 +236,31 @@ def _one_job() -> Generator[None]:
             yield
     finally:
         logs.unbind("run_id", "model")
+
+
+def sweep_points(model: StudioModel, swept: pd.DataFrame, count: int) -> list[SolvedPoint]:
+    """Apply the model's declared axes and frontier once for either execution backend."""
+    spec = model.spec.sweep
+    # Trellis returns the variants in the order given, each with every portfolio
+    size, left = divmod(len(swept), count)
+    if left:
+        msg = f"the sweep returned {len(swept)} rows for {count} variants"
+        raise RuntimeError(msg)
+    blocks = [swept.iloc[place * size : (place + 1) * size] for place in range(count)]
+    accepted = [block[block["accepted"].astype(bool)] for block in blocks]
+    faults = [sum(rollups.is_fault(str(reasons)) for reasons in block.loc[~block["accepted"].astype(bool), "reasons"]) for block in blocks]
+    axes = [(rollups.along(kept, spec.x), rollups.along(kept, spec.y)) for kept in accepted]
+    best = rollups.efficient([None if x is None or y is None else (x, y) for x, y in axes], spec.frontier)
+    return [
+        SolvedPoint(
+            x_value=x,
+            y_value=y,
+            table_values={axis.metric: rollups.along(kept, axis) for axis in spec.table_metrics},
+            accepted_count=len(kept),
+            rejected_count=len(block) - len(kept) - faulty,
+            fault_count=faulty,
+            seconds=float(block["seconds"].sum()),
+            is_frontier=on_frontier,
+        )
+        for block, kept, faulty, (x, y), on_frontier in zip(blocks, accepted, faults, axes, best, strict=True)
+    ]

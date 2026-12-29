@@ -1,5 +1,7 @@
 """The new-money workspace: what the premium earns for the capital it uses, and how it fits the policies."""
 
+from fi_core.views import builders as b
+from fi_core.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 from pydantic import BaseModel
 
 from trellis_studio.compliance import COMPLIANCE
@@ -7,8 +9,6 @@ from trellis_studio.insurance_views import ALM, DESIGNATION_ORDER, NAIC_ORDER, R
 from trellis_studio.models.ins_new_money.analysis import PARTS, InsurerView, ProposalView, YieldPartView
 from trellis_studio.quant.ratings import RATINGS
 from trellis_studio.taxable_views import SECTOR_ORDER, SLEEVE_ORDER
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 
 DATASETS: tuple[DatasetSpec, ...] = (
     b.dataset("insurers", "Insurers", "one row per insurer", InsurerView, key=()),

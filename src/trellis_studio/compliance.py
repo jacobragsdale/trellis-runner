@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from typing import Annotated, Literal
 
 import pandas as pd
+from fi_core.views.builders import dataset
 from trellis import Format, Id, Row
 
 from trellis_studio.datasets.fields import Name, Status
-from trellis_studio.views.builders import dataset
 
 type Comparison = Literal["at_most", "at_least"]
 Unit = Literal["%", "bp", "$", "yrs", "x", "count", "pts", "bp-yrs", "days"]

@@ -1,13 +1,13 @@
 """The cash investor's workspace: what the cash earns, and how it leaves the account against its benchmark."""
 
+from fi_core.views import builders as b
+from fi_core.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 from pydantic import BaseModel
 
 from trellis_studio.compliance import COMPLIANCE
 from trellis_studio.models.taxable_cash.analysis import PARTS, AccountView, ProposalView, ReturnView
 from trellis_studio.quant.ratings import RATINGS
 from trellis_studio.taxable_views import KRD_PROFILE, SECTOR_ORDER, SECTOR_PROFILE, SLEEVE_ORDER, krd_panel, sector_panel
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 
 DATASETS: tuple[DatasetSpec, ...] = (
     b.dataset("accounts", "Accounts", "one row per account", AccountView, key=()),

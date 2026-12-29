@@ -9,7 +9,7 @@ anything looks.
 ```
 src/trellis_studio/
   registry.py      finds the models and serves their specs, presets and analysis tables; names no model
-  views/           ViewSpec, the Parallax layouts it holds, builders, and validate_view_spec: pydantic only, no I/O;
+  (fi_core.views)  ViewSpec, the Parallax layouts it holds, builders, and validate_view_spec: pydantic only, no I/O;
                    fit.py measures whether a table or a chart's names fit the card
   quant/           arithmetic: tax, ratings and C-1, curves, key rates, liabilities, integer programs
   datasets/        rows and datasets that several models read; every query comes from datasets/source.py
@@ -70,7 +70,7 @@ $ npx vp test run                          # unit tests, and every page on its f
 $ npx playwright install chromium          # once, for the browser tests
 $ npx playwright test                      # the browser tests, under three minutes; or npx vp run e2e
 $ BASIS_API_URL=http://127.0.0.1:8820/api npx vp dev   # against a running API; without the variable, on the fixtures
-$ uv run python -m trellis_studio.api.openapi --without-prefix openapi.json && npx vp run client-pull   # after a change to a route or schema
+$ uv run python -m trellis_studio.api.openapi --without-prefix --runner openapi.json && npx vp run client-pull   # after a change to a route or schema
 $ npx vp run client-check                  # whether src/api/generated matches openapi.json
 $ uv run python scripts/record_fixtures.py http://127.0.0.1:8820/api   # from a studio on an empty --state-dir
 ```

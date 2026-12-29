@@ -11,6 +11,7 @@ from typing import cast
 
 import numpy as np
 import pandas as pd
+from fi_core.views.spec import RuleStatus, Side
 
 from trellis_studio.api import problems, rollups
 from trellis_studio.api.cache import Cache
@@ -18,7 +19,6 @@ from trellis_studio.api.rollups import plain
 from trellis_studio.api.schemas import OrderState, OrderStatus, PlainValue, Proposal, ProposalPage
 from trellis_studio.api.snapshots import Snapshots
 from trellis_studio.registry import StudioModel
-from trellis_studio.views.spec import RuleStatus, Side
 
 TICKS = 10_000
 """Ticks in a point of price. Prices are compared, and kept, as whole ticks."""

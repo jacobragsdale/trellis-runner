@@ -19,12 +19,12 @@ from typing import Protocol, cast
 
 import pyarrow as pa
 import trellis
+from fi_core.views import ParamPreset, ViewSpec
+from fi_core.views.spec import Direction, Mandate
 from pydantic import BaseModel, ConfigDict
 from trellis import models
 
 from trellis_studio.analysis import Resource, SavedRun
-from trellis_studio.views import ParamPreset, ViewSpec
-from trellis_studio.views.spec import Direction, Mandate
 
 MANDATES: tuple[Mandate, ...] = ("muni_sma", "taxable_sma", "institutional", "insurance")
 DIRECTIONS: tuple[Direction, ...] = ("buy_only", "mixed", "sell_only")

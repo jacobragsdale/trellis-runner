@@ -1,3 +1,4 @@
+import { runnerMode } from "#runner.ts";
 /* The studio's routes. Three pages stand on their own: the catalogue, every run, and every order. The rest are pages of
  * a model, whichever it is: `$modelId` is all they are told, and the model's spec says what they draw. They sit under
  * one layout, which starts Parallax's engine. */
@@ -94,7 +95,9 @@ const ordersRoute = createRoute({
   component: lazyRouteComponent(async () => import("./pages/orders.tsx"), "OrdersPage"),
   getParentRoute: () => rootRoute,
   path: "/orders",
-  staticData: { group: "Studio", icon: PenSquareIcon, title: "Orders" },
+  staticData: runnerMode
+    ? { inNavigation: false, title: "Orders" }
+    : { group: "Studio", icon: PenSquareIcon, title: "Orders" },
   validateSearch: z.object({
     model: z.string().optional().catch(undefined),
     page: recordId.optional().catch(undefined),
@@ -138,6 +141,10 @@ function namedBy({ loaderData }: { readonly loaderData?: unknown }): string | un
 const modelRoute = createRoute({
   getParentRoute: () => modelsRoute,
   loader: async ({ params }) => {
+    // A historical run may belong to a retired model.
+    if (runnerMode) {
+      return { shortTitle: params.modelId };
+    }
     const { data: model } = await queryClient.ensureQueryData(
       getGetModelQueryOptions(params.modelId),
     );

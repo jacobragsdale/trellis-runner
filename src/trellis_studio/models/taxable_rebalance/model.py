@@ -12,6 +12,7 @@ from typing import Annotated
 import numpy as np
 import pandas as pd
 import trellis
+from fi_core.views import ViewSpec
 from pydantic import Field
 from trellis import Output, Table
 
@@ -27,7 +28,6 @@ from trellis_studio.models.taxable_rebalance.tables import HOLDINGS, PORTFOLIOS,
 from trellis_studio.quant.trading import TradeProgram, Trades
 from trellis_studio.rows import only
 from trellis_studio.taxable import MILLION, Bonds, Exposure, Floats, KrdPoint, SectorWeight, benchmark_exposures, krd_profile, sector_weights, trade_frame
-from trellis_studio.views import ViewSpec
 
 __all__ = ["Data", "Meta", "Metrics", "Outputs", "Params", "Results", "build_analysis_datasets", "describe_views", "prepare_portfolio", "prepare_run", "solve"]
 

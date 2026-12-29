@@ -11,6 +11,7 @@ from typing import Annotated, Literal
 import numpy as np
 import pandas as pd
 import trellis
+from fi_core.views import ViewSpec
 from numpy.typing import NDArray
 from pydantic import Field
 from trellis import Output
@@ -26,7 +27,6 @@ from trellis_studio.quant.dates import years_until
 from trellis_studio.quant.ratings import SCORE
 from trellis_studio.results import LeanTable
 from trellis_studio.rows import records
-from trellis_studio.views import ViewSpec
 
 __all__ = ["Data", "Meta", "Metrics", "Outputs", "Params", "Results", "build_analysis_datasets", "describe_views", "prepare_portfolio", "prepare_run", "solve"]
 

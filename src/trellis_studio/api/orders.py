@@ -15,6 +15,8 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal
 from typing import Self, cast
 
+from fi_core.views import BlotterSpec
+from fi_core.views.spec import Side
 from pydantic import BaseModel
 
 from trellis_studio.api import problems, records
@@ -22,8 +24,6 @@ from trellis_studio.api.blotter import TICKS, Blotter, Key, ProposalFilter, keys
 from trellis_studio.api.db import Database, now
 from trellis_studio.api.problems import FieldProblem, RefusedError, pointer
 from trellis_studio.api.schemas import BatchReceipt, CancelReceipt, FilterOrderRequest, Order, OrderPage, OrderRequest, OrderStatus, Ticket
-from trellis_studio.views import BlotterSpec
-from trellis_studio.views.spec import Side
 
 
 @dataclass(frozen=True)

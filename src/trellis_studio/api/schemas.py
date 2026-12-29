@@ -7,13 +7,13 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
+from fi_core.views import MetricAxis, ParamPreset, ValueFormat, ViewSpec
+from fi_core.views.spec import GoodDirection, ReferenceComparison, RuleStatus, Side
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
 from trellis_studio.registry import ModelSummary
-from trellis_studio.views import MetricAxis, ParamPreset, ValueFormat, ViewSpec
-from trellis_studio.views.spec import GoodDirection, ReferenceComparison, RuleStatus, Side
 
-type RunStatus = Literal["Queued", "Running", "Completed", "Partial", "Rejected", "Failed"]
+type RunStatus = Literal["Queued", "Running", "Cancelling", "Cancelled", "Completed", "Partial", "Rejected", "Failed"]
 type SweepStatus = Literal["Queued", "Running", "Completed", "Failed"]
 type OrderStatus = Literal["Active", "Cancelled"]
 type OrderState = Literal["all", "unordered", "ordered"]
@@ -258,7 +258,20 @@ class DatasetInfo(Answer):
     row_count: int
 
 
+class ParameterIssue(Answer):
+    path: list[str | int]
+    message: str
+
+
+class JobError(Answer):
+    code: str
+    message: str
+    retryable: bool
+    fields: list[ParameterIssue]
+
+
 class RunDetail(RunSummary):
+    error: JobError | None = None
     snapshot_id: str | None
     requested_portfolios: list[str] | None
     """The portfolios asked for; None for every one."""
@@ -610,3 +623,32 @@ class CancelRequest(Request):
 class CancelReceipt(Answer):
     order_ids: list[int]
     cancelled_count: int
+
+
+class RunEvent(BaseModel):
+    time: str
+    event: str
+    message: str | None = None
+    dataset: str | None = None
+    ms: str | None = None
+    status: str | None = None
+    code: str | None = None
+
+
+class RunLog(Answer):
+    items: list[RunEvent]
+    cursor: int
+    truncated: bool
+    more: bool
+    status: RunStatus
+    attempt: str
+
+
+class RunFiles(Answer):
+    id: int
+    files: dict[str, int]
+
+
+class Cancellation(Answer):
+    id: int
+    status: Literal["Cancelling"]

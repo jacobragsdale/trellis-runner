@@ -10,7 +10,7 @@ const pollInterval = 750;
 const listInterval = 2_000;
 
 function isActive(status: RunStatus | SweepStatus | undefined): boolean {
-  return status === "Queued" || status === "Running";
+  return status === "Cancelling" || status === "Queued" || status === "Running";
 }
 
 export { isActive, listInterval, pollInterval };

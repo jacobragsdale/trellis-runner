@@ -12,14 +12,14 @@ from typing import cast
 import numpy as np
 import pandas as pd
 import trellis
+from fi_core.views import CompliancePanelSpec, KpiSpec, MetricAxis, ViewSpec
+from fi_core.views.spec import ReferenceComparison, Rollup, RuleStatus
 from pydantic import JsonValue
 
 from trellis_studio.analysis import wide_metrics
 from trellis_studio.api.schemas import KpiValue, PlainValue, PlanStep, RejectionReason, RuleSummary, RunPlan
 from trellis_studio.compliance import SLACK
 from trellis_studio.registry import StudioModel
-from trellis_studio.views import CompliancePanelSpec, KpiSpec, MetricAxis, ViewSpec
-from trellis_studio.views.spec import ReferenceComparison, Rollup, RuleStatus
 
 NEAR = 0.05
 """How far from an `equal` reference still counts as meeting it, as a part of it."""

@@ -17,7 +17,9 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 
-import { getPromoteSweepPointMutationKey, usePromoteSweepPoint } from "#api/client.ts";
+import { runnerMode, submissionHeaders } from "#runner.ts";
+import type { PromoteSweepPointMutationVariables } from "#api/client.ts";
+import { createRun, getPromoteSweepPointMutationKey, usePromoteSweepPoint } from "#api/client.ts";
 import type { SweepDetail } from "#api/client.ts";
 import { useOnePress } from "#api/one-press.ts";
 import { plural, runCode } from "#format/labels.ts";
@@ -57,6 +59,20 @@ function Solved({ sweep }: { readonly sweep: SweepDetail }): ReactElement {
   const press = useOnePress(getPromoteSweepPointMutationKey());
   const promote = usePromoteSweepPoint({
     mutation: {
+      ...(runnerMode
+        ? {
+            mutationFn: (input: PromoteSweepPointMutationVariables) =>
+              createRun(
+                {
+                  model_id: sweep.model_id,
+                  replay_from_run_id: sweep.base_run_id,
+                  params: sweep.points[input.variantIndex]?.params ?? {},
+                  label: "Sweep " + String(sweep.id) + " point " + String(input.variantIndex + 1),
+                },
+                submissionHeaders(input),
+              ),
+          }
+        : {}),
       meta: { errorToast: false },
       onSuccess: async ({ data: receipt }) => {
         void runsChanged();

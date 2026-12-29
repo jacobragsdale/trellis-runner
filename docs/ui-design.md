@@ -107,7 +107,7 @@ The job picks the chart.
 | What share is each of a few parts? | Donut, of eight parts at most | Sales by state |
 | Which are the largest? | Bars that run across, largest first | Most-used issuers |
 
-Rules the validator keeps, in `views/validate.py` and `views/fit.py`:
+Rules the validator keeps, in `fi_core/views/validate.py` and `fi_core/views/fit.py`:
 
 - **Eight series at most.** Parallax has eight series colors and draws a ninth gray. Past that, use a heatmap or a coarser
   column: the ladder's thousand clients are colored by tax band, not by state.
@@ -121,9 +121,9 @@ and last points, so no dot touches the edge. Where one dot covers another, the c
 ## Tables
 
 - `b.PANELS.grid(..., brief=(...))` opens on *Key columns*, chosen to fit the card, with *Every column* a click away.
-- A column gets the width of the longest value it is likely to hold, from `views/fit.py`. The validator adds the widths up and
+- A column gets the width of the longest value it is likely to hold, from `fi_core/views/fit.py`. The validator adds the widths up and
   refuses a table that runs past its card.
-- Titles are short (`TE before`, `Dur. gap`) and come from `SHORT` in `views/builders.py`, so that a term is shortened one way.
+- Titles are short (`TE before`, `Dur. gap`) and come from `SHORT` in `fi_core/views/builders.py`, so that a term is shortened one way.
 - Money in a table is in thousands or millions, by one format for each column.
 - A comparison's trades say once what does not change, such as the issuer, and write `A → B` where it does. Each number has its
   base and compare columns side by side, the face first. It opens on what changed and its face, which fit the card; *Every

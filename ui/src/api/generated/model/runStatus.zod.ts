@@ -7,7 +7,7 @@
  */
 import * as zod from 'zod';
 
-export const RunStatus = zod.enum(['Queued', 'Running', 'Completed', 'Partial', 'Rejected', 'Failed']);
+export const RunStatus = zod.enum(['Queued', 'Running', 'Cancelling', 'Cancelled', 'Completed', 'Partial', 'Rejected', 'Failed']);
 
 export type RunStatus = zod.input<typeof RunStatus>;
 export type RunStatusOutput = zod.output<typeof RunStatus>;

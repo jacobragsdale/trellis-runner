@@ -1,12 +1,12 @@
 """What the taxable models' views share: the rows of a key-rate and a sector profile, and the panels that draw them."""
 
 import pandas as pd
+from fi_core.views import builders as b
+from fi_core.views.spec import ChartPanelSpec, DatasetSpec
 
 from trellis_studio.datasets.fields import Weight, Years
 from trellis_studio.datasets.taxables import SECTORS
 from trellis_studio.taxable import KrdPoint, SectorWeight
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import ChartPanelSpec, DatasetSpec
 
 RATING_GROUPS = ("Treasury", "Agency", "MBS", "IG", "HY")
 SLEEVE_ORDER = {"sleeve": RATING_GROUPS}

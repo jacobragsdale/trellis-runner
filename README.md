@@ -4,6 +4,27 @@ Ten portfolio models on [Trellis](../trellis), and a declared workspace for each
 charts, sweeps, run comparisons and order rules, as data an app can draw without knowing the model. An HTTP API runs them,
 compares them and keeps paper orders, the same way for each.
 
+## Rust runner and model Jobs
+
+The standalone preview uses FastAPI. To use the Rust runner, follow the
+[runner setup](../trellis-runner/README.md). Build the same Studio UI with
+`npx vp build --mode runner`. This mode reads the pinned model definition for
+each run, shows structured logs and snapshot downloads, and launches runs,
+replays and sweeps. The Job reports Pydantic errors after submission.
+Paper orders, portfolio inspection and cross-run comparisons remain preview features.
+
+The model declares its workspace with `fi_core.views` and supplies
+`describe_views()` and `build_analysis_datasets(run)`. The release exporter
+is `python -m trellis_studio.worker --export catalog.json --version RELEASE --image IMAGE`.
+Its default version and image are for a synthetic lab. Without `--export` the
+entry point processes one Job in the directory indicated by `JOB_DIR`.
+
+The generated UI client covers both backends. Pass `--without-prefix --runner`
+when regenerating `ui/openapi.json`. The Python server's own OpenAPI document
+continues to list only the routes it serves.
+
+## Models
+
 | | Buys only | Buys and sells | Sells only |
 | --- | --- | --- | --- |
 | **Muni SMA** | `muni_ladder` | `muni_tlh` | `muni_liquidity` |

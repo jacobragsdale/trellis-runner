@@ -1,3 +1,4 @@
+import { runnerMode } from "#runner.ts";
 /* Every run of every model, newest first. */
 
 import {
@@ -93,9 +94,11 @@ function RunRow({
       <TableCell variant="numeric">
         <Num value={run.proposal_count} />
       </TableCell>
-      <TableCell variant="numeric">
-        <Num value={run.active_order_count} />
-      </TableCell>
+      {runnerMode ? null : (
+        <TableCell variant="numeric">
+          <Num value={run.active_order_count} />
+        </TableCell>
+      )}
       <TableCell variant="numeric">
         <Money abbreviate="M" decimals={0} value={run.gross_notional_usd} />
       </TableCell>
@@ -103,7 +106,15 @@ function RunRow({
         <RelativeTime value={run.created_at} />
       </TableCell>
       <TableCell>
-        {run.has_results ? (
+        {runnerMode ? (
+          <ButtonLink
+            render={<Link params={params} to="/models/$modelId/runs/$runId" />}
+            size="xs"
+            variant="ghost"
+          >
+            Open
+          </ButtonLink>
+        ) : run.has_results ? (
           <span className="flex">
             <ButtonLink
               render={<Link params={params} to="/models/$modelId/runs/$runId/blotter" />}
@@ -244,7 +255,7 @@ function RunsPage(): ReactElement {
                       <TableHead variant="numeric">Rejected</TableHead>
                       <TableHead variant="numeric">Faults</TableHead>
                       <TableHead variant="numeric">Proposals</TableHead>
-                      <TableHead variant="numeric">Orders</TableHead>
+                      {runnerMode ? null : <TableHead variant="numeric">Orders</TableHead>}
                       <TableHead variant="numeric">Gross face</TableHead>
                       <TableHead>Started</TableHead>
                       <TableHead>Open</TableHead>

@@ -12,6 +12,7 @@ from typing import Annotated
 import numpy as np
 import pandas as pd
 import trellis
+from fi_core.views import ViewSpec
 from numpy.typing import NDArray
 from pydantic import Field
 from trellis import Output, Table
@@ -27,7 +28,6 @@ from trellis_studio.quant.dates import days_since, years_until
 from trellis_studio.quant.program import Program
 from trellis_studio.quant.tax import FEDERAL_LT_RATE, LONG_TERM_DAYS, gains_tax, opening_gains
 from trellis_studio.rows import only
-from trellis_studio.views import ViewSpec
 
 __all__ = ["Data", "Meta", "Metrics", "Outputs", "Params", "Results", "build_analysis_datasets", "describe_views", "prepare_portfolio", "prepare_run", "solve"]
 

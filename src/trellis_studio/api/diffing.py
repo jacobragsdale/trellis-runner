@@ -9,6 +9,8 @@ from typing import Literal, cast
 import numpy as np
 import pandas as pd
 import pyarrow as pa
+from fi_core.views import MetricAxis
+from fi_core.views.layout import ListedOrder
 from pydantic import JsonValue
 
 from trellis_studio.api import problems, rollups
@@ -33,8 +35,6 @@ from trellis_studio.api.schemas import (
 )
 from trellis_studio.api.snapshots import MEGABYTE, Snapshots
 from trellis_studio.registry import StudioModel
-from trellis_studio.views import MetricAxis
-from trellis_studio.views.layout import ListedOrder
 
 type DiffKind = Literal["breakdown", "trades"]
 BOTH = ("base", "compare")

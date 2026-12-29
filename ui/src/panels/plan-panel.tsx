@@ -1,3 +1,4 @@
+import { runnerMode } from "#runner.ts";
 /* A planned run: its waves, what each took of what the portfolios share, step by step, and the state any of them
  * started from. */
 
@@ -122,7 +123,11 @@ function Planned({
       <div className="grid gap-5 xl:grid-cols-12">
         <section
           aria-label="What each step took"
-          className="flex min-w-0 flex-col gap-2 xl:col-span-8"
+          className={
+            runnerMode
+              ? "flex min-w-0 flex-col gap-2 xl:col-span-12"
+              : "flex min-w-0 flex-col gap-2 xl:col-span-8"
+          }
         >
           <h2 className="text-sm font-semibold">What each step took, wave by wave</h2>
           <div className="h-96">
@@ -136,7 +141,7 @@ function Planned({
             />
           </div>
         </section>
-        {spec.uses_state === true ? (
+        {!runnerMode && spec.uses_state === true ? (
           <StateInspector
             chosen={chosen}
             format={sharedFormat(taken)}

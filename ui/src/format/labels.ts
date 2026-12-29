@@ -32,7 +32,9 @@ const directionLabels: Readonly<Record<Direction, string>> = {
 const directions = ["buy_only", "mixed", "sell_only"] as const;
 
 /** A run that turned every portfolio down decided something; one that failed did not. */
-const runTones: Readonly<Record<RunStatus, StatusTone>> = {
+const runTones: Readonly<Record<RunStatus | "Cancelling" | "Cancelled", StatusTone>> = {
+  Cancelling: "warning",
+  Cancelled: "neutral",
   Completed: "success",
   Failed: "destructive",
   Partial: "warning",

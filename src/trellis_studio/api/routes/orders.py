@@ -3,12 +3,12 @@
 from http import HTTPStatus
 
 from fastapi import APIRouter
+from fi_core.views.spec import Side
 
 from trellis_studio.api import orders
 from trellis_studio.api.problems import answers
 from trellis_studio.api.schemas import BatchReceipt, CancelReceipt, CancelRequest, FilterOrderRequest, Identifier, OrderPage, OrderRequest, OrderStatus, RecordId
 from trellis_studio.api.studio import CurrentStudio, Limit, Offset, Search
-from trellis_studio.views.spec import Side
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 REFUSABLE = answers(HTTPStatus.NOT_FOUND, HTTPStatus.CONFLICT)

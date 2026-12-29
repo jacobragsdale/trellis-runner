@@ -1,13 +1,13 @@
 """The hedger's workspace: how much of the liability is hedged and where on the curve, the cash it pays, and the trades."""
 
+from fi_core.views import builders as b
+from fi_core.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 from pydantic import BaseModel
 
 from trellis_studio.compliance import COMPLIANCE
 from trellis_studio.models.inst_ldi.analysis import STAGES, CashflowView, GlideView, KrdView, PlanView, ProposalView
 from trellis_studio.quant.ratings import RATINGS
 from trellis_studio.taxable_views import SECTOR_ORDER
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 
 DATASETS: tuple[DatasetSpec, ...] = (
     b.dataset("plans", "Plans", "one row per pension plan", PlanView, key=()),

@@ -7,6 +7,7 @@
  */
 import * as zod from 'zod';
 import { DatasetInfo } from './datasetInfo.zod.ts';
+import { JobError } from './jobError.zod.ts';
 import { JsonValue } from './jsonValue.zod.ts';
 import { KpiValue } from './kpiValue.zod.ts';
 import { RejectionReason } from './rejectionReason.zod.ts';
@@ -40,6 +41,7 @@ export const RunDetail = zod.object({
   "started_at": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "finished_at": zod.union([zod.iso.datetime({"offset":true}),zod.null()]),
   "seconds": zod.union([zod.number(),zod.null()]).describe('From start to finish, saving included.'),
+  "error": zod.union([JobError,zod.null()]),
   "snapshot_id": zod.union([zod.string(),zod.null()]),
   "requested_portfolios": zod.union([zod.array(zod.string()),zod.null()]).describe('The portfolios asked for; None for every one.'),
   "compliance_summary": zod.array(RuleSummary),

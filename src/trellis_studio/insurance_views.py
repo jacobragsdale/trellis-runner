@@ -3,13 +3,13 @@
 from typing import Literal
 
 import pandas as pd
+from fi_core.views import builders as b
+from fi_core.views.spec import ChartPanelSpec, DatasetSpec
 
 from trellis_studio.datasets.fields import Factor, Usd
 from trellis_studio.insurance import AlmPoint, RbcLine
 from trellis_studio.quant.ratings import C1_FACTOR, NAIC, naic_bucket
 from trellis_studio.rows import choices
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import ChartPanelSpec, DatasetSpec
 
 Designation = Literal["NAIC 1", "NAIC 2", "NAIC 3", "NAIC 4", "NAIC 5", "NAIC 6"]
 DESIGNATIONS: tuple[str, ...] = choices(Designation)

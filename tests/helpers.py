@@ -11,9 +11,8 @@ from typing import Any
 import pandas as pd
 import trellis
 import trellis.testing
+from fi_core.views import ViewSpec
 from trellis.contract import declared
-
-from trellis_studio.views import ViewSpec
 
 MODELS = ("muni_ladder", "muni_tlh", "muni_liquidity", "taxable_cash", "taxable_rebalance", "taxable_liquidation", "inst_allocator", "inst_ldi", "ins_new_money", "ins_alm_rebal")
 

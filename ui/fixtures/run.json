@@ -10,6 +10,7 @@
     "status": 200,
     "media_type": "application/json",
     "body": {
+      "error": null,
       "id": 13,
       "code": "TS-0013",
       "model_id": "inst_allocator",

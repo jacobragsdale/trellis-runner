@@ -21,7 +21,9 @@ import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import type { ReactElement } from "react";
 
-import { getCreateSweepMutationKey, useCreateSweep } from "#api/client.ts";
+import { runnerMode, submissionHeaders } from "#runner.ts";
+import type { CreateSweepMutationVariables } from "#api/client.ts";
+import { createSweep, getCreateSweepMutationKey, useCreateSweep } from "#api/client.ts";
 import type { ParamFieldSpec, RunSummary, ViewSpec } from "#api/client.ts";
 import { useOnePress } from "#api/one-press.ts";
 import { AmountField, unreadable } from "#format/amount-field.tsx";
@@ -230,6 +232,12 @@ function SweepForm({ spec, runs, baseId, onBase }: SweepFormProps): ReactElement
   const press = useOnePress(getCreateSweepMutationKey());
   const start = useCreateSweep({
     mutation: {
+      ...(runnerMode
+        ? {
+            mutationFn: (input: CreateSweepMutationVariables) =>
+              createSweep(input.data, submissionHeaders(input)),
+          }
+        : {}),
       meta: { errorToast: false },
       onSuccess: async ({ data: receipt }) => {
         void sweepsChanged();

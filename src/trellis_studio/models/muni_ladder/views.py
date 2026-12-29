@@ -1,13 +1,6 @@
 """The ladder builder's workspace: a book of a thousand clients first, then what they buy, then the rules."""
 
-from pydantic import BaseModel
-
-from trellis_studio.compliance import CheckView
-from trellis_studio.datasets.munis import STATES
-from trellis_studio.models.muni_ladder.analysis import CASH_BANDS, LADDERS, TAX_BANDS, ClientView, ProposalView, RungView
-from trellis_studio.models.muni_ladder.tables import MANDATES
-from trellis_studio.quant.ratings import RATINGS
-from trellis_studio.views.builders import (
+from fi_core.views.builders import (
     BAR,
     DOLLARS_K,
     DOLLARS_M,
@@ -45,8 +38,15 @@ from trellis_studio.views.builders import (
     years,
     yields,
 )
-from trellis_studio.views.layout import TopN
-from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
+from fi_core.views.layout import TopN
+from fi_core.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
+from pydantic import BaseModel
+
+from trellis_studio.compliance import CheckView
+from trellis_studio.datasets.munis import STATES
+from trellis_studio.models.muni_ladder.analysis import CASH_BANDS, LADDERS, TAX_BANDS, ClientView, ProposalView, RungView
+from trellis_studio.models.muni_ladder.tables import MANDATES
+from trellis_studio.quant.ratings import RATINGS
 
 DATASETS: tuple[DatasetSpec, ...] = (
     dataset("clients", "Client portfolios", "one row per client account, accepted or rejected", ClientView, key=()),

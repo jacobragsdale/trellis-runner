@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Response
 from fastapi.responses import StreamingResponse
+from fi_core.views.spec import Side
 
 from trellis_studio.api import catalog, inspecting, records
 from trellis_studio.api.arrow_ipc import ARROW_ANSWER, ArrowResponse
@@ -26,7 +27,6 @@ from trellis_studio.api.schemas import (
     StateBefore,
 )
 from trellis_studio.api.studio import CurrentStudio, Limit, Offset, Search, Sort
-from trellis_studio.views.spec import Side
 
 UNREADY = answers(HTTPStatus.NOT_FOUND, HTTPStatus.CONFLICT)
 router = APIRouter(prefix="/runs", tags=["runs"])

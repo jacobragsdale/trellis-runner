@@ -27,6 +27,7 @@ import type {
 import {
   BatchReceipt,
   CancelReceipt,
+  Cancellation,
   Health,
   ModelDetail,
   ModelEntry,
@@ -37,6 +38,8 @@ import {
   ProposalPage,
   RunDetail,
   RunDiff,
+  RunFiles,
+  RunLog,
   RunPage,
   RunReceipt,
   SnapshotFile,
@@ -3301,5 +3304,454 @@ export const useCancelOrder = <TError = ErrorType<Problem>,
         TContext
       > => {
       return useMutation(getCancelOrderMutationOptions(options), queryClient);
+    }
+
+export type runnerModelResponse200 = {
+  data: ModelDetail
+  status: 200
+}
+
+export type runnerModelResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type runnerModelResponseSuccess = (runnerModelResponse200) & {
+  headers: Headers;
+};
+export type runnerModelResponseError = (runnerModelResponse422) & {
+  headers: Headers;
+};
+
+export const getRunnerModelUrl = (runId: number,) => {
+
+
+
+
+  return `/runs/${runId}/model`
+}
+
+/**
+ * @summary Operation
+ */
+export const runnerModel = async (runId: number, options?: Parameters<typeof apiFetch>[1]): Promise<runnerModelResponseSuccess> => {
+
+  return apiFetch<runnerModelResponseSuccess>(getRunnerModelUrl(runId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: ModelDetail
+  }
+);}
+
+
+
+
+
+export const getRunnerModelQueryKey = (runId: number,) => {
+    return [
+    `/runs/${runId}/model`
+    ] as const;
+    }
+
+
+export const getRunnerModelQueryOptions = <TData = Awaited<ReturnType<typeof runnerModel>>, TError = ErrorType<Problem>>(runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerModel>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRunnerModelQueryKey(runId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof runnerModel>>> = ({ signal }) => runnerModel(runId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: runId !== null && runId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof runnerModel>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RunnerModelQueryResult = NonNullable<Awaited<ReturnType<typeof runnerModel>>>
+export type RunnerModelQueryError = ErrorType<Problem>
+
+
+export function useRunnerModel<TData = Awaited<ReturnType<typeof runnerModel>>, TError = ErrorType<Problem>>(
+ runId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerModel>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof runnerModel>>,
+          TError,
+          Awaited<ReturnType<typeof runnerModel>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRunnerModel<TData = Awaited<ReturnType<typeof runnerModel>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerModel>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof runnerModel>>,
+          TError,
+          Awaited<ReturnType<typeof runnerModel>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRunnerModel<TData = Awaited<ReturnType<typeof runnerModel>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerModel>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Operation
+ */
+
+export function useRunnerModel<TData = Awaited<ReturnType<typeof runnerModel>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerModel>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRunnerModelQueryOptions(runId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type runnerManifestResponse200 = {
+  data: RunFiles
+  status: 200
+}
+
+export type runnerManifestResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type runnerManifestResponseSuccess = (runnerManifestResponse200) & {
+  headers: Headers;
+};
+export type runnerManifestResponseError = (runnerManifestResponse422) & {
+  headers: Headers;
+};
+
+export const getRunnerManifestUrl = (runId: number,) => {
+
+
+
+
+  return `/runs/${runId}/manifest`
+}
+
+/**
+ * @summary Operation
+ */
+export const runnerManifest = async (runId: number, options?: Parameters<typeof apiFetch>[1]): Promise<runnerManifestResponseSuccess> => {
+
+  return apiFetch<runnerManifestResponseSuccess>(getRunnerManifestUrl(runId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: RunFiles
+  }
+);}
+
+
+
+
+
+export const getRunnerManifestQueryKey = (runId: number,) => {
+    return [
+    `/runs/${runId}/manifest`
+    ] as const;
+    }
+
+
+export const getRunnerManifestQueryOptions = <TData = Awaited<ReturnType<typeof runnerManifest>>, TError = ErrorType<Problem>>(runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerManifest>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRunnerManifestQueryKey(runId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof runnerManifest>>> = ({ signal }) => runnerManifest(runId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: runId !== null && runId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof runnerManifest>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RunnerManifestQueryResult = NonNullable<Awaited<ReturnType<typeof runnerManifest>>>
+export type RunnerManifestQueryError = ErrorType<Problem>
+
+
+export function useRunnerManifest<TData = Awaited<ReturnType<typeof runnerManifest>>, TError = ErrorType<Problem>>(
+ runId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerManifest>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof runnerManifest>>,
+          TError,
+          Awaited<ReturnType<typeof runnerManifest>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRunnerManifest<TData = Awaited<ReturnType<typeof runnerManifest>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerManifest>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof runnerManifest>>,
+          TError,
+          Awaited<ReturnType<typeof runnerManifest>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRunnerManifest<TData = Awaited<ReturnType<typeof runnerManifest>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerManifest>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Operation
+ */
+
+export function useRunnerManifest<TData = Awaited<ReturnType<typeof runnerManifest>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerManifest>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRunnerManifestQueryOptions(runId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type runnerLogsResponse200 = {
+  data: RunLog
+  status: 200
+}
+
+export type runnerLogsResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type runnerLogsResponseSuccess = (runnerLogsResponse200) & {
+  headers: Headers;
+};
+export type runnerLogsResponseError = (runnerLogsResponse422) & {
+  headers: Headers;
+};
+
+export const getRunnerLogsUrl = (runId: number,) => {
+
+
+
+
+  return `/runs/${runId}/logs`
+}
+
+/**
+ * @summary Operation
+ */
+export const runnerLogs = async (runId: number, options?: Parameters<typeof apiFetch>[1]): Promise<runnerLogsResponseSuccess> => {
+
+  return apiFetch<runnerLogsResponseSuccess>(getRunnerLogsUrl(runId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: RunLog
+  }
+);}
+
+
+
+
+
+export const getRunnerLogsQueryKey = (runId: number,) => {
+    return [
+    `/runs/${runId}/logs`
+    ] as const;
+    }
+
+
+export const getRunnerLogsQueryOptions = <TData = Awaited<ReturnType<typeof runnerLogs>>, TError = ErrorType<Problem>>(runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getRunnerLogsQueryKey(runId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof runnerLogs>>> = ({ signal }) => runnerLogs(runId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: runId !== null && runId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof runnerLogs>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type RunnerLogsQueryResult = NonNullable<Awaited<ReturnType<typeof runnerLogs>>>
+export type RunnerLogsQueryError = ErrorType<Problem>
+
+
+export function useRunnerLogs<TData = Awaited<ReturnType<typeof runnerLogs>>, TError = ErrorType<Problem>>(
+ runId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerLogs>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof runnerLogs>>,
+          TError,
+          Awaited<ReturnType<typeof runnerLogs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRunnerLogs<TData = Awaited<ReturnType<typeof runnerLogs>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerLogs>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof runnerLogs>>,
+          TError,
+          Awaited<ReturnType<typeof runnerLogs>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useRunnerLogs<TData = Awaited<ReturnType<typeof runnerLogs>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Operation
+ */
+
+export function useRunnerLogs<TData = Awaited<ReturnType<typeof runnerLogs>>, TError = ErrorType<Problem>>(
+ runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof runnerLogs>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getRunnerLogsQueryOptions(runId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type runnerCancelResponse202 = {
+  data: Cancellation
+  status: 202
+}
+
+export type runnerCancelResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type runnerCancelResponseSuccess = (runnerCancelResponse202) & {
+  headers: Headers;
+};
+export type runnerCancelResponseError = (runnerCancelResponse422) & {
+  headers: Headers;
+};
+
+export const getRunnerCancelUrl = (runId: number,) => {
+
+
+
+
+  return `/runs/${runId}/cancel`
+}
+
+/**
+ * @summary Operation
+ */
+export const runnerCancel = async (runId: number, options?: Parameters<typeof apiFetch>[1]): Promise<runnerCancelResponseSuccess> => {
+
+  return apiFetch<runnerCancelResponseSuccess>(getRunnerCancelUrl(runId),
+  {
+    ...options,
+    method: 'POST'
+
+    ,
+    schema: Cancellation
+  }
+);}
+
+
+
+
+
+export const getRunnerCancelMutationKey = () => ['runnerCancel'] as const;
+
+export const getRunnerCancelMutationOptions = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runnerCancel>>, TError,RunnerCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runnerCancel>>, TError,RunnerCancelMutationVariables, TContext> => {
+
+const mutationKey = getRunnerCancelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runnerCancel>>, RunnerCancelMutationVariables> = (props) => {
+          const {runId} = props ?? {};
+
+          return  runnerCancel(runId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunnerCancelMutationResult = NonNullable<Awaited<ReturnType<typeof runnerCancel>>>
+
+    export type RunnerCancelMutationError = ErrorType<Problem>
+    export type RunnerCancelMutationVariables = {runId: number}
+
+    /**
+ * @summary Operation
+ */
+export const useRunnerCancel = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runnerCancel>>, TError,RunnerCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof runnerCancel>>,
+        TError,
+        RunnerCancelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRunnerCancelMutationOptions(options), queryClient);
     }
 

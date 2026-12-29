@@ -348,7 +348,7 @@ wheels = [
 
 [[package]]
 name = "fi-core"
-version = "0.4.0"
+version = "0.5.0"
 source = { editable = "../fi-core" }
 dependencies = [
     { name = "numpy" },

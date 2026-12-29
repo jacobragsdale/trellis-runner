@@ -1,13 +1,13 @@
 """The allocator's workspace: who took what of each offer and in what order, and how each account fits its benchmark."""
 
+from fi_core.views import builders as b
+from fi_core.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 from pydantic import BaseModel
 
 from trellis_studio.compliance import COMPLIANCE
 from trellis_studio.models.inst_allocator.analysis import AccountView, FillView, OfferView, ProposalView
 from trellis_studio.quant.ratings import RATINGS
 from trellis_studio.taxable_views import KRD_PROFILE, SECTOR_ORDER, SECTOR_PROFILE, SLEEVE_ORDER, krd_panel, sector_panel
-from trellis_studio.views import builders as b
-from trellis_studio.views.spec import BlotterColumn, BlotterSpec, ComplianceBadge, DatasetSpec, DiffSpec, ParamGroupSpec, ParamPreset, SweepSpec, ViewSpec, ViewTabSpec
 
 DATASETS: tuple[DatasetSpec, ...] = (
     b.dataset("accounts", "Accounts", "one row per account", AccountView, key=()),

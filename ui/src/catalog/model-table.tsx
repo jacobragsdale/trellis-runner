@@ -1,3 +1,4 @@
+import { runnerMode } from "#runner.ts";
 /* The catalogue as a table, for a reader who knows the models and wants their latest runs side by side. */
 
 import {
@@ -33,13 +34,15 @@ function RowActions({ modelId }: { readonly modelId: string }): ReactElement {
       >
         New run
       </ButtonLink>
-      <ButtonLink
-        render={<Link params={{ modelId }} to="/models/$modelId/diff" />}
-        size="xs"
-        variant="ghost"
-      >
-        Compare
-      </ButtonLink>
+      {runnerMode ? null : (
+        <ButtonLink
+          render={<Link params={{ modelId }} to="/models/$modelId/diff" />}
+          size="xs"
+          variant="ghost"
+        >
+          Compare
+        </ButtonLink>
+      )}
     </span>
   );
 }

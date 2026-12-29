@@ -1,3 +1,4 @@
+import { runnerMode } from "#runner.ts";
 /* What can be done from a run. In the page's header: trade it, solve it again or start another. Beside the run's name:
  * sweep a param from it, compare it or take it away. */
 
@@ -88,7 +89,9 @@ function BlotterLink({ modelId, run }: SolvedRunProps): ReactElement {
 function RunActions({ modelId, run, onLaunch }: RunActionsProps): ReactElement {
   return (
     <>
-      {run?.has_results === true ? <BlotterLink modelId={modelId} run={run} /> : null}
+      {!runnerMode && run?.has_results === true ? (
+        <BlotterLink modelId={modelId} run={run} />
+      ) : null}
       {run === undefined ? null : (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" />}>
