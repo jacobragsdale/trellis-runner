@@ -10,6 +10,7 @@ A model joins by being an entry point in the `trellis.models` group whose `model
     registry.view_spec("muni_ladder")                    # how to draw it
     registry.extract_analysis_datasets("muni_ladder", trellis.open_run(run_id))"""
 
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
@@ -81,6 +82,16 @@ class RegisteredModel:
         folder = self.trellis.directory / "tests" / "fixture"
         return folder if (folder / "fixture.json").is_file() else None
 
+    @cached_property
+    def days(self) -> dict[str, tuple[Path, ...]]:
+        """The dates it has synthetic data for, oldest first, and the folders that hold each. A folder in `tests/days` holds
+        only what differs from the fixture that day, so the fixture stands behind it."""
+        fixture = self.fixture
+        if fixture is None:
+            return {}
+        found = {_dated(folder): (folder, fixture) for folder in (self.trellis.directory / "tests" / "days").glob("*") if (folder / "fixture.json").is_file()}
+        return dict(sorted((found | {_dated(fixture): (fixture,)}).items()))
+
     @property
     def summary(self) -> ModelSummary:
         spec, meta = self.spec, self.trellis.meta
@@ -117,6 +128,10 @@ class RegisteredModel:
             msg = f"{self.model_id} has no preset {preset_id!r}: it has {[preset.id for preset in self.spec.presets]}"
             raise LookupError(msg)
         return self.trellis.params(**preset.params)
+
+
+def _dated(folder: Path) -> str:
+    return str(json.loads((folder / "fixture.json").read_text(encoding="utf-8"))["as_of_date"])
 
 
 @lru_cache(maxsize=1)

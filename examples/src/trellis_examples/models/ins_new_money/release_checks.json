@@ -1,0 +1,55 @@
+{
+  "saved_runs": 5,
+  "tolerance": { "absolute": 1e-6, "relative": 1e-6 },
+  "checks": [
+    {
+      "id": "replays",
+      "label": "Every saved day solves without an error",
+      "kind": "faults",
+      "at_most": 0,
+      "help": "An error means the candidate's code stopped. It is different from a rejection, which is the model's rules deciding."
+    },
+    {
+      "id": "newly_rejected",
+      "label": "No insurer is newly rejected",
+      "kind": "newly_rejected",
+      "at_most": 0,
+      "help": "The live version accepted this premium and the candidate turns it down on the same inputs."
+    },
+    {
+      "id": "book_yield",
+      "label": "Book yield stays within 5 bp",
+      "kind": "metric_change",
+      "metric": "book_yield",
+      "at_most": 0.0005,
+      "format": { "kind": "bps", "decimals": 1 }
+    },
+    {
+      "id": "capital_charge",
+      "label": "The C-1 charge on new money stays within 10 bp",
+      "kind": "metric_change",
+      "metric": "new_c1_pct",
+      "at_most": 0.001,
+      "format": { "kind": "bps", "decimals": 1 }
+    },
+    {
+      "id": "reach",
+      "label": "Few results change",
+      "kind": "changed_share",
+      "at_most": 0.1,
+      "over": "person",
+      "help": "A release can change many results on purpose. Over the limit, someone confirms the reach is what the release intended."
+    },
+    {
+      "id": "release_note",
+      "label": "The release note explains each kind of change",
+      "kind": "question"
+    },
+    {
+      "id": "tried",
+      "label": "The purchases look right for an insurer you know",
+      "kind": "question",
+      "help": "Pick a saved day below, change a parameter and read the purchases as you would before trading them."
+    }
+  ]
+}

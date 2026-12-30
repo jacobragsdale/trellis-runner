@@ -1,0 +1,21 @@
+--- a/trellis_examples/models/ins_new_money/model.py
++++ b/trellis_examples/models/ins_new_money/model.py
+@@ -35,6 +35,8 @@
+ __all__ = ["Data", "Meta", "Metrics", "Outputs", "Params", "Results", "build_analysis_datasets", "describe_views", "prepare_portfolio", "prepare_run", "solve"]
+ 
+ LOT = 100_000.0
++LARGE_INFLOW = 120e6
++"""Premium over this is invested in fewer, larger purchases."""
+ 
+ 
+ class Params(trellis.Params):
+@@ -136,7 +138,8 @@
+     paid = (bonds.offer + bonds.accrued) / 100.0 / bonds.full_price
+     booked = bonds.offer / 100.0 / bonds.full_price
+     allowed = np.isin(bonds.sleeve, ["Treasury", "Agency", "MBS", "IG"]) & (bonds.sector != "STRIPS") & (bonds.status == "Clear") & (bonds.score <= SCORE[params.min_rating])
+-    piece = math.ceil(params.min_piece_usd / LOT)
++    # Twice the smallest piece, so a large inflow takes fewer tickets.
++    piece = math.ceil(params.min_piece_usd * (2 if insurer.premium > LARGE_INFLOW else 1) / LOT)
+     nothing = np.zeros(len(value))
+     program = TradeProgram(
+         value=value,

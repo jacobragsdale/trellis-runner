@@ -16,22 +16,36 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
 from fi_core.data.row import conform
+from trellis import Dataset
 from trellis.contract import declared
 
 from trellis_examples.market.curves import AS_OF
-from trellis_examples.market.fixtures import FIXTURES
+from trellis_examples.market.fixtures import DAYS, FIXTURES
 
 MODELS = Path(__file__).parent / "models"
 
 
 def fixture_tables(model_id: str) -> dict[str, pa.Table]:
     """A table per dataset of the model, validated by the dataset's row as a load validates it."""
-    datasets = {dataset.name: dataset for dataset in declared(import_module(f"trellis_examples.models.{model_id}.model").Data).values()}
-    frames: Mapping[str, pd.DataFrame] = FIXTURES[model_id]()
-    if set(frames) != set(datasets):
-        msg = f"{model_id} reads {sorted(datasets)}, and its fixture makes {sorted(frames)}"
+    frames = FIXTURES[model_id]()
+    if set(frames) != set(_datasets(model_id)):
+        msg = f"{model_id} reads {sorted(_datasets(model_id))}, and its fixture makes {sorted(frames)}"
         raise ValueError(msg)
-    return {name: conform(frames[name], dataset.row, name=name, key=dataset.key)[0] for name, dataset in datasets.items()}
+    return _tables(model_id, frames)
+
+
+def day_tables(model_id: str) -> dict[str, dict[str, pa.Table]]:
+    """By date, the tables that differ from the fixture on each earlier day the model has."""
+    return {day.isoformat(): _tables(model_id, frames) for day, frames in (DAYS[model_id]() if model_id in DAYS else {}).items()}
+
+
+def _datasets(model_id: str) -> dict[str, Dataset]:
+    return {dataset.name: dataset for dataset in declared(import_module(f"trellis_examples.models.{model_id}.model").Data).values()}
+
+
+def _tables(model_id: str, frames: Mapping[str, pd.DataFrame]) -> dict[str, pa.Table]:
+    datasets = _datasets(model_id)
+    return {name: conform(frame, datasets[name].row, name=name, key=datasets[name].key)[0] for name, frame in frames.items()}
 
 
 def param_files(model_id: str) -> dict[str, str]:
@@ -43,14 +57,19 @@ def param_files(model_id: str) -> dict[str, str]:
 
 def write(model_id: str) -> None:
     folder = MODELS / model_id
-    fixture = folder / "tests" / "fixture"
-    fixture.mkdir(parents=True, exist_ok=True)
     (folder / "params").mkdir(exist_ok=True)
-    (fixture / "fixture.json").write_text(json.dumps({"as_of_date": AS_OF.isoformat()}) + "\n", encoding="utf-8")
-    for name, table in fixture_tables(model_id).items():
-        pq.write_table(table, fixture / f"{name}.parquet", compression="zstd")
+    _write_day(folder / "tests" / "fixture", AS_OF.isoformat(), fixture_tables(model_id))
+    for day, tables in day_tables(model_id).items():
+        _write_day(folder / "tests" / "days" / day, day, tables)
     for name, text in param_files(model_id).items():
         (folder / "params" / f"{name}.json").write_text(text, encoding="utf-8")
+
+
+def _write_day(folder: Path, day: str, tables: Mapping[str, pa.Table]) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "fixture.json").write_text(json.dumps({"as_of_date": day}) + "\n", encoding="utf-8")
+    for name, table in tables.items():
+        pq.write_table(table, folder / f"{name}.parquet", compression="zstd")
 
 
 def main(model_ids: list[str]) -> None:

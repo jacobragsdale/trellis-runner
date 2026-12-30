@@ -52,6 +52,7 @@ ignore = [
     "S311",  # a seeded generator, so that a failure repeats
     "S603",  # flags every subprocess call; these pass argument lists
 ]
+"examples/candidates/**" = ["INP001", "S603", "S607"]  # a script run by path, which calls `patch` with the patches beside it
 "ui/scripts/**" = ["INP001"]  # scripts run by path, not a package
 "worker/src/trellis_worker/results/**" = ["EM101", "EM102", "TRY003"]  # a refusal's message is the sentence its caller reads, so it is written where it is raised
 "examples/src/trellis_examples/models/*/tests/**" = ["S101"]  # each model's own tests

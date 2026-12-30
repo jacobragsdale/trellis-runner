@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import sys
+import tempfile
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import UTC, datetime
 from pathlib import Path
@@ -16,7 +17,7 @@ from pydantic import JsonValue, ValidationError
 
 from trellis_worker import registry
 from trellis_worker.registry import RegisteredModel
-from trellis_worker.results import blotter, catalog, diffing, inspecting, orders, problems, records, sweeps
+from trellis_worker.results import blotter, catalog, diffing, inspecting, orders, problems, records, releasing, sweeps
 from trellis_worker.results.arrow_ipc import read_arrow, write_arrow
 from trellis_worker.results.schemas import ModelDetail, RunSummary
 
@@ -43,7 +44,13 @@ def release(path: Path, version: str, image: str) -> None:
             portfolio_count=len(book.portfolios),
             sample_portfolios=list(book.portfolios[:20]),
         )
-        models[key] = {"detail": detail.model_dump(mode="json"), "portfolios": [one.model_dump(mode="json") for one in book.portfolios]}
+        policy = releasing.policy_of(model)
+        models[key] = {
+            "detail": detail.model_dump(mode="json"),
+            "portfolios": [one.model_dump(mode="json") for one in book.portfolios],
+            "days": list(model.days),
+            "release_checks": None if policy is None else policy.model_dump(mode="json"),
+        }
     dump(path, {"contract": 1, "version": version, "trellis_version": trellis.__version__, "image": image, "models": models})
 
 
@@ -118,6 +125,16 @@ def failure(code: str, message: str, fields: list[dict[str, Any]]) -> dict[str, 
     return {"status": "Failed", "error": {"code": code, "message": message, "fields": fields, "retryable": False}}
 
 
+def settle(model: RegisteredModel, defaults: dict[str, Any], changes: dict[str, Any]) -> trellis.Params | dict[str, Any]:
+    """The params the model accepts, or the failure that names each field it does not."""
+    try:
+        raw = catalog.overlaid(defaults, changes)
+        return model.trellis.params.model_validate_json(json.dumps(raw, allow_nan=False))
+    except ValidationError as exc:
+        fields = [{"path": list(err["loc"]), "message": err["msg"][:256]} for err in exc.errors(include_input=False, include_url=False)[:32]]
+        return failure("invalid_params", "Correct the highlighted parameters.", fields)
+
+
 def execute(output: Path, request: dict[str, Any], events: Events) -> dict[str, Any]:
     spec = request["request"]
     model = registry.find(spec["model_id"])
@@ -133,24 +150,23 @@ def execute(output: Path, request: dict[str, Any], events: Events) -> dict[str, 
         else:
             # A nested group may override its field defaults. Preserve siblings of dotted overrides.
             defaults = model.trellis.params.model_validate_json("{}").model_dump(mode="json")
-        raw = catalog.overlaid(defaults, spec.get("params") or {})
-        params = model.trellis.params.model_validate_json(json.dumps(raw, allow_nan=False))
     except LookupError:
         return failure("invalid_params", "Unknown preset.", [{"path": ["preset_id"], "message": "Unknown preset."}])
-    except ValidationError as exc:
-        fields = [{"path": list(err["loc"]), "message": err["msg"][:256]} for err in exc.errors(include_input=False, include_url=False)[:32]]
-        return failure("invalid_params", "Correct the highlighted parameters.", fields)
+    params = settle(model, defaults, spec.get("params") or {})
+    if isinstance(params, dict):
+        return params
     events.write("solving")
     os.environ["FI_LOG_FORMAT"] = "json"
     with redirect_stdout(sys.stderr), redirect_stderr(ModelLogs(events)):
         if original is not None:
             run = trellis.replay(model.trellis, str(base / "snapshots" / original["snapshot_id"]), params=params, snapshots=output / "snapshots", workers=1, env_file=None)
         else:
-            # PORT: replace the synthetic fixture with the configured environment's datasets.
+            # PORT: replace the synthetic days with the configured environment's datasets.
+            layers = model.days.get(str(spec.get("as_of_date")), (model.fixture,))
             run = trellis.run(
                 model.trellis,
                 params=params,
-                data=model.fixture,
+                data=[str(folder) for folder in layers],
                 as_of=spec.get("as_of_date"),
                 portfolios=spec.get("portfolios"),
                 snapshots=output / "snapshots",
@@ -216,13 +232,83 @@ def action(output: Path, request: dict[str, Any], events: Events) -> dict[str, A
     return {"status": "Completed"}
 
 
+def saved_runs(context: dict[str, Any]) -> list[tuple[dict[str, Any], Path]]:
+    """Each saved run the Job was given, with the read-only folder that holds it."""
+    folders = json.loads(os.environ["BASES"])
+    return [(base, Path(folders[str(base["run_id"])]) / "snapshots" / base["snapshot_id"]) for base in context["bases"]]
+
+
+def release_check(output: Path, request: dict[str, Any], events: Events) -> dict[str, Any]:
+    """Solve each saved run again with this image's model, and hold every result against what was saved."""
+    model = registry.find(request["model_id"])
+    policy = releasing.Policy.model_validate(request["context"]["policy"])
+    events.write("validating", model=model.model_id)
+    os.environ["FI_LOG_FORMAT"] = "json"
+    days: list[releasing.Day] = []
+    found: list[tuple[releasing.Item, releasing.Difference | None]] = []
+    (output / "differences").mkdir()
+    for base, snapshot in saved_runs(request["context"]):
+        events.write("solving", run_id_checked=base["run_id"], as_of_date=base["as_of_date"])
+        saved = trellis.open_run(snapshot, env_file=None)
+        portfolios = [str(one) for one in saved.portfolios["portfolio_id"]]
+        day = releasing.Day(run_id=base["run_id"], as_of_date=base["as_of_date"], portfolio_count=len(portfolios), matched_count=0)
+        try:
+            with redirect_stdout(sys.stderr), redirect_stderr(ModelLogs(events)):
+                run = trellis.replay(model.trellis, str(snapshot), snapshots=output / "snapshots", workers=1, env_file=None)
+            differences = releasing.compare(model, snapshot, output / "snapshots" / str(run.run_id), policy.tolerance)
+        except Exception:  # one day the candidate cannot solve must not hide the others
+            logging.getLogger(__name__).exception("The candidate could not replay a saved run")
+            day.error = "The candidate could not solve this saved run. The Job log has the cause."
+            found += [
+                (releasing.Item(run_id=day.run_id, portfolio_id=one, outcome="failed", before_status=None, after_status=None, headline=day.error), None) for one in portfolios
+            ]
+        else:
+            day.matched_count = len(portfolios) - sum(one.before.status is not None for one in differences.values())
+            dump(output / "differences" / f"{day.run_id}.json", {key: one.model_dump(mode="json") for key, one in differences.items()})
+            found += [(releasing.item(day.run_id, one), one) for one in differences.values()]
+        days.append(day)
+    events.write("comparing", differing=len(found))
+    moves = releasing.largest_moves(policy, [one for _, one in found if one is not None])
+    checks = releasing.evaluate(policy, days, found, moves=moves)
+    dump(output / "release.json", releasing.Report(days=days, items=[item for item, _ in found], checks=checks).model_dump(mode="json"))
+    return {"status": "Completed"}
+
+
+def release_trial(output: Path, request: dict[str, Any], events: Events) -> dict[str, Any]:
+    """Solve one portfolio of a saved run on this image's model, with the params a reviewer changed."""
+    spec, context = request["request"], request["context"]
+    model = registry.find(request["model_id"])
+    policy = releasing.Policy.model_validate(context["policy"])
+    events.write("validating", model=model.model_id)
+    [(base, snapshot)] = saved_runs(context)
+    params = settle(model, base["params"], spec.get("params") or {})
+    if isinstance(params, dict):
+        return params
+    events.write("solving")
+    os.environ["FI_LOG_FORMAT"] = "json"
+    portfolio = spec["portfolio_id"]
+    # The saved inputs stay out of the output: a reviewer reads only the comparison.
+    with tempfile.TemporaryDirectory() as folder:
+        with redirect_stdout(sys.stderr), redirect_stderr(ModelLogs(events)):
+            run = trellis.run(
+                model.trellis, params=params, data=[str(snapshot)], as_of=base["as_of_date"], portfolios=[portfolio], snapshots=Path(folder), workers=1, env_file=None
+            )
+        difference = releasing.compare(model, snapshot, Path(folder) / str(run.run_id), policy.tolerance, portfolios=[portfolio])[portfolio]
+    diffs = diffing.param_diffs(model, base["params"], params.model_dump(mode="json"))
+    dump(output / "trial.json", releasing.Trial(param_diffs=diffs, difference=difference).model_dump(mode="json"))
+    return {"status": "Completed"}
+
+
+OPERATIONS = ("run", "sweep", "comparison", "paper", "release_check", "release_trial")
+
+
 def job() -> None:
     root = Path(os.environ["JOB_DIR"]).resolve()
     output = root / os.environ["POD_UID"]
     output.mkdir()
     request = json.loads((root / "request.json").read_bytes())
     events = Events(output, request["id"], request["attempt"])
-    if request["contract"] != 1 or request.get("operation", "run") not in ("run", "sweep", "comparison", "paper"):
+    if request["contract"] != 1 or request.get("operation", "run") not in OPERATIONS:
         msg = "Unsupported runner request"
         raise ValueError(msg)
     try:
@@ -231,6 +317,10 @@ def job() -> None:
                 result = action(output, request, events)
             case "sweep":
                 result = sweep(request, events)
+            case "release_check":
+                result = release_check(output, request, events)
+            case "release_trial":
+                result = release_trial(output, request, events)
             case _:
                 result = execute(output, request, events)
     except problems.RefusedError as exc:
