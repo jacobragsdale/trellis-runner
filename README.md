@@ -30,6 +30,9 @@ Replays and sweeps reuse saved inputs. Comparisons and paper orders run as Jobs
 with read-only access to prior results. A paper batch commits only if the order
 book revision still matches. Nothing routes orders to a venue.
 
+A [release check](docs/release-check.md) holds a candidate version of a model against
+the live one. A reviewer sees what changed, tries it and signs it off.
+
 ## Future Trellis support
 
 We want the Job to invoke `trellis run` directly. Today `python -m trellis_worker`
@@ -92,6 +95,7 @@ cargo clippy --release --all-targets --locked -- -D warnings
 uv run ruff check worker examples
 uv run ty check
 uv run pytest
+python3 tests/release_checks.py
 (cd ui && npx vp check && npx vp test run --maxWorkers=2)
 (cd ui && npx playwright test --workers=1)
 ```

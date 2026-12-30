@@ -61,6 +61,9 @@ Their assumptions about taxes, risk, pricing and compliance belong to the exampl
    Include rejected portfolios and empty tables. Verify keys, nullability, units,
    rule IDs and layout bindings. Run the [browser checks](../README.md#checks).
 
+4. To hold its releases to checks, add `release_checks.json` beside `model.py`. See
+   [release checks](release-check.md#how-it-works).
+
 ## UI checks
 
 - Store rates as fractions. Keep units and signs consistent across cards, sweeps
