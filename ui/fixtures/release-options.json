@@ -1,0 +1,71 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "get_release_options",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/release-checks/options",
+    "query": {
+      "model_id": ["ins_new_money"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "candidates": [
+        {
+          "image": "trellis-models@sha256:f691909630f1612bbe7c259ea4b847f5b3f4c4114172904a34ccdc289fb1cc13",
+          "version": "1.5.0-rc1"
+        },
+        {
+          "image": "trellis-models@sha256:a5066e9cf5a7891f5a51cfe9c61e975234830b01cb4f54f84c8675cc7f15508d",
+          "version": "1.5.0-rc2"
+        }
+      ],
+      "live": {
+        "image": "trellis-models@sha256:bf7f57ba95c1bf741fae43d75ba48f1b8aca1f28d60ee0211e878738005e4986",
+        "version": "1.4.0"
+      },
+      "reviewers": ["demo"],
+      "saved_runs": [
+        {
+          "as_of_date": "2026-10-16",
+          "created_at": "2026-12-30T04:02:45.237869+00:00",
+          "id": 5,
+          "label": "On demand",
+          "portfolio_count": 5
+        },
+        {
+          "as_of_date": "2026-10-15",
+          "created_at": "2026-12-30T04:02:45.233449+00:00",
+          "id": 4,
+          "label": "Daily run 2026-10-15",
+          "portfolio_count": 5
+        },
+        {
+          "as_of_date": "2026-10-14",
+          "created_at": "2026-12-30T04:02:45.22933+00:00",
+          "id": 3,
+          "label": "Daily run 2026-10-14",
+          "portfolio_count": 5
+        },
+        {
+          "as_of_date": "2026-10-13",
+          "created_at": "2026-12-30T04:02:45.226147+00:00",
+          "id": 2,
+          "label": "Daily run 2026-10-13",
+          "portfolio_count": 5
+        },
+        {
+          "as_of_date": "2026-10-12",
+          "created_at": "2026-12-30T04:02:45.220498+00:00",
+          "id": 1,
+          "label": "Daily run 2026-10-12",
+          "portfolio_count": 5
+        }
+      ],
+      "suggested_count": 5
+    }
+  }
+}

@@ -2453,6 +2453,792 @@
           }
         }
       }
+    },
+    "/release-checks": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "List Release Checks",
+        "operationId": "list_release_checks",
+        "parameters": [],
+        "description": "The checks the caller started or was asked to review, newest first.",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseCheckList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Start Release Check",
+        "operationId": "start_release_check",
+        "parameters": [],
+        "description": "Requires the Idempotency-Key header. Only the caller's own saved runs of the live version can be compared.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/options": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Get Release Options",
+        "operationId": "get_release_options",
+        "parameters": [
+          {
+            "name": "model_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseOptions"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Get Release Check",
+        "operationId": "get_release_check",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/model": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Get Candidate Model",
+        "operationId": "get_candidate_model",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/saved-runs/{run_id}": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Get Trial Source",
+        "operationId": "get_trial_source",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialSource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/differences/{run_id}/{portfolio_id}": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Get Difference",
+        "operationId": "get_difference",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "portfolio_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DifferenceDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/reviews": {
+      "post": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Review Differences",
+        "operationId": "review_differences",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DifferenceReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/answers": {
+      "post": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Answer Check",
+        "operationId": "answer_check",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseAnswerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/trials": {
+      "post": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Start Trial",
+        "operationId": "start_trial",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "description": "Requires the Idempotency-Key header. Solves one portfolio of a saved run alone on the candidate.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseTrialRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/trials/{trial_id}": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Get Trial",
+        "operationId": "get_trial",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "trial_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseTrial"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/sign-off": {
+      "post": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Sign Off Release",
+        "operationId": "sign_off_release",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "description": "Records a decision. It deploys nothing, and the record cannot change afterwards.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignOffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/release-checks/{check_id}/record": {
+      "get": {
+        "tags": [
+          "release checks"
+        ],
+        "summary": "Get Release Record",
+        "operationId": "get_release_record",
+        "parameters": [
+          {
+            "name": "check_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 9007199254740991,
+              "exclusiveMinimum": 0
+            }
+          }
+        ],
+        "description": "The signed text, byte for byte.",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReleaseRecord"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8808,6 +9594,1321 @@
           "attempt"
         ],
         "title": "RunLog"
+      },
+      "ReleaseVerdict": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "ready",
+          "needs_review",
+          "not_ready"
+        ],
+        "title": "ReleaseVerdict",
+        "description": "`needs_review` waits for a person. `not_ready` means a check failed, a difference is a problem, or the candidate could not solve something."
+      },
+      "ReleaseCheckStatus": {
+        "type": "string",
+        "enum": [
+          "pass",
+          "fail",
+          "person"
+        ],
+        "title": "ReleaseCheckStatus",
+        "description": "`person` until someone answers it."
+      },
+      "DifferenceDecision": {
+        "type": "string",
+        "enum": [
+          "expected",
+          "problem"
+        ],
+        "title": "DifferenceDecision"
+      },
+      "AnswerDecision": {
+        "type": "string",
+        "enum": [
+          "pass",
+          "fail"
+        ],
+        "title": "AnswerDecision"
+      },
+      "ReleaseVersion": {
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "description": "The exact image, by digest."
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "image"
+        ],
+        "title": "ReleaseVersion"
+      },
+      "ReleaseCounts": {
+        "properties": {
+          "saved_runs": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "integer"
+          },
+          "matched": {
+            "type": "integer"
+          },
+          "changed": {
+            "type": "integer"
+          },
+          "failed": {
+            "type": "integer"
+          },
+          "expected": {
+            "type": "integer"
+          },
+          "problems": {
+            "type": "integer"
+          },
+          "unreviewed": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "saved_runs",
+          "results",
+          "matched",
+          "changed",
+          "failed",
+          "expected",
+          "problems",
+          "unreviewed"
+        ],
+        "title": "ReleaseCounts",
+        "description": "A result is one portfolio of one saved run."
+      },
+      "ReleaseSignOff": {
+        "properties": {
+          "signed_by": {
+            "type": "string"
+          },
+          "signed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "The digest of the record as `/record` gives it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "signed_by",
+          "signed_at",
+          "note",
+          "sha256"
+        ],
+        "title": "ReleaseSignOff"
+      },
+      "ReleaseCheckSummary": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "model_title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/ReleaseVerdict"
+          },
+          "live": {
+            "$ref": "#/components/schemas/ReleaseVersion"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/ReleaseVersion"
+          },
+          "started_by": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ReleaseCounts"
+          },
+          "sign_off": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseSignOff"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "model_id",
+          "model_title",
+          "status",
+          "verdict",
+          "live",
+          "candidate",
+          "started_by",
+          "reviewer",
+          "created_at",
+          "finished_at",
+          "counts",
+          "sign_off"
+        ],
+        "title": "ReleaseCheckSummary"
+      },
+      "ReleaseCheckList": {
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseCheckSummary"
+            }
+          },
+          "startable": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The models that have a candidate version to check."
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "startable"
+        ],
+        "title": "ReleaseCheckList"
+      },
+      "ReleaseTolerance": {
+        "properties": {
+          "absolute": {
+            "type": "number"
+          },
+          "relative": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "absolute",
+          "relative"
+        ],
+        "title": "ReleaseTolerance",
+        "description": "Two numbers are the same within `absolute + relative * the larger one's size`."
+      },
+      "CheckedRun": {
+        "properties": {
+          "run_id": {
+            "type": "integer"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "portfolio_count": {
+            "type": "integer"
+          },
+          "matched_count": {
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "as_of_date",
+          "portfolio_count",
+          "matched_count",
+          "error"
+        ],
+        "title": "CheckedRun"
+      },
+      "ReleaseAnswer": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/AnswerDecision"
+          },
+          "note": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "note",
+          "by",
+          "at"
+        ],
+        "title": "ReleaseAnswer"
+      },
+      "DifferenceReview": {
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/DifferenceDecision"
+          },
+          "note": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "note",
+          "by",
+          "at"
+        ],
+        "title": "DifferenceReview"
+      },
+      "ReleaseCheckItem": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "help": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReleaseCheckStatus"
+          },
+          "asks": {
+            "type": "boolean",
+            "description": "A person decides it, whether or not one has."
+          },
+          "detail": {
+            "type": "string"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "help",
+          "status",
+          "asks",
+          "detail",
+          "answer"
+        ],
+        "title": "ReleaseCheckItem"
+      },
+      "DifferenceOutcome": {
+        "type": "string",
+        "enum": [
+          "changed",
+          "failed"
+        ],
+        "title": "DifferenceOutcome",
+        "description": "`failed` means the candidate could not solve it."
+      },
+      "ReleaseDifference": {
+        "properties": {
+          "run_id": {
+            "type": "integer"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "portfolio_id": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DifferenceOutcome"
+          },
+          "before_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headline": {
+            "type": "string"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DifferenceReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "as_of_date",
+          "portfolio_id",
+          "outcome",
+          "before_status",
+          "after_status",
+          "headline",
+          "review"
+        ],
+        "title": "ReleaseDifference"
+      },
+      "ReleaseTrialSummary": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "run_id": {
+            "type": "integer"
+          },
+          "portfolio_id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "by",
+          "created_at",
+          "run_id",
+          "portfolio_id"
+        ],
+        "title": "ReleaseTrialSummary"
+      },
+      "ReleaseCheck": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "model_title": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/ReleaseVerdict"
+          },
+          "live": {
+            "$ref": "#/components/schemas/ReleaseVersion"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/ReleaseVersion"
+          },
+          "started_by": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ReleaseCounts"
+          },
+          "sign_off": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReleaseSignOff"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What stands in the way of a sign-off."
+          },
+          "can_review": {
+            "type": "boolean",
+            "description": "The caller is the reviewer, and it is not signed."
+          },
+          "tolerance": {
+            "$ref": "#/components/schemas/ReleaseTolerance"
+          },
+          "rules_from": {
+            "type": "string",
+            "enum": [
+              "live",
+              "candidate"
+            ],
+            "description": "Which version's checks it is held to."
+          },
+          "rules_differ": {
+            "type": "boolean",
+            "description": "The candidate declares other checks, which start to apply once it is live."
+          },
+          "saved_runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckedRun"
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseCheckItem"
+            }
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseDifference"
+            }
+          },
+          "trials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseTrialSummary"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "model_id",
+          "model_title",
+          "status",
+          "verdict",
+          "live",
+          "candidate",
+          "started_by",
+          "reviewer",
+          "created_at",
+          "finished_at",
+          "counts",
+          "sign_off",
+          "message",
+          "blockers",
+          "can_review",
+          "tolerance",
+          "rules_from",
+          "rules_differ",
+          "saved_runs",
+          "checks",
+          "differences",
+          "trials"
+        ],
+        "title": "ReleaseCheck"
+      },
+      "ReleaseSavedRun": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "portfolio_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "as_of_date",
+          "portfolio_count",
+          "created_at"
+        ],
+        "title": "ReleaseSavedRun"
+      },
+      "ReleaseOptions": {
+        "properties": {
+          "live": {
+            "$ref": "#/components/schemas/ReleaseVersion"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseVersion"
+            }
+          },
+          "saved_runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseSavedRun"
+            }
+          },
+          "suggested_count": {
+            "type": "integer"
+          },
+          "reviewers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "live",
+          "candidates",
+          "saved_runs",
+          "suggested_count",
+          "reviewers"
+        ],
+        "title": "ReleaseOptions"
+      },
+      "ReleaseCheckRequest": {
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "candidate": {
+            "type": "string"
+          },
+          "run_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "reviewer": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model_id",
+          "candidate",
+          "run_ids",
+          "reviewer"
+        ],
+        "title": "ReleaseCheckRequest",
+        "additionalProperties": false
+      },
+      "ReleaseReceipt": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "ReleaseReceipt"
+      },
+      "DifferencePlace": {
+        "properties": {
+          "run_id": {
+            "type": "integer"
+          },
+          "portfolio_id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "portfolio_id"
+        ],
+        "title": "DifferencePlace",
+        "additionalProperties": false
+      },
+      "DifferenceReviewRequest": {
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DifferencePlace"
+            },
+            "minItems": 1
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DifferenceDecision"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "decision",
+          "note"
+        ],
+        "title": "DifferenceReviewRequest",
+        "additionalProperties": false
+      },
+      "ReleaseAnswerRequest": {
+        "properties": {
+          "check_id": {
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/AnswerDecision"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "type": "object",
+        "required": [
+          "check_id",
+          "decision",
+          "note"
+        ],
+        "title": "ReleaseAnswerRequest",
+        "additionalProperties": false
+      },
+      "SignOffRequest": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "SignOffRequest",
+        "additionalProperties": false
+      },
+      "PortfolioEnding": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "reasons"
+        ],
+        "title": "PortfolioEnding"
+      },
+      "MetricPair": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ValueFormat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "Beyond the tolerance."
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "format",
+          "before",
+          "after",
+          "changed"
+        ],
+        "title": "MetricPair"
+      },
+      "CellChange": {
+        "properties": {
+          "column": {
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "after": {
+            "$ref": "#/components/schemas/JsonValue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "column",
+          "before",
+          "after"
+        ],
+        "title": "CellChange"
+      },
+      "RowChangeKind": {
+        "type": "string",
+        "enum": [
+          "added",
+          "removed",
+          "changed"
+        ],
+        "title": "RowChangeKind"
+      },
+      "RowChange": {
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/RowChangeKind"
+          },
+          "key": {
+            "type": "string"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CellChange"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "change",
+          "key",
+          "cells"
+        ],
+        "title": "RowChange"
+      },
+      "TableChange": {
+        "properties": {
+          "table": {
+            "type": "string"
+          },
+          "row_count": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RowChange"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "table",
+          "row_count",
+          "rows"
+        ],
+        "title": "TableChange"
+      },
+      "DifferenceDetail": {
+        "properties": {
+          "portfolio_id": {
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/PortfolioEnding"
+          },
+          "after": {
+            "$ref": "#/components/schemas/PortfolioEnding"
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetricPair"
+            }
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableChange"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "portfolio_id",
+          "before",
+          "after",
+          "metrics",
+          "tables"
+        ],
+        "title": "DifferenceDetail"
+      },
+      "TrialPortfolio": {
+        "properties": {
+          "portfolio_id": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PortfolioStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "portfolio_id",
+          "status"
+        ],
+        "title": "TrialPortfolio"
+      },
+      "TrialSource": {
+        "properties": {
+          "run_id": {
+            "type": "integer"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
+          },
+          "portfolios": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialPortfolio"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "as_of_date",
+          "params",
+          "portfolios"
+        ],
+        "title": "TrialSource"
+      },
+      "ReleaseTrialRequest": {
+        "properties": {
+          "run_id": {
+            "type": "integer"
+          },
+          "portfolio_id": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "portfolio_id",
+          "params"
+        ],
+        "title": "ReleaseTrialRequest",
+        "additionalProperties": false
+      },
+      "TrialResult": {
+        "properties": {
+          "param_diffs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParamDiff"
+            }
+          },
+          "difference": {
+            "$ref": "#/components/schemas/DifferenceDetail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "param_diffs",
+          "difference"
+        ],
+        "title": "TrialResult"
+      },
+      "ReleaseTrial": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "by": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "run_id": {
+            "type": "integer"
+          },
+          "portfolio_id": {
+            "type": "string"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "message": {
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrialResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "by",
+          "created_at",
+          "run_id",
+          "portfolio_id",
+          "as_of_date",
+          "message",
+          "error",
+          "result"
+        ],
+        "title": "ReleaseTrial"
+      },
+      "SignedRun": {
+        "properties": {
+          "run_id": {
+            "type": "integer"
+          },
+          "as_of_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "portfolio_count": {
+            "type": "integer"
+          },
+          "matched_count": {
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "as_of_date",
+          "portfolio_count",
+          "matched_count",
+          "error",
+          "snapshot_id"
+        ],
+        "title": "SignedRun"
+      },
+      "ReleaseRecord": {
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "model_title": {
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/ReleaseVerdict"
+          },
+          "live": {
+            "$ref": "#/components/schemas/ReleaseVersion"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/ReleaseVersion"
+          },
+          "started_by": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ReleaseCounts"
+          },
+          "record_version": {
+            "type": "integer"
+          },
+          "signed_by": {
+            "type": "string"
+          },
+          "signed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string"
+          },
+          "tolerance": {
+            "$ref": "#/components/schemas/ReleaseTolerance"
+          },
+          "rules_from": {
+            "type": "string",
+            "enum": [
+              "live",
+              "candidate"
+            ],
+            "description": "Which version's checks it is held to."
+          },
+          "rules_differ": {
+            "type": "boolean",
+            "description": "The candidate declares other checks, which start to apply once it is live."
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseCheckItem"
+            }
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseDifference"
+            }
+          },
+          "trials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReleaseTrialSummary"
+            }
+          },
+          "saved_runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignedRun"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "model_id",
+          "model_title",
+          "verdict",
+          "live",
+          "candidate",
+          "started_by",
+          "reviewer",
+          "created_at",
+          "finished_at",
+          "counts",
+          "record_version",
+          "signed_by",
+          "signed_at",
+          "note",
+          "tolerance",
+          "rules_from",
+          "rules_differ",
+          "checks",
+          "differences",
+          "trials",
+          "saved_runs"
+        ],
+        "title": "ReleaseRecord"
       }
     }
   },

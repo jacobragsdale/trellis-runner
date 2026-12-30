@@ -1,2 +1,31 @@
 @import "@basis/ui/styles.css";
 @import "@basis/ui/analytics/styles.css";
+
+/* A signed release record goes on paper without the app around it, and over as many pages as it takes. */
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="app-shell"] header:has([data-slot="app-shell-header"]),
+  [data-slot="page-actions"],
+  [data-slot="environment-banner"] {
+    display: none !important;
+  }
+
+  html,
+  body,
+  body :has([data-slot="page"]),
+  [data-slot="page"],
+  [data-slot="page-content"] {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  [data-slot="card-header"] {
+    break-after: avoid;
+  }
+}

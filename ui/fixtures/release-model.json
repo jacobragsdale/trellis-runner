@@ -1,0 +1,3981 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "get_candidate_model",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/release-checks/6/model"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "summary": {
+        "model_id": "ins_new_money",
+        "title": "Insurance — General Account New Money",
+        "short_title": "New Money",
+        "mandate": "insurance",
+        "direction": "buy_only",
+        "summary": "Invests premium for the most book yield after expected loss and the cost of C-1 capital, inside NAIC, issuer and duration limits.",
+        "description": "Invests insurance premium for the most book yield net of the C-1 capital it uses, inside NAIC, issuer and duration limits",
+        "owner": "Contoso Portfolio Engineering",
+        "contact": "portfolio-engineering@contoso.com",
+        "tags": ["Insurance", "Book yield", "RBC C-1", "New money"],
+        "uses_plan": false,
+        "uses_state": false,
+        "portfolio_noun": "insurer",
+        "recommended_workers": 1,
+        "presets": [
+          {
+            "id": "default",
+            "label": "Capital-aware yield",
+            "description": "Book yield net of the cost of capital, with up to 45% in NAIC 2.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "capital_light",
+            "label": "Light on capital",
+            "description": "A lower ceiling on C-1 and little BBB.",
+            "params": {
+              "max_new_c1_pct": 0.0045,
+              "max_naic2_pct": 0.1
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "income",
+            "label": "Income first",
+            "description": "Counts capital as cheap, and lets BBB- in, for the most book yield.",
+            "params": {
+              "cost_of_capital": 0.02,
+              "max_new_c1_pct": 0.014,
+              "max_naic2_pct": 0.6,
+              "min_rating": "BBB-"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "spread_hurdle",
+            "label": "Hold the hurdle",
+            "description": "Turns down new money that does not earn 120 bp over what policyholders are credited.",
+            "params": {
+              "min_spread_bps": 120.0
+            },
+            "expects_rejections": true
+          }
+        ],
+        "datasets": [
+          "insurers",
+          "proposals",
+          "yield_parts",
+          "rbc_breakdown",
+          "alm_profile",
+          "compliance"
+        ],
+        "has_fixture": true
+      },
+      "view_spec": {
+        "spec_version": 1,
+        "model_id": "ins_new_money",
+        "title": "Insurance — General Account New Money",
+        "short_title": "New Money",
+        "mandate": "insurance",
+        "direction": "buy_only",
+        "summary": "Invests premium for the most book yield after expected loss and the cost of C-1 capital, inside NAIC, issuer and duration limits.",
+        "methodology": "A bond held at amortized cost earns the yield it was bought at, so each is valued at that yield, less expected loss, less the cost of the capital its NAIC designation calls for: the C-1 factor, times the capital held per dollar of charge, times what capital must earn. An integer program buys whole lots worth the most, under a ceiling on the average charge, the account's C-1 budget, and caps on NAIC 2, issuers and sectors, and keeps the account's duration near its policies'.",
+        "tags": ["Insurance", "Book yield", "RBC C-1", "New money"],
+        "uses_plan": false,
+        "uses_state": false,
+        "recommended_workers": 1,
+        "portfolio_noun": "insurer",
+        "presets": [
+          {
+            "id": "default",
+            "label": "Capital-aware yield",
+            "description": "Book yield net of the cost of capital, with up to 45% in NAIC 2.",
+            "params": {},
+            "expects_rejections": false
+          },
+          {
+            "id": "capital_light",
+            "label": "Light on capital",
+            "description": "A lower ceiling on C-1 and little BBB.",
+            "params": {
+              "max_new_c1_pct": 0.0045,
+              "max_naic2_pct": 0.1
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "income",
+            "label": "Income first",
+            "description": "Counts capital as cheap, and lets BBB- in, for the most book yield.",
+            "params": {
+              "cost_of_capital": 0.02,
+              "max_new_c1_pct": 0.014,
+              "max_naic2_pct": 0.6,
+              "min_rating": "BBB-"
+            },
+            "expects_rejections": false
+          },
+          {
+            "id": "spread_hurdle",
+            "label": "Hold the hurdle",
+            "description": "Turns down new money that does not earn 120 bp over what policyholders are credited.",
+            "params": {
+              "min_spread_bps": 120.0
+            },
+            "expects_rejections": true
+          }
+        ],
+        "params_ui": [
+          {
+            "id": "capital",
+            "title": "Capital",
+            "description": "",
+            "fields": [
+              {
+                "name": "max_new_c1_pct",
+                "label": "C-1 ceiling on new money",
+                "control": "slider",
+                "help": "The highest average C-1 charge of the new money, as a share of book value.",
+                "default": 0.0075,
+                "unit": "%",
+                "min": 0.002,
+                "max": 0.03,
+                "step": 0.0005,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 2,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.003, 0.0045, 0.006, 0.0075, 0.01]
+              },
+              {
+                "name": "cost_of_capital",
+                "label": "Cost of capital",
+                "control": "slider",
+                "help": "What a dollar of capital must earn in a year.",
+                "default": 0.08,
+                "unit": "%",
+                "min": 0.0,
+                "max": 0.3,
+                "step": 0.01,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.0, 0.04, 0.08, 0.12]
+              },
+              {
+                "name": "capital_multiple",
+                "label": "Capital per dollar of charge",
+                "control": "slider",
+                "help": "The dollars of capital held for each dollar of C-1 charge, to keep the RBC ratio the insurer aims for.",
+                "default": 3.5,
+                "unit": null,
+                "min": 1.0,
+                "max": 8.0,
+                "step": 0.1,
+                "format": {
+                  "kind": "ratio",
+                  "decimals": 1,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [2.5, 3.5, 4.5]
+              },
+              {
+                "name": "max_naic2_pct",
+                "label": "NAIC 2 cap",
+                "control": "slider",
+                "help": "The most of the premium in NAIC 2 bonds, those rated BBB.",
+                "default": 0.45,
+                "unit": "%",
+                "min": 0.0,
+                "max": 1.0,
+                "step": 0.05,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.0, 0.15, 0.3, 0.45, 0.6]
+              },
+              {
+                "name": "min_rating",
+                "label": "Lowest rating",
+                "control": "select",
+                "help": "The lowest rating it buys.",
+                "default": "BBB",
+                "unit": null,
+                "min": null,
+                "max": null,
+                "step": null,
+                "format": null,
+                "options": [
+                  {
+                    "value": "A-",
+                    "label": "A-"
+                  },
+                  {
+                    "value": "BBB+",
+                    "label": "BBB+"
+                  },
+                  {
+                    "value": "BBB",
+                    "label": "BBB"
+                  },
+                  {
+                    "value": "BBB-",
+                    "label": "BBB-"
+                  }
+                ],
+                "sweepable": false,
+                "default_sweep_values": []
+              }
+            ],
+            "collapsed": false
+          },
+          {
+            "id": "policies",
+            "title": "Policies",
+            "description": "",
+            "fields": [
+              {
+                "name": "min_spread_bps",
+                "label": "Least over crediting rate",
+                "control": "slider",
+                "help": "The least the new money must yield over the rate policyholders are credited, in basis points.",
+                "default": 80.0,
+                "unit": null,
+                "min": 0.0,
+                "max": 400.0,
+                "step": 5.0,
+                "format": {
+                  "kind": "number",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              },
+              {
+                "name": "duration_band",
+                "label": "Duration band",
+                "control": "slider",
+                "help": "How far the account's assets may be from its policies in duration, in years.",
+                "default": 0.6,
+                "unit": "yrs",
+                "min": 0.05,
+                "max": 3.0,
+                "step": 0.05,
+                "format": {
+                  "kind": "years",
+                  "decimals": 2,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.3, 0.45, 0.6, 1.0]
+              },
+              {
+                "name": "krd_penalty_bps",
+                "label": "Charge for a key-rate gap",
+                "control": "slider",
+                "help": "The yearly yield given up to close a year of the premium's worth of duration missing at one key rate.",
+                "default": 5.0,
+                "unit": null,
+                "min": 0.0,
+                "max": 100.0,
+                "step": 1.0,
+                "format": {
+                  "kind": "number",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.0, 5.0, 15.0, 40.0]
+              }
+            ],
+            "collapsed": false
+          },
+          {
+            "id": "concentration",
+            "title": "Concentration and size",
+            "description": "",
+            "fields": [
+              {
+                "name": "max_issuer_pct",
+                "label": "Issuer cap",
+                "control": "slider",
+                "help": "The most of the premium in one corporate issuer.",
+                "default": 0.07,
+                "unit": "%",
+                "min": 0.005,
+                "max": 0.5,
+                "step": 0.005,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 1,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": true,
+                "default_sweep_values": [0.04, 0.055, 0.07, 0.1]
+              },
+              {
+                "name": "max_sector_pct",
+                "label": "Sector cap",
+                "control": "slider",
+                "help": "The most of the premium in one corporate sector, or in mortgages.",
+                "default": 0.25,
+                "unit": "%",
+                "min": 0.01,
+                "max": 1.0,
+                "step": 0.01,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              },
+              {
+                "name": "min_invested_pct",
+                "label": "Least invested",
+                "control": "slider",
+                "help": "The least of the premium that must be invested.",
+                "default": 0.98,
+                "unit": "%",
+                "min": 0.0,
+                "max": 1.0,
+                "step": 0.01,
+                "format": {
+                  "kind": "percent",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              },
+              {
+                "name": "min_piece_usd",
+                "label": "Smallest purchase",
+                "control": "slider",
+                "help": "The smallest purchase, in face.",
+                "default": 1000000,
+                "unit": "$",
+                "min": 100000.0,
+                "max": 25000000.0,
+                "step": 100000.0,
+                "format": {
+                  "kind": "currency",
+                  "decimals": 0,
+                  "abbreviate": null,
+                  "signed": false,
+                  "change_in": "points"
+                },
+                "options": [],
+                "sweepable": false,
+                "default_sweep_values": []
+              }
+            ],
+            "collapsed": false
+          }
+        ],
+        "kpis": [
+          {
+            "key": "invested_usd",
+            "label": "Premium invested",
+            "format": {
+              "kind": "currency",
+              "decimals": 2,
+              "abbreviate": "millions",
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "neutral",
+            "source": "metrics",
+            "rollup": "sum",
+            "weight": null,
+            "reference": null,
+            "help": ""
+          },
+          {
+            "key": "book_yield",
+            "label": "New-money yield",
+            "format": {
+              "kind": "percent",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "bps"
+            },
+            "good": "up",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "invested_usd",
+            "reference": {
+              "source": "metric",
+              "label": "Book was",
+              "value": null,
+              "key": "account_yield_before",
+              "comparison": "was"
+            },
+            "help": "Book yield of the purchases, beside the whole account's before them."
+          },
+          {
+            "key": "spread_over_crediting",
+            "label": "Spread to crediting",
+            "format": {
+              "kind": "bps",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "up",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "invested_usd",
+            "reference": {
+              "source": "param",
+              "label": "Hurdle",
+              "value": null,
+              "key": "min_spread_bps",
+              "comparison": "at_least"
+            },
+            "help": "Book yield over the rate credited to policies."
+          },
+          {
+            "key": "return_on_capital",
+            "label": "Return on capital",
+            "format": {
+              "kind": "percent",
+              "decimals": 0,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "up",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "invested_usd",
+            "reference": null,
+            "help": "Spread over the crediting rate, less expected loss, per dollar of C-1 capital."
+          },
+          {
+            "key": "new_c1_pct",
+            "label": "New-money C-1",
+            "format": {
+              "kind": "percent",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "good": "down",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "invested_usd",
+            "reference": {
+              "source": "param",
+              "label": "Ceiling",
+              "value": null,
+              "key": "max_new_c1_pct",
+              "comparison": "at_most"
+            },
+            "help": "The capital charge on what is bought, as a share of it."
+          },
+          {
+            "key": "duration_gap",
+            "label": "Duration gap",
+            "format": {
+              "kind": "years",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": true,
+              "change_in": "points"
+            },
+            "good": "target_zero",
+            "source": "metrics",
+            "rollup": "weighted_mean",
+            "weight": "account_book_usd",
+            "reference": {
+              "source": "param",
+              "label": "Band",
+              "value": null,
+              "key": "duration_band",
+              "comparison": "at_most"
+            },
+            "help": "The assets' duration less the policies'."
+          }
+        ],
+        "datasets": [
+          {
+            "name": "insurers",
+            "title": "Insurers",
+            "grain": "one row per insurer",
+            "key": ["portfolio_id"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "company_name",
+                "label": "Company",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "premium_usd",
+                "label": "Premium",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "invested_usd",
+                "label": "Invested",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "book_yield",
+                "label": "Book yield",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "crediting_rate",
+                "label": "Crediting rate",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "spread_over_crediting",
+                "label": "Spread over crediting",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "capital_adjusted_yield",
+                "label": "Capital adjusted yield",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "new_c1_usd",
+                "label": "New c1",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "new_c1_pct",
+                "label": "New c1",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 3,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "return_on_capital",
+                "label": "Return on capital",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "naic2_pct",
+                "label": "Naic2",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "account_yield_before",
+                "label": "Account yield before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "account_yield",
+                "label": "Account yield",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "c1_budget_used",
+                "label": "C1 budget used",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "surplus_to_c1",
+                "label": "Surplus to c1",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "duration_gap_before",
+                "label": "Duration gap before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "duration_gap",
+                "label": "Duration gap",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "proposals",
+            "title": "Proposed purchases",
+            "grain": "one row per bond bought for an insurer",
+            "key": ["portfolio_id", "proposal_id"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "issuer_name",
+                "label": "Issuer",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "sector",
+                "label": "Sector",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "sleeve",
+                "label": "Sleeve",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "rating",
+                "label": "Rating",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "naic",
+                "label": "NAIC",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "credit_status",
+                "label": "Credit status",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "coupon",
+                "label": "Coupon",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "maturity_date",
+                "label": "Maturity date",
+                "dtype": "date",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "ytm",
+                "label": "YTM",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": ""
+              },
+              {
+                "name": "oas",
+                "label": "OAS",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0,
+                  "bps": true
+                },
+                "description": ""
+              },
+              {
+                "name": "effective_duration",
+                "label": "Effective duration",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2
+                },
+                "description": ""
+              },
+              {
+                "name": "dts",
+                "label": "DTS",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "proposal_id",
+                "label": "Proposal ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "Names the trade in every portfolio of the run."
+              },
+              {
+                "name": "side",
+                "label": "Side",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "bond_id",
+                "label": "Bond ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "face_usd",
+                "label": "Face",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "limit_price",
+                "label": "Limit price",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 3
+                },
+                "description": "The clean price the trade was sized at: the offer for a buy, and the bid for a sell."
+              },
+              {
+                "name": "net_money_usd",
+                "label": "Net money",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "The cash the trade pays, or raises, with accrued interest."
+              },
+              {
+                "name": "cost_usd",
+                "label": "Cost",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "What crossing the bid-ask spread costs, in the price already."
+              },
+              {
+                "name": "book_yield",
+                "label": "Book yield",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": "The yield the purchase locks in at its cost, which it earns until it matures."
+              },
+              {
+                "name": "c1_charge_usd",
+                "label": "C1 charge",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "The C-1 capital, before tax, the purchase uses."
+              },
+              {
+                "name": "capital_adjusted_yield",
+                "label": "Capital adjusted yield",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 2,
+                  "percent": true
+                },
+                "description": "The book yield less expected loss and what the capital it uses costs. The model buys the highest."
+              },
+              {
+                "name": "return_on_capital",
+                "label": "Return on capital",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": true,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": "The spread over the crediting rate, less expected loss, for each dollar of capital held. None where the bond\nneeds no capital."
+              },
+              {
+                "name": "weight",
+                "label": "Weight",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 1,
+                  "percent": true
+                },
+                "description": "The purchase's share of the premium."
+              },
+              {
+                "name": "company_name",
+                "label": "Company",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "designation",
+                "label": "Designation",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "c1_factor",
+                "label": "C1 factor",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 3,
+                  "percent": true
+                },
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "yield_parts",
+            "title": "Income and its cost",
+            "grain": "one row per part of a purchase's yearly income",
+            "key": ["portfolio_id", "bond_id", "part"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "bond_id",
+                "label": "Bond ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "designation",
+                "label": "Designation",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "part",
+                "label": "Part",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "amount_usd",
+                "label": "Amount",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "rbc_breakdown",
+            "title": "C-1 capital by category",
+            "grain": "one row per NAIC category an account holds",
+            "key": ["portfolio_id", "naic"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "naic",
+                "label": "NAIC",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "book_before_usd",
+                "label": "Book before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "book_after_usd",
+                "label": "Book after",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "c1_before_usd",
+                "label": "C1 before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "c1_after_usd",
+                "label": "C1 after",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "designation",
+                "label": "Designation",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "c1_factor",
+                "label": "C1 factor",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 3,
+                  "percent": true
+                },
+                "description": "The category's charge per dollar of book value."
+              },
+              {
+                "name": "c1_change_usd",
+                "label": "C1 change",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "alm_profile",
+            "title": "Assets against policies",
+            "grain": "one row per key rate of an account",
+            "key": ["portfolio_id", "tenor"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "tenor",
+                "label": "Tenor",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "liability_usd",
+                "label": "Liability",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "before_usd",
+                "label": "Before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "after_usd",
+                "label": "After",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "gap_before_usd",
+                "label": "Gap before",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": ""
+              },
+              {
+                "name": "gap_after_usd",
+                "label": "Gap after",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 0
+                },
+                "description": "The assets' dollar duration after the trades, less the policies'."
+              }
+            ]
+          },
+          {
+            "name": "compliance",
+            "title": "Rule checks",
+            "grain": "one row per rule checked for a portfolio",
+            "key": ["portfolio_id", "rule_id"],
+            "columns": [
+              {
+                "name": "portfolio_id",
+                "label": "Portfolio",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": "The portfolio the row belongs to."
+              },
+              {
+                "name": "rule_id",
+                "label": "Rule ID",
+                "dtype": "string",
+                "role": "identifier",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "rule",
+                "label": "Rule",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "category",
+                "label": "Category",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "status",
+                "label": "Status",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "actual",
+                "label": "Actual",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 4
+                },
+                "description": ""
+              },
+              {
+                "name": "limit",
+                "label": "Limit",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 4
+                },
+                "description": ""
+              },
+              {
+                "name": "unit",
+                "label": "Unit",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              },
+              {
+                "name": "headroom",
+                "label": "Headroom",
+                "dtype": "float",
+                "role": "measure",
+                "nullable": false,
+                "format": {
+                  "decimals": 4
+                },
+                "description": "How far inside its limit the portfolio is, in the rule's unit; negative when it is over."
+              },
+              {
+                "name": "detail",
+                "label": "Detail",
+                "dtype": "string",
+                "role": "dimension",
+                "nullable": false,
+                "format": null,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "views": [
+          {
+            "id": "income",
+            "title": "Book yield",
+            "description": "What the premium earns, and what is left after capital.",
+            "panels": [
+              {
+                "id": "efficiency",
+                "title": "Book yield against capital",
+                "subtitle": "Up and to the left is yield that needs little capital.",
+                "dataset": "proposals",
+                "span": 7,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "chart": {
+                    "kind": "scatter",
+                    "x": "c1_factor",
+                    "y": ["book_yield"],
+                    "series": "designation",
+                    "size": "net_money_usd",
+                    "id": "proposal_id",
+                    "tooltip": ["company_name", "issuer_name", "rating", "capital_adjusted_yield"]
+                  },
+                  "titles": {
+                    "c1_factor": "C1 factor",
+                    "book_yield": "Book yield",
+                    "company_name": "Company",
+                    "issuer_name": "Issuer",
+                    "rating": "Rating",
+                    "capital_adjusted_yield": "Capital adjusted yield",
+                    "designation": "Designation",
+                    "net_money_usd": "Net money",
+                    "proposal_id": "Proposal ID"
+                  }
+                },
+                "layout_label": "Book yield",
+                "variants": [
+                  {
+                    "id": "after_capital",
+                    "label": "After capital",
+                    "layout": {
+                      "chart": {
+                        "kind": "scatter",
+                        "x": "c1_factor",
+                        "y": ["capital_adjusted_yield"],
+                        "series": "designation",
+                        "size": "net_money_usd",
+                        "id": "proposal_id",
+                        "tooltip": ["company_name", "issuer_name", "rating", "book_yield"]
+                      },
+                      "titles": {
+                        "c1_factor": "C1 factor",
+                        "capital_adjusted_yield": "Capital adjusted yield",
+                        "company_name": "Company",
+                        "issuer_name": "Issuer",
+                        "rating": "Rating",
+                        "book_yield": "Book yield",
+                        "designation": "Designation",
+                        "net_money_usd": "Net money",
+                        "proposal_id": "Proposal ID"
+                      }
+                    }
+                  },
+                  {
+                    "id": "by_duration",
+                    "label": "By duration",
+                    "layout": {
+                      "chart": {
+                        "kind": "scatter",
+                        "x": "effective_duration",
+                        "y": ["book_yield"],
+                        "series": "designation",
+                        "size": "net_money_usd",
+                        "id": "proposal_id",
+                        "tooltip": ["company_name", "issuer_name", "rating"]
+                      },
+                      "titles": {
+                        "effective_duration": "Effective duration",
+                        "book_yield": "Book yield",
+                        "company_name": "Company",
+                        "issuer_name": "Issuer",
+                        "rating": "Rating",
+                        "designation": "Designation",
+                        "net_money_usd": "Net money",
+                        "proposal_id": "Proposal ID"
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "chart"
+              },
+              {
+                "id": "bridge",
+                "title": "Income after its costs",
+                "subtitle": "A year's income on the new money, less expected loss and the cost of capital.",
+                "dataset": "yield_parts",
+                "span": 5,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["part"],
+                  "measures": [
+                    {
+                      "aggregate": "sum",
+                      "column": "amount_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Amount"
+                    }
+                  ],
+                  "chart": {
+                    "kind": "waterfall"
+                  },
+                  "titles": {
+                    "part": "Part"
+                  },
+                  "orders": {
+                    "part": {
+                      "values": ["Book yield", "Expected loss", "Cost of capital"]
+                    }
+                  }
+                },
+                "layout_label": "Bridge",
+                "variants": [
+                  {
+                    "id": "by_designation",
+                    "label": "By designation",
+                    "layout": {
+                      "group_by": ["designation"],
+                      "split_by": ["part"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "amount_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          },
+                          "title": "Amount"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "bar"
+                      },
+                      "titles": {
+                        "designation": "Designation",
+                        "part": "Part"
+                      },
+                      "orders": {
+                        "designation": {
+                          "values": ["NAIC 1", "NAIC 2", "NAIC 3", "NAIC 4", "NAIC 5", "NAIC 6"]
+                        },
+                        "part": {
+                          "values": ["Book yield", "Expected loss", "Cost of capital"]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "chart"
+              },
+              {
+                "id": "purchases",
+                "title": "Proposed purchases",
+                "subtitle": "",
+                "dataset": "proposals",
+                "span": 12,
+                "height": "lg",
+                "empty_message": null,
+                "layout": {
+                  "columns": [
+                    "company_name",
+                    "issuer_name",
+                    "sector",
+                    "naic",
+                    "face_usd",
+                    "book_yield",
+                    "c1_factor",
+                    "capital_adjusted_yield",
+                    "return_on_capital"
+                  ],
+                  "sort": [
+                    {
+                      "column": "company_name"
+                    },
+                    {
+                      "column": "net_money_usd",
+                      "descending": true
+                    }
+                  ],
+                  "formats": {
+                    "face_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "net_money_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    },
+                    "c1_charge_usd": {
+                      "decimals": 0,
+                      "abbreviate": "thousands"
+                    }
+                  },
+                  "column_widths": {
+                    "naic": 74,
+                    "face_usd": 84,
+                    "book_yield": 84,
+                    "c1_factor": 92,
+                    "capital_adjusted_yield": 114,
+                    "return_on_capital": 122,
+                    "company_name": 188
+                  },
+                  "pinned": ["company_name"],
+                  "titles": {
+                    "company_name": "Company",
+                    "issuer_name": "Issuer",
+                    "sector": "Sector",
+                    "naic": "NAIC",
+                    "face_usd": "Face",
+                    "book_yield": "Yield",
+                    "c1_factor": "C-1",
+                    "capital_adjusted_yield": "Net yield",
+                    "return_on_capital": "On capital",
+                    "rating": "Rating",
+                    "net_money_usd": "Net"
+                  },
+                  "orders": {
+                    "rating": {
+                      "values": [
+                        "AAA",
+                        "AA+",
+                        "AA",
+                        "AA-",
+                        "A+",
+                        "A",
+                        "A-",
+                        "BBB+",
+                        "BBB",
+                        "BBB-",
+                        "BB+",
+                        "BB",
+                        "BB-",
+                        "B+",
+                        "B",
+                        "B-",
+                        "CCC+",
+                        "CCC",
+                        "CCC-",
+                        "D"
+                      ]
+                    },
+                    "naic": {
+                      "values": [
+                        "1.A",
+                        "1.B",
+                        "1.C",
+                        "1.D",
+                        "1.E",
+                        "1.F",
+                        "1.G",
+                        "2.A",
+                        "2.B",
+                        "2.C",
+                        "3.A",
+                        "3.B",
+                        "3.C",
+                        "4.A",
+                        "4.B",
+                        "4.C",
+                        "5.A",
+                        "5.B",
+                        "5.C",
+                        "6"
+                      ]
+                    }
+                  },
+                  "cells": {
+                    "capital_adjusted_yield": {
+                      "kind": "heat"
+                    }
+                  }
+                },
+                "layout_label": "Key columns",
+                "variants": [
+                  {
+                    "id": "every_column",
+                    "label": "Every column",
+                    "layout": {
+                      "columns": [
+                        "company_name",
+                        "side",
+                        "issuer_name",
+                        "sector",
+                        "rating",
+                        "naic",
+                        "maturity_date",
+                        "face_usd",
+                        "limit_price",
+                        "net_money_usd",
+                        "book_yield",
+                        "c1_factor",
+                        "c1_charge_usd",
+                        "capital_adjusted_yield",
+                        "return_on_capital",
+                        "effective_duration",
+                        "weight"
+                      ],
+                      "sort": [
+                        {
+                          "column": "company_name"
+                        },
+                        {
+                          "column": "net_money_usd",
+                          "descending": true
+                        }
+                      ],
+                      "formats": {
+                        "face_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "net_money_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        },
+                        "c1_charge_usd": {
+                          "decimals": 0,
+                          "abbreviate": "thousands"
+                        }
+                      },
+                      "column_widths": {
+                        "side": 81,
+                        "rating": 90,
+                        "naic": 74,
+                        "maturity_date": 108,
+                        "face_usd": 84,
+                        "limit_price": 84,
+                        "net_money_usd": 92,
+                        "book_yield": 84,
+                        "c1_factor": 92,
+                        "c1_charge_usd": 122,
+                        "capital_adjusted_yield": 114,
+                        "return_on_capital": 122,
+                        "effective_duration": 106,
+                        "weight": 90,
+                        "company_name": 188
+                      },
+                      "pinned": ["company_name"],
+                      "titles": {
+                        "company_name": "Company",
+                        "side": "Side",
+                        "issuer_name": "Issuer",
+                        "sector": "Sector",
+                        "rating": "Rating",
+                        "naic": "NAIC",
+                        "maturity_date": "Maturity",
+                        "face_usd": "Face",
+                        "limit_price": "Price",
+                        "net_money_usd": "Net",
+                        "book_yield": "Yield",
+                        "c1_factor": "C-1",
+                        "c1_charge_usd": "C-1 charge",
+                        "capital_adjusted_yield": "Net yield",
+                        "return_on_capital": "On capital",
+                        "effective_duration": "Duration",
+                        "weight": "Weight"
+                      },
+                      "totals": [
+                        {
+                          "aggregate": "sum",
+                          "column": "net_money_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          }
+                        },
+                        {
+                          "aggregate": "sum",
+                          "column": "c1_charge_usd",
+                          "format": {
+                            "decimals": 0,
+                            "abbreviate": "thousands"
+                          }
+                        }
+                      ],
+                      "orders": {
+                        "rating": {
+                          "values": [
+                            "AAA",
+                            "AA+",
+                            "AA",
+                            "AA-",
+                            "A+",
+                            "A",
+                            "A-",
+                            "BBB+",
+                            "BBB",
+                            "BBB-",
+                            "BB+",
+                            "BB",
+                            "BB-",
+                            "B+",
+                            "B",
+                            "B-",
+                            "CCC+",
+                            "CCC",
+                            "CCC-",
+                            "D"
+                          ]
+                        },
+                        "naic": {
+                          "values": [
+                            "1.A",
+                            "1.B",
+                            "1.C",
+                            "1.D",
+                            "1.E",
+                            "1.F",
+                            "1.G",
+                            "2.A",
+                            "2.B",
+                            "2.C",
+                            "3.A",
+                            "3.B",
+                            "3.C",
+                            "4.A",
+                            "4.B",
+                            "4.C",
+                            "5.A",
+                            "5.B",
+                            "5.C",
+                            "6"
+                          ]
+                        }
+                      },
+                      "cells": {
+                        "side": {
+                          "kind": "badge",
+                          "values": {
+                            "Buy": "positive",
+                            "Sell": "negative"
+                          }
+                        },
+                        "capital_adjusted_yield": {
+                          "kind": "heat"
+                        },
+                        "weight": {
+                          "kind": "bar"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": "company_name",
+                "type": "grid",
+                "row_key": "proposal_id"
+              }
+            ]
+          },
+          {
+            "id": "capital",
+            "title": "RBC capital",
+            "description": "The C-1 charge the purchases add, by NAIC category.",
+            "panels": [
+              {
+                "id": "capital",
+                "title": "C-1 capital by category",
+                "subtitle": "Capital climbs steeply below 2.B: a little BB uses as much as a lot of BBB.",
+                "dataset": "rbc_breakdown",
+                "span": 6,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["naic"],
+                  "measures": [
+                    {
+                      "aggregate": "sum",
+                      "column": "c1_before_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Before"
+                    },
+                    {
+                      "aggregate": "sum",
+                      "column": "c1_after_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "After"
+                    }
+                  ],
+                  "chart": {
+                    "kind": "bar"
+                  },
+                  "titles": {
+                    "naic": "NAIC"
+                  },
+                  "orders": {
+                    "naic": {
+                      "values": [
+                        "1.A",
+                        "1.B",
+                        "1.C",
+                        "1.D",
+                        "1.E",
+                        "1.F",
+                        "1.G",
+                        "2.A",
+                        "2.B",
+                        "2.C",
+                        "3.A",
+                        "3.B",
+                        "3.C",
+                        "4.A",
+                        "4.B",
+                        "4.C",
+                        "5.A",
+                        "5.B",
+                        "5.C",
+                        "6"
+                      ]
+                    }
+                  }
+                },
+                "layout_label": "Capital",
+                "variants": [
+                  {
+                    "id": "book_value",
+                    "label": "Book value",
+                    "layout": {
+                      "group_by": ["naic"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "book_before_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          },
+                          "title": "Before"
+                        },
+                        {
+                          "aggregate": "sum",
+                          "column": "book_after_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          },
+                          "title": "After"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "bar"
+                      },
+                      "titles": {
+                        "naic": "NAIC"
+                      },
+                      "orders": {
+                        "naic": {
+                          "values": [
+                            "1.A",
+                            "1.B",
+                            "1.C",
+                            "1.D",
+                            "1.E",
+                            "1.F",
+                            "1.G",
+                            "2.A",
+                            "2.B",
+                            "2.C",
+                            "3.A",
+                            "3.B",
+                            "3.C",
+                            "4.A",
+                            "4.B",
+                            "4.C",
+                            "5.A",
+                            "5.B",
+                            "5.C",
+                            "6"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "change",
+                    "label": "Change",
+                    "layout": {
+                      "group_by": ["naic"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "c1_change_usd",
+                          "format": {
+                            "decimals": 0,
+                            "abbreviate": "thousands"
+                          },
+                          "title": "C1 change"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "waterfall",
+                        "rising": "loss"
+                      },
+                      "titles": {
+                        "naic": "NAIC"
+                      },
+                      "orders": {
+                        "naic": {
+                          "values": [
+                            "1.A",
+                            "1.B",
+                            "1.C",
+                            "1.D",
+                            "1.E",
+                            "1.F",
+                            "1.G",
+                            "2.A",
+                            "2.B",
+                            "2.C",
+                            "3.A",
+                            "3.B",
+                            "3.C",
+                            "4.A",
+                            "4.B",
+                            "4.C",
+                            "5.A",
+                            "5.B",
+                            "5.C",
+                            "6"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "chart"
+              },
+              {
+                "id": "mix",
+                "title": "Purchases by designation",
+                "subtitle": "",
+                "dataset": "proposals",
+                "span": 6,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["designation", "naic"],
+                  "measures": [
+                    {
+                      "aggregate": "sum",
+                      "column": "net_money_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      },
+                      "title": "Net",
+                      "width": 84
+                    },
+                    {
+                      "aggregate": "weighted_mean",
+                      "column": "book_yield",
+                      "weight": "net_money_usd",
+                      "format": {
+                        "decimals": 2,
+                        "percent": true
+                      },
+                      "title": "Yield",
+                      "width": 84
+                    },
+                    {
+                      "aggregate": "sum",
+                      "column": "c1_charge_usd",
+                      "format": {
+                        "decimals": 0,
+                        "abbreviate": "thousands"
+                      },
+                      "title": "C-1",
+                      "width": 84
+                    }
+                  ],
+                  "expand_depth": 1,
+                  "column_widths": {
+                    "__tree": 172
+                  },
+                  "titles": {
+                    "designation": "Designation",
+                    "naic": "NAIC"
+                  },
+                  "orders": {
+                    "designation": {
+                      "values": ["NAIC 1", "NAIC 2", "NAIC 3", "NAIC 4", "NAIC 5", "NAIC 6"]
+                    },
+                    "naic": {
+                      "values": [
+                        "1.A",
+                        "1.B",
+                        "1.C",
+                        "1.D",
+                        "1.E",
+                        "1.F",
+                        "1.G",
+                        "2.A",
+                        "2.B",
+                        "2.C",
+                        "3.A",
+                        "3.B",
+                        "3.C",
+                        "4.A",
+                        "4.B",
+                        "4.C",
+                        "5.A",
+                        "5.B",
+                        "5.C",
+                        "6"
+                      ]
+                    }
+                  }
+                },
+                "layout_label": "By category",
+                "variants": [
+                  {
+                    "id": "by_sleeve",
+                    "label": "By sleeve",
+                    "layout": {
+                      "group_by": ["sleeve", "sector"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "net_money_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          },
+                          "title": "Net",
+                          "width": 84
+                        },
+                        {
+                          "aggregate": "weighted_mean",
+                          "column": "book_yield",
+                          "weight": "net_money_usd",
+                          "format": {
+                            "decimals": 2,
+                            "percent": true
+                          },
+                          "title": "Yield",
+                          "width": 84
+                        }
+                      ],
+                      "column_widths": {
+                        "__tree": 148
+                      },
+                      "titles": {
+                        "sleeve": "Sleeve",
+                        "sector": "Sector"
+                      },
+                      "orders": {
+                        "sleeve": {
+                          "values": ["Treasury", "Agency", "MBS", "IG", "HY"]
+                        },
+                        "sector": {
+                          "values": [
+                            "Treasury",
+                            "STRIPS",
+                            "Agency",
+                            "Agency MBS",
+                            "Financials",
+                            "Technology",
+                            "Industrials",
+                            "Energy",
+                            "Utilities",
+                            "Healthcare",
+                            "Consumer"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "pivot"
+              },
+              {
+                "id": "insurers",
+                "title": "Insurers",
+                "subtitle": "",
+                "dataset": "insurers",
+                "span": 12,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "columns": [
+                    "company_name",
+                    "premium_usd",
+                    "book_yield",
+                    "crediting_rate",
+                    "spread_over_crediting",
+                    "new_c1_pct",
+                    "return_on_capital",
+                    "naic2_pct",
+                    "c1_budget_used",
+                    "duration_gap"
+                  ],
+                  "formats": {
+                    "premium_usd": {
+                      "decimals": 1,
+                      "abbreviate": "millions"
+                    }
+                  },
+                  "column_widths": {
+                    "premium_usd": 98,
+                    "book_yield": 84,
+                    "crediting_rate": 106,
+                    "spread_over_crediting": 90,
+                    "new_c1_pct": 92,
+                    "return_on_capital": 122,
+                    "naic2_pct": 90,
+                    "c1_budget_used": 122,
+                    "duration_gap": 106
+                  },
+                  "pinned": ["company_name"],
+                  "titles": {
+                    "company_name": "Company",
+                    "premium_usd": "Premium",
+                    "book_yield": "Yield",
+                    "crediting_rate": "Credited",
+                    "spread_over_crediting": "Spread",
+                    "new_c1_pct": "C-1",
+                    "return_on_capital": "On capital",
+                    "naic2_pct": "NAIC 2",
+                    "c1_budget_used": "C-1 budget",
+                    "duration_gap": "Dur. gap"
+                  },
+                  "totals": [
+                    {
+                      "aggregate": "sum",
+                      "column": "premium_usd",
+                      "format": {
+                        "decimals": 1,
+                        "abbreviate": "millions"
+                      }
+                    }
+                  ],
+                  "cells": {
+                    "spread_over_crediting": {
+                      "kind": "heat"
+                    },
+                    "c1_budget_used": {
+                      "kind": "bar"
+                    },
+                    "duration_gap": {
+                      "kind": "heat",
+                      "scale": "diverging"
+                    }
+                  }
+                },
+                "layout_label": "Key columns",
+                "variants": [
+                  {
+                    "id": "every_column",
+                    "label": "Every column",
+                    "layout": {
+                      "columns": [
+                        "company_name",
+                        "premium_usd",
+                        "book_yield",
+                        "crediting_rate",
+                        "spread_over_crediting",
+                        "capital_adjusted_yield",
+                        "new_c1_pct",
+                        "return_on_capital",
+                        "naic2_pct",
+                        "account_yield_before",
+                        "account_yield",
+                        "c1_budget_used",
+                        "surplus_to_c1",
+                        "duration_gap_before",
+                        "duration_gap"
+                      ],
+                      "formats": {
+                        "premium_usd": {
+                          "decimals": 1,
+                          "abbreviate": "millions"
+                        }
+                      },
+                      "column_widths": {
+                        "premium_usd": 98,
+                        "book_yield": 84,
+                        "crediting_rate": 106,
+                        "spread_over_crediting": 90,
+                        "capital_adjusted_yield": 114,
+                        "new_c1_pct": 92,
+                        "return_on_capital": 122,
+                        "naic2_pct": 90,
+                        "account_yield_before": 84,
+                        "account_yield": 98,
+                        "c1_budget_used": 122,
+                        "surplus_to_c1": 130,
+                        "duration_gap_before": 122,
+                        "duration_gap": 106
+                      },
+                      "pinned": ["company_name"],
+                      "titles": {
+                        "company_name": "Company",
+                        "premium_usd": "Premium",
+                        "book_yield": "Yield",
+                        "crediting_rate": "Credited",
+                        "spread_over_crediting": "Spread",
+                        "capital_adjusted_yield": "Net yield",
+                        "new_c1_pct": "C-1",
+                        "return_on_capital": "On capital",
+                        "naic2_pct": "NAIC 2",
+                        "account_yield_before": "Was",
+                        "account_yield": "Account",
+                        "c1_budget_used": "C-1 budget",
+                        "surplus_to_c1": "Surplus/C-1",
+                        "duration_gap_before": "Gap before",
+                        "duration_gap": "Dur. gap"
+                      },
+                      "totals": [
+                        {
+                          "aggregate": "sum",
+                          "column": "premium_usd",
+                          "format": {
+                            "decimals": 1,
+                            "abbreviate": "millions"
+                          }
+                        }
+                      ],
+                      "cells": {
+                        "spread_over_crediting": {
+                          "kind": "heat"
+                        },
+                        "c1_budget_used": {
+                          "kind": "bar"
+                        },
+                        "duration_gap": {
+                          "kind": "heat",
+                          "scale": "diverging"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "grid",
+                "row_key": "portfolio_id"
+              }
+            ]
+          },
+          {
+            "id": "policies",
+            "title": "Policies and rules",
+            "description": "How the account sits against what it owes, and every check.",
+            "panels": [
+              {
+                "id": "alm",
+                "title": "Assets against policies",
+                "subtitle": "Dollars per basis point. A shortfall costs surplus when rates fall.",
+                "dataset": "alm_profile",
+                "span": 7,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "group_by": ["tenor"],
+                  "measures": [
+                    {
+                      "aggregate": "sum",
+                      "column": "before_usd",
+                      "format": {
+                        "decimals": 0,
+                        "abbreviate": "thousands"
+                      },
+                      "title": "Assets before"
+                    },
+                    {
+                      "aggregate": "sum",
+                      "column": "after_usd",
+                      "format": {
+                        "decimals": 0,
+                        "abbreviate": "thousands"
+                      },
+                      "title": "Assets after"
+                    },
+                    {
+                      "aggregate": "sum",
+                      "column": "liability_usd",
+                      "format": {
+                        "decimals": 0,
+                        "abbreviate": "thousands"
+                      },
+                      "title": "Policies"
+                    }
+                  ],
+                  "chart": {
+                    "kind": "bar"
+                  },
+                  "titles": {
+                    "tenor": "Tenor"
+                  },
+                  "orders": {
+                    "tenor": "tenor"
+                  }
+                },
+                "layout_label": "Dollar duration",
+                "variants": [
+                  {
+                    "id": "gap_by_insurer",
+                    "label": "Gap by insurer",
+                    "layout": {
+                      "group_by": ["tenor"],
+                      "split_by": ["portfolio_id"],
+                      "measures": [
+                        {
+                          "aggregate": "sum",
+                          "column": "gap_after_usd",
+                          "format": {
+                            "decimals": 0,
+                            "abbreviate": "thousands"
+                          },
+                          "title": "Gap after"
+                        }
+                      ],
+                      "chart": {
+                        "kind": "heatmap"
+                      },
+                      "titles": {
+                        "tenor": "Tenor",
+                        "portfolio_id": "Portfolio"
+                      },
+                      "orders": {
+                        "tenor": "tenor"
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "chart"
+              },
+              {
+                "id": "gaps",
+                "title": "Gap by key rate",
+                "subtitle": "",
+                "dataset": "alm_profile",
+                "span": 5,
+                "height": "md",
+                "empty_message": null,
+                "layout": {
+                  "columns": ["portfolio_id", "tenor", "gap_before_usd", "gap_after_usd"],
+                  "formats": {
+                    "liability_usd": {
+                      "decimals": 0,
+                      "abbreviate": "thousands"
+                    },
+                    "after_usd": {
+                      "decimals": 0,
+                      "abbreviate": "thousands"
+                    },
+                    "gap_before_usd": {
+                      "decimals": 0,
+                      "abbreviate": "thousands"
+                    },
+                    "gap_after_usd": {
+                      "decimals": 0,
+                      "abbreviate": "thousands"
+                    }
+                  },
+                  "column_widths": {
+                    "portfolio_id": 132,
+                    "gap_before_usd": 90,
+                    "gap_after_usd": 84
+                  },
+                  "pinned": ["portfolio_id"],
+                  "titles": {
+                    "portfolio_id": "Portfolio",
+                    "tenor": "Key rate",
+                    "gap_before_usd": "Before",
+                    "gap_after_usd": "After"
+                  },
+                  "cells": {
+                    "gap_after_usd": {
+                      "kind": "heat",
+                      "scale": "diverging"
+                    }
+                  }
+                },
+                "layout_label": "Key columns",
+                "variants": [
+                  {
+                    "id": "every_column",
+                    "label": "Every column",
+                    "layout": {
+                      "columns": [
+                        "portfolio_id",
+                        "tenor",
+                        "liability_usd",
+                        "after_usd",
+                        "gap_before_usd",
+                        "gap_after_usd"
+                      ],
+                      "formats": {
+                        "liability_usd": {
+                          "decimals": 0,
+                          "abbreviate": "thousands"
+                        },
+                        "after_usd": {
+                          "decimals": 0,
+                          "abbreviate": "thousands"
+                        },
+                        "gap_before_usd": {
+                          "decimals": 0,
+                          "abbreviate": "thousands"
+                        },
+                        "gap_after_usd": {
+                          "decimals": 0,
+                          "abbreviate": "thousands"
+                        }
+                      },
+                      "column_widths": {
+                        "portfolio_id": 132,
+                        "liability_usd": 106,
+                        "after_usd": 90,
+                        "gap_before_usd": 90,
+                        "gap_after_usd": 84
+                      },
+                      "pinned": ["portfolio_id"],
+                      "titles": {
+                        "portfolio_id": "Portfolio",
+                        "tenor": "Key rate",
+                        "liability_usd": "Policies",
+                        "after_usd": "Assets",
+                        "gap_before_usd": "Before",
+                        "gap_after_usd": "After"
+                      },
+                      "cells": {
+                        "gap_after_usd": {
+                          "kind": "heat",
+                          "scale": "diverging"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "cross_filter_column": null,
+                "type": "grid",
+                "row_key": null
+              },
+              {
+                "id": "compliance",
+                "title": "Rule checks",
+                "subtitle": "",
+                "dataset": "compliance",
+                "span": 12,
+                "height": "lg",
+                "empty_message": null,
+                "type": "compliance",
+                "display": "table",
+                "rule_column": "rule",
+                "category_column": "category",
+                "status_column": "status",
+                "actual_column": "actual",
+                "limit_column": "limit",
+                "unit_column": "unit",
+                "detail_column": "detail"
+              }
+            ]
+          }
+        ],
+        "sweep": {
+          "default_param": "max_new_c1_pct",
+          "x": {
+            "metric": "new_c1_pct",
+            "label": "C-1 charge",
+            "format": {
+              "kind": "percent",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "points"
+            },
+            "rollup": "weighted_mean",
+            "weight": "invested_usd",
+            "good": "down"
+          },
+          "y": {
+            "metric": "book_yield",
+            "label": "Book yield",
+            "format": {
+              "kind": "percent",
+              "decimals": 2,
+              "abbreviate": null,
+              "signed": false,
+              "change_in": "bps"
+            },
+            "rollup": "weighted_mean",
+            "weight": "invested_usd",
+            "good": "up"
+          },
+          "frontier": "min_x_max_y",
+          "reading": "What each extra basis point of capital charge buys in yield. Past the bend, more BBB pays for itself no longer.",
+          "table_metrics": [
+            {
+              "metric": "book_yield",
+              "label": "Book yield",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "bps"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "up"
+            },
+            {
+              "metric": "new_c1_pct",
+              "label": "C-1 charge",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "down"
+            },
+            {
+              "metric": "capital_adjusted_yield",
+              "label": "After capital",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "bps"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "up"
+            },
+            {
+              "metric": "return_on_capital",
+              "label": "Return on capital",
+              "format": {
+                "kind": "percent",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "up"
+            },
+            {
+              "metric": "naic2_pct",
+              "label": "NAIC 2",
+              "format": {
+                "kind": "percent",
+                "decimals": 0,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "neutral"
+            }
+          ]
+        },
+        "diff": {
+          "headline_metrics": [
+            {
+              "metric": "book_yield",
+              "label": "Book yield",
+              "format": {
+                "kind": "percent",
+                "decimals": 2,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "bps"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "up"
+            },
+            {
+              "metric": "new_c1_usd",
+              "label": "C-1 capital used",
+              "format": {
+                "kind": "currency",
+                "decimals": 1,
+                "abbreviate": "thousands",
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "sum",
+              "weight": null,
+              "good": "down"
+            },
+            {
+              "metric": "return_on_capital",
+              "label": "Return on capital",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "up"
+            },
+            {
+              "metric": "naic2_pct",
+              "label": "NAIC 2",
+              "format": {
+                "kind": "percent",
+                "decimals": 1,
+                "abbreviate": null,
+                "signed": false,
+                "change_in": "points"
+              },
+              "rollup": "weighted_mean",
+              "weight": "invested_usd",
+              "good": "neutral"
+            }
+          ],
+          "breakdown_title": "Purchases by NAIC category",
+          "breakdown_dataset": "proposals",
+          "dimension_column": "naic",
+          "metric_column": "net_money_usd",
+          "metric_label": "Purchases",
+          "metric_rollup": "sum",
+          "before_after_layout": {
+            "group_by": ["naic"],
+            "measures": [
+              {
+                "aggregate": "sum",
+                "column": "net_money_usd",
+                "format": {
+                  "decimals": 1,
+                  "abbreviate": "millions"
+                },
+                "title": "Net money"
+              }
+            ],
+            "chart": {
+              "kind": "bar"
+            },
+            "titles": {
+              "naic": "NAIC"
+            },
+            "orders": {
+              "naic": {
+                "values": [
+                  "1.A",
+                  "1.B",
+                  "1.C",
+                  "1.D",
+                  "1.E",
+                  "1.F",
+                  "1.G",
+                  "2.A",
+                  "2.B",
+                  "2.C",
+                  "3.A",
+                  "3.B",
+                  "3.C",
+                  "4.A",
+                  "4.B",
+                  "4.C",
+                  "5.A",
+                  "5.B",
+                  "5.C",
+                  "6"
+                ]
+              }
+            }
+          },
+          "trade_dataset": "proposals",
+          "trade_key": ["portfolio_id", "bond_id", "side"],
+          "trade_diff_columns": [
+            "issuer_name",
+            "naic",
+            "face_usd",
+            "limit_price",
+            "book_yield",
+            "c1_charge_usd"
+          ]
+        },
+        "blotter": {
+          "dataset": "proposals",
+          "allowed_sides": ["Buy"],
+          "lot_increment_usd": 100000,
+          "min_trade_usd": 100000,
+          "price_tolerance_pts": 0.5,
+          "extra_columns": [
+            {
+              "column": "book_yield",
+              "label": "Book yield",
+              "good": "up"
+            },
+            {
+              "column": "naic",
+              "label": "NAIC",
+              "good": "neutral"
+            },
+            {
+              "column": "c1_charge_usd",
+              "label": "C-1 capital",
+              "good": "down"
+            },
+            {
+              "column": "capital_adjusted_yield",
+              "label": "After capital",
+              "good": "up"
+            }
+          ],
+          "compliance_badges": [
+            {
+              "rule_id": "new_c1",
+              "label": "C-1 ceiling",
+              "tone_when_pass": "positive"
+            },
+            {
+              "rule_id": "naic2",
+              "label": "NAIC 2",
+              "tone_when_pass": "positive"
+            },
+            {
+              "rule_id": "duration_gap",
+              "label": "Duration",
+              "tone_when_pass": "positive"
+            }
+          ],
+          "submit_label": "Send purchases",
+          "guardrail_notes": [
+            "The book yield is locked in at the fill: a point of price on a ten-year bond is about 13 bp a year.",
+            "Check the NAIC designation on the trade date. A change moves the capital charge."
+          ]
+        }
+      },
+      "trellis_schema": {
+        "model": "ins_new_money",
+        "module": "trellis_examples.models.ins_new_money.model",
+        "trellis_version": "0.8.0",
+        "solve": ["solve"],
+        "uses_state": false,
+        "hooks": ["prepare_run", "prepare_portfolio"],
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "cost_of_capital": {
+              "default": 0.08,
+              "description": "What a dollar of capital must earn in a year.",
+              "maximum": 0.3,
+              "minimum": 0,
+              "title": "Cost Of Capital",
+              "type": "number"
+            },
+            "capital_multiple": {
+              "default": 3.5,
+              "description": "The dollars of capital held for each dollar of C-1 charge, to keep the RBC ratio the insurer aims for.",
+              "maximum": 8,
+              "minimum": 1,
+              "title": "Capital Multiple",
+              "type": "number"
+            },
+            "max_new_c1_pct": {
+              "default": 0.0075,
+              "description": "The highest average C-1 charge of the new money, as a share of book value.",
+              "exclusiveMinimum": 0,
+              "maximum": 0.1,
+              "title": "Max New C1 Pct",
+              "type": "number"
+            },
+            "max_naic2_pct": {
+              "default": 0.45,
+              "description": "The most of the premium in NAIC 2 bonds, those rated BBB.",
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Max Naic2 Pct",
+              "type": "number"
+            },
+            "min_rating": {
+              "default": "BBB",
+              "description": "The lowest rating it buys.",
+              "enum": ["A-", "BBB+", "BBB", "BBB-"],
+              "title": "Min Rating",
+              "type": "string"
+            },
+            "max_issuer_pct": {
+              "default": 0.07,
+              "description": "The most of the premium in one corporate issuer.",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5,
+              "title": "Max Issuer Pct",
+              "type": "number"
+            },
+            "max_sector_pct": {
+              "default": 0.25,
+              "description": "The most of the premium in one corporate sector, or in mortgages.",
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "title": "Max Sector Pct",
+              "type": "number"
+            },
+            "duration_band": {
+              "default": 0.6,
+              "description": "How far the account's assets may be from its policies in duration, in years.",
+              "exclusiveMinimum": 0,
+              "maximum": 3,
+              "title": "Duration Band",
+              "type": "number"
+            },
+            "krd_penalty_bps": {
+              "default": 5.0,
+              "description": "The yearly yield given up to close a year of the premium's worth of duration missing at one key rate.",
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Krd Penalty Bps",
+              "type": "number"
+            },
+            "min_spread_bps": {
+              "default": 80.0,
+              "description": "The least the new money must yield over the rate policyholders are credited, in basis points.",
+              "maximum": 400,
+              "minimum": 0,
+              "title": "Min Spread Bps",
+              "type": "number"
+            },
+            "min_invested_pct": {
+              "default": 0.98,
+              "description": "The least of the premium that must be invested.",
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Min Invested Pct",
+              "type": "number"
+            },
+            "min_piece_usd": {
+              "default": 1000000,
+              "description": "The smallest purchase, in face.",
+              "maximum": 25000000,
+              "minimum": 100000,
+              "title": "Min Piece Usd",
+              "type": "integer"
+            }
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "datasets": {
+          "portfolios": {
+            "name": "inflow_accounts",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["portfolio_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "portfolio_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Portfolio Id",
+                "type": "string"
+              },
+              "company_name": {
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Company Name",
+                "type": "string"
+              },
+              "surplus_usd": {
+                "description": "Capital and surplus.",
+                "exclusiveMinimum": 0,
+                "title": "Surplus Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "crediting_rate": {
+                "description": "What policyholders are credited, on average.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Crediting Rate",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "c1_budget_usd": {
+                "description": "The most C-1 capital, before tax, the account's bonds may use.",
+                "exclusiveMinimum": 0,
+                "title": "C1 Budget Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "premium_usd": {
+                "description": "New premium to invest.",
+                "exclusiveMinimum": 0,
+                "title": "Premium Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          },
+          "inflow_holdings": {
+            "name": "inflow_holdings",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": "portfolio_id",
+            "key": ["portfolio_id", "bond_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": "portfolios",
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "allow",
+            "check": null,
+            "columns": {
+              "portfolio_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Portfolio Id",
+                "type": "string"
+              },
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "face_usd": {
+                "exclusiveMinimum": 0,
+                "title": "Face Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "book_price": {
+                "description": "Amortized cost, per 100 face.",
+                "exclusiveMinimum": 0,
+                "maximum": 250,
+                "title": "Book Price",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "price"
+                }
+              },
+              "book_yield": {
+                "description": "The yield it earns on that cost, fixed when it was bought.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Book Yield",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "purchase_naic": {
+                "$ref": "#/$defs/Naic",
+                "description": "Its NAIC designation category when it was bought."
+              }
+            }
+          },
+          "inflow_policies": {
+            "name": "inflow_policies",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": "portfolio_id",
+            "key": ["portfolio_id", "year"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": "portfolios",
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "allow",
+            "check": null,
+            "columns": {
+              "portfolio_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Portfolio Id",
+                "type": "string"
+              },
+              "year": {
+                "maximum": 100,
+                "minimum": 1,
+                "title": "Year",
+                "type": "integer"
+              },
+              "benefit_usd": {
+                "exclusiveMinimum": 0,
+                "title": "Benefit Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          },
+          "discount_curve": {
+            "name": "discount_curve",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["years"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "years": {
+                "exclusiveMinimum": 0,
+                "title": "Years",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "treasury_rate": {
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Treasury Rate",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "aa_rate": {
+                "description": "The zero rate of AA corporate bonds, which discounts pension benefits and policy payments.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Aa Rate",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              }
+            }
+          },
+          "taxable_universe": {
+            "name": "taxable_universe",
+            "source": "warehouse",
+            "providers": {},
+            "default_provider": null,
+            "per": null,
+            "key": ["bond_id"],
+            "needs": {},
+            "filled_by": {},
+            "batch_on": null,
+            "loads_after": [],
+            "on_invalid": "fail",
+            "max_invalid": 0.01,
+            "empty": "not_ready",
+            "check": null,
+            "columns": {
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "issuer_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Issuer Id",
+                "type": "string"
+              },
+              "issuer_name": {
+                "maxLength": 120,
+                "minLength": 1,
+                "title": "Issuer Name",
+                "type": "string"
+              },
+              "sector": {
+                "enum": [
+                  "Treasury",
+                  "STRIPS",
+                  "Agency",
+                  "Agency MBS",
+                  "Financials",
+                  "Technology",
+                  "Industrials",
+                  "Energy",
+                  "Utilities",
+                  "Healthcare",
+                  "Consumer"
+                ],
+                "title": "Sector",
+                "type": "string"
+              },
+              "sleeve": {
+                "enum": ["Treasury", "Agency", "MBS", "IG", "HY"],
+                "title": "Sleeve",
+                "type": "string"
+              },
+              "rating": {
+                "$ref": "#/$defs/Rating"
+              },
+              "prior_rating": {
+                "$ref": "#/$defs/Rating",
+                "description": "The rating a year ago. A fall from investment grade to high yield makes a fallen angel."
+              },
+              "naic": {
+                "$ref": "#/$defs/Naic",
+                "description": "The NAIC designation category, 1.A to 6."
+              },
+              "c1_factor": {
+                "description": "The life RBC C-1 charge per dollar of book value, before tax. Bonds the US government backs in full carry none.",
+                "maximum": 1,
+                "minimum": 0,
+                "title": "C1 Factor",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "pct"
+                }
+              },
+              "credit_status": {
+                "enum": ["Clear", "Watchlist", "Fallen angel", "Restricted"],
+                "title": "Credit Status",
+                "type": "string"
+              },
+              "coupon": {
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Coupon",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "maturity_date": {
+                "format": "date",
+                "title": "Maturity Date",
+                "type": "string"
+              },
+              "years": {
+                "description": "Time to maturity.",
+                "title": "Years",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "price": {
+                "description": "The clean price, per 100 face.",
+                "exclusiveMinimum": 0,
+                "maximum": 250,
+                "title": "Price",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "price"
+                }
+              },
+              "accrued": {
+                "maximum": 250,
+                "minimum": -250,
+                "title": "Accrued",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "number"
+                }
+              },
+              "ytm": {
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Ytm",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "oas": {
+                "maximum": 1,
+                "minimum": -1,
+                "title": "Oas",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "bps"
+                }
+              },
+              "effective_duration": {
+                "title": "Effective Duration",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_2y": {
+                "title": "Krd 2Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_5y": {
+                "title": "Krd 5Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_10y": {
+                "title": "Krd 10Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_20y": {
+                "title": "Krd 20Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "krd_30y": {
+                "title": "Krd 30Y",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "spread_duration": {
+                "title": "Spread Duration",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "number"
+                }
+              },
+              "dts": {
+                "description": "Spread duration times spread, in basis-point-years: five years at 120 bp is 600.",
+                "title": "Dts",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "number"
+                }
+              },
+              "roll_down_12m": {
+                "description": "The price gained over a year from ageing down an unchanged curve.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Roll Down 12M",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "expected_loss_12m": {
+                "description": "A year's expected loss to default and downgrade.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Expected Loss 12M",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "bid_ask_bps": {
+                "description": "What crossing half the bid-ask spread costs, as a fraction of price.",
+                "maximum": 1,
+                "minimum": -1,
+                "title": "Bid Ask Bps",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 0,
+                  "kind": "bps"
+                }
+              },
+              "adv_usd": {
+                "description": "The face that trades on an average day.",
+                "title": "Adv Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "inventory_usd": {
+                "description": "The face dealers show for sale.",
+                "title": "Inventory Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          }
+        },
+        "load_order": [
+          "inflow_accounts",
+          "inflow_holdings",
+          "inflow_policies",
+          "discount_curve",
+          "taxable_universe"
+        ],
+        "results": {
+          "proposals": {
+            "key": ["proposal_id"],
+            "columns": {
+              "proposal_id": {
+                "description": "Names the trade in every portfolio of the run.",
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Proposal Id",
+                "type": "string"
+              },
+              "side": {
+                "enum": ["Buy", "Sell"],
+                "title": "Side",
+                "type": "string"
+              },
+              "bond_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Bond Id",
+                "type": "string"
+              },
+              "face_usd": {
+                "title": "Face Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "limit_price": {
+                "description": "The clean price the trade was sized at: the offer for a buy, and the bid for a sell.",
+                "exclusiveMinimum": 0,
+                "maximum": 250,
+                "title": "Limit Price",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 3,
+                  "kind": "price"
+                }
+              },
+              "net_money_usd": {
+                "description": "The cash the trade pays, or raises, with accrued interest.",
+                "title": "Net Money Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "cost_usd": {
+                "description": "What crossing the bid-ask spread costs, in the price already.",
+                "title": "Cost Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "book_yield": {
+                "description": "The yield the purchase locks in at its cost, which it earns until it matures.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Book Yield",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "naic": {
+                "$ref": "#/$defs/Naic"
+              },
+              "c1_charge_usd": {
+                "description": "The C-1 capital, before tax, the purchase uses.",
+                "title": "C1 Charge Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "capital_adjusted_yield": {
+                "description": "The book yield less expected loss and what the capital it uses costs. The model buys the highest.",
+                "maximum": 1.0,
+                "minimum": -0.5,
+                "title": "Capital Adjusted Yield",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 2,
+                  "kind": "pct"
+                }
+              },
+              "return_on_capital": {
+                "anyOf": [
+                  {
+                    "maximum": 10,
+                    "minimum": -10,
+                    "type": "number",
+                    "x-basis-format": {
+                      "decimals": 1,
+                      "kind": "pct"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The spread over the crediting rate, less expected loss, for each dollar of capital held. None where the bond\nneeds no capital.",
+                "title": "Return On Capital"
+              },
+              "weight": {
+                "description": "The purchase's share of the premium.",
+                "maximum": 10,
+                "minimum": -10,
+                "title": "Weight",
+                "type": "number",
+                "x-basis-format": {
+                  "decimals": 1,
+                  "kind": "pct"
+                }
+              }
+            }
+          },
+          "rbc_breakdown": {
+            "key": ["naic"],
+            "columns": {
+              "naic": {
+                "$ref": "#/$defs/Naic"
+              },
+              "book_before_usd": {
+                "title": "Book Before Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "book_after_usd": {
+                "title": "Book After Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "c1_before_usd": {
+                "title": "C1 Before Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "c1_after_usd": {
+                "title": "C1 After Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          },
+          "alm_profile": {
+            "key": ["tenor"],
+            "columns": {
+              "tenor": {
+                "$ref": "#/$defs/KeyRate"
+              },
+              "liability_usd": {
+                "title": "Liability Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "before_usd": {
+                "title": "Before Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              },
+              "after_usd": {
+                "title": "After Usd",
+                "type": "number",
+                "x-basis-agg": {
+                  "how": "sum"
+                },
+                "x-basis-format": {
+                  "currency": "USD",
+                  "decimals": 0,
+                  "kind": "money"
+                }
+              }
+            }
+          },
+          "compliance": {
+            "key": ["rule_id"],
+            "columns": {
+              "rule_id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "title": "Rule Id",
+                "type": "string"
+              },
+              "status": {
+                "enum": ["pass", "warn", "fail"],
+                "title": "Status",
+                "type": "string"
+              },
+              "actual": {
+                "title": "Actual",
+                "type": "number"
+              },
+              "limit": {
+                "title": "Limit",
+                "type": "number"
+              }
+            }
+          }
+        },
+        "metrics": {
+          "additionalProperties": false,
+          "properties": {
+            "premium_usd": {
+              "title": "Premium Usd",
+              "type": "number"
+            },
+            "invested_usd": {
+              "title": "Invested Usd",
+              "type": "number"
+            },
+            "book_yield": {
+              "description": "The book yield of what is bought.",
+              "title": "Book Yield",
+              "type": "number"
+            },
+            "spread_over_crediting": {
+              "title": "Spread Over Crediting",
+              "type": "number"
+            },
+            "capital_adjusted_yield": {
+              "description": "The book yield less expected loss and the cost of capital.",
+              "title": "Capital Adjusted Yield",
+              "type": "number"
+            },
+            "expected_loss": {
+              "title": "Expected Loss",
+              "type": "number"
+            },
+            "new_c1_usd": {
+              "title": "New C1 Usd",
+              "type": "number"
+            },
+            "new_c1_pct": {
+              "description": "The average C-1 charge of what is bought.",
+              "title": "New C1 Pct",
+              "type": "number"
+            },
+            "return_on_capital": {
+              "description": "The spread over the crediting rate, less expected loss, for each dollar of capital the purchases need.",
+              "title": "Return On Capital",
+              "type": "number"
+            },
+            "naic2_pct": {
+              "title": "Naic2 Pct",
+              "type": "number"
+            },
+            "account_book_usd": {
+              "title": "Account Book Usd",
+              "type": "number"
+            },
+            "account_yield_before": {
+              "title": "Account Yield Before",
+              "type": "number"
+            },
+            "account_yield": {
+              "title": "Account Yield",
+              "type": "number"
+            },
+            "c1_budget_used": {
+              "description": "The share of the account's C-1 budget in use after the purchases.",
+              "title": "C1 Budget Used",
+              "type": "number"
+            },
+            "surplus_to_c1": {
+              "description": "Capital and surplus, as a multiple of the account's C-1 charge.",
+              "title": "Surplus To C1",
+              "type": "number"
+            },
+            "duration_gap_before": {
+              "title": "Duration Gap Before",
+              "type": "number"
+            },
+            "duration_gap": {
+              "title": "Duration Gap",
+              "type": "number"
+            },
+            "purchases": {
+              "title": "Purchases",
+              "type": "number"
+            }
+          },
+          "required": [
+            "premium_usd",
+            "invested_usd",
+            "book_yield",
+            "spread_over_crediting",
+            "capital_adjusted_yield",
+            "expected_loss",
+            "new_c1_usd",
+            "new_c1_pct",
+            "return_on_capital",
+            "naic2_pct",
+            "account_book_usd",
+            "account_yield_before",
+            "account_yield",
+            "c1_budget_used",
+            "surplus_to_c1",
+            "duration_gap_before",
+            "duration_gap",
+            "purchases"
+          ],
+          "title": "Metrics",
+          "type": "object"
+        },
+        "group_metrics": null,
+        "outputs": {
+          "orders": {
+            "to": "order_staging",
+            "when": "any_accepted",
+            "render": "orders"
+          }
+        },
+        "meta": {
+          "owner": {
+            "team": "Contoso Portfolio Engineering",
+            "primary": "portfolio-engineering@contoso.com",
+            "backup": null,
+            "slack": "#contoso-portfolio-alerts",
+            "email": []
+          },
+          "description": "Invests insurance premium for the most book yield net of the C-1 capital it uses, inside NAIC, issuer and duration limits"
+        }
+      },
+      "presets": [
+        {
+          "id": "default",
+          "label": "Capital-aware yield",
+          "description": "Book yield net of the cost of capital, with up to 45% in NAIC 2.",
+          "params": {},
+          "expects_rejections": false
+        },
+        {
+          "id": "capital_light",
+          "label": "Light on capital",
+          "description": "A lower ceiling on C-1 and little BBB.",
+          "params": {
+            "max_new_c1_pct": 0.0045,
+            "max_naic2_pct": 0.1
+          },
+          "expects_rejections": false
+        },
+        {
+          "id": "income",
+          "label": "Income first",
+          "description": "Counts capital as cheap, and lets BBB- in, for the most book yield.",
+          "params": {
+            "cost_of_capital": 0.02,
+            "max_new_c1_pct": 0.014,
+            "max_naic2_pct": 0.6,
+            "min_rating": "BBB-"
+          },
+          "expects_rejections": false
+        },
+        {
+          "id": "spread_hurdle",
+          "label": "Hold the hurdle",
+          "description": "Turns down new money that does not earn 120 bp over what policyholders are credited.",
+          "params": {
+            "min_spread_bps": 120.0
+          },
+          "expects_rejections": true
+        }
+      ],
+      "as_of_date": "2026-10-16",
+      "portfolio_count": 5,
+      "sample_portfolios": [
+        {
+          "portfolio_id": "LIFE-01",
+          "attributes": {
+            "company_name": "Contoso Life",
+            "surplus_usd": 164900000.0,
+            "crediting_rate": 0.0335,
+            "c1_budget_usd": 13360000.0,
+            "premium_usd": 140000000.0
+          }
+        },
+        {
+          "portfolio_id": "LIFE-02",
+          "attributes": {
+            "company_name": "Northwind Annuity",
+            "surplus_usd": 85200000.0,
+            "crediting_rate": 0.038,
+            "c1_budget_usd": 9330000.0,
+            "premium_usd": 165000000.0
+          }
+        },
+        {
+          "portfolio_id": "LIFE-03",
+          "attributes": {
+            "company_name": "Fabrikam Mutual Life",
+            "surplus_usd": 240700000.0,
+            "crediting_rate": 0.031,
+            "c1_budget_usd": 18660000.0,
+            "premium_usd": 95000000.0
+          }
+        },
+        {
+          "portfolio_id": "LIFE-04",
+          "attributes": {
+            "company_name": "Tailspin Retirement",
+            "surplus_usd": 56000000.0,
+            "crediting_rate": 0.0385,
+            "c1_budget_usd": 4850000.0,
+            "premium_usd": 70000000.0
+          }
+        },
+        {
+          "portfolio_id": "LIFE-05",
+          "attributes": {
+            "company_name": "Litware Assurance",
+            "surplus_usd": 116300000.0,
+            "crediting_rate": 0.0335,
+            "c1_budget_usd": 12690000.0,
+            "premium_usd": 120000000.0
+          }
+        }
+      ]
+    }
+  }
+}

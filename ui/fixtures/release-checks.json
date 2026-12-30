@@ -1,0 +1,83 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "list_release_checks",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/release-checks"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "items": [
+        {
+          "candidate": {
+            "image": "trellis-models@sha256:a5066e9cf5a7891f5a51cfe9c61e975234830b01cb4f54f84c8675cc7f15508d",
+            "version": "1.5.0-rc2"
+          },
+          "counts": {
+            "changed": 7,
+            "expected": 7,
+            "failed": 0,
+            "matched": 18,
+            "problems": 0,
+            "results": 25,
+            "saved_runs": 5,
+            "unreviewed": 0
+          },
+          "created_at": "2026-12-30T04:02:54.582508Z",
+          "finished_at": "2026-12-30T04:03:02.472189Z",
+          "id": 7,
+          "live": {
+            "image": "trellis-models@sha256:bf7f57ba95c1bf741fae43d75ba48f1b8aca1f28d60ee0211e878738005e4986",
+            "version": "1.4.0"
+          },
+          "model_id": "ins_new_money",
+          "model_title": "Insurance — General Account New Money",
+          "reviewer": "demo",
+          "sign_off": {
+            "note": "Ready for the next release window.",
+            "sha256": "0fddc0684bb4c20ebc079dff8eca6c72f4edac11b8ad7ed2d4fb2e5c4c29d623",
+            "signed_at": "2026-12-30T04:03:48.052854+00:00",
+            "signed_by": "demo"
+          },
+          "started_by": "demo",
+          "status": "Completed",
+          "verdict": "ready"
+        },
+        {
+          "candidate": {
+            "image": "trellis-models@sha256:f691909630f1612bbe7c259ea4b847f5b3f4c4114172904a34ccdc289fb1cc13",
+            "version": "1.5.0-rc1"
+          },
+          "counts": {
+            "changed": 7,
+            "expected": 0,
+            "failed": 0,
+            "matched": 18,
+            "problems": 0,
+            "results": 25,
+            "saved_runs": 5,
+            "unreviewed": 7
+          },
+          "created_at": "2026-12-30T04:02:54.574413Z",
+          "finished_at": "2026-12-30T04:02:58.314431Z",
+          "id": 6,
+          "live": {
+            "image": "trellis-models@sha256:bf7f57ba95c1bf741fae43d75ba48f1b8aca1f28d60ee0211e878738005e4986",
+            "version": "1.4.0"
+          },
+          "model_id": "ins_new_money",
+          "model_title": "Insurance — General Account New Money",
+          "reviewer": "demo",
+          "sign_off": null,
+          "started_by": "demo",
+          "status": "Completed",
+          "verdict": "not_ready"
+        }
+      ],
+      "startable": ["ins_new_money"]
+    }
+  }
+}

@@ -1,4 +1,5 @@
-"""Record a disposable local Runner for UI development. This creates a sweep and a paper order.
+"""Record a disposable local Runner for UI development. This creates a sweep and a paper order, and signs a
+release check off.
 
 python3 ui/e2e/serve.py 8821
 uv run python ui/scripts/record_fixtures.py http://127.0.0.1:8821/api
@@ -67,6 +68,7 @@ def record(runner: Runner) -> None:
     newest, before = runs[0]["id"], runs[1]["id"]
     sweep = _swept(runner, before)
     _ordered(runner, newest)
+    _released(runner)
     spec = runner.json(f"/models/{MODEL}")["view_spec"]
 
     runner.record("list_models", "models", "/models")
@@ -91,6 +93,32 @@ def record(runner: Runner) -> None:
     runner.record("list_run_portfolios", "accepted", f"/runs/{newest}/portfolios", {"limit": 50, "status": "accepted"})
     runner.record("list_proposals", "proposals", f"/runs/{newest}/proposals", {"limit": 50, "offset": 0, "order_state": "all"})
     runner.record("list_proposals", "proposals-open", f"/runs/{newest}/proposals", {"limit": 1, "order_state": "unordered"})
+
+
+def _released(runner: Runner) -> None:
+    """The demo's two release checks: one that a fault stops, and one signed off, which only a signed record can show."""
+    checks = {check["candidate"]["version"]: check for check in runner.json("/release-checks")["items"]}
+    faulty, sound = (min(checks), max(checks))
+    path = f"/release-checks/{checks[sound]['id']}"
+    check = runner.json(path)
+    if check["sign_off"] is None:
+        places = [{name: item[name] for name in ("run_id", "portfolio_id")} for item in check["differences"]]
+        runner.post(f"{path}/reviews", {"items": places, "decision": "expected", "note": "Fewer, larger purchases, as the release note says."})
+        for item in check["checks"]:
+            if item["asks"]:
+                runner.post(f"{path}/answers", {"check_id": item["id"], "decision": "pass", "note": "Read and agreed."})
+        runner.post(f"{path}/sign-off", {"note": "Ready for the next release window."})
+    runner.record("get_release_check", "release-check-signed", path)
+    runner.record("get_release_record", "release-record", f"{path}/record")
+
+    path = f"/release-checks/{checks[faulty]['id']}"
+    check = runner.json(path)
+    runner.record("get_release_check", "release-check", path)
+    runner.record("get_candidate_model", "release-model", f"{path}/model")
+    runner.record("get_trial_source", "release-saved-run", f"{path}/saved-runs/{check['saved_runs'][-1]['run_id']}")
+    runner.record("list_release_checks", "release-checks", "/release-checks")
+    opened = runner.json("/release-checks")["startable"][0]
+    runner.record("get_release_options", "release-options", "/release-checks/options", {"model_id": opened})
 
 
 def _swept(runner: Runner, run_id: int) -> int:

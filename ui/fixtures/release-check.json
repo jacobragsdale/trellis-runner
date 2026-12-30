@@ -1,0 +1,233 @@
+{
+  "format": "basis-ui-fixture/1",
+  "operation_id": "get_release_check",
+  "recorded_at": "2026-10-16T21:00:00Z",
+  "request": {
+    "method": "GET",
+    "path": "/release-checks/6"
+  },
+  "response": {
+    "status": 200,
+    "media_type": "application/json",
+    "body": {
+      "blockers": [
+        "Failed: No insurer is newly rejected.",
+        "7 differences not reviewed yet.",
+        "Not answered: Few results change.",
+        "Not answered: The release note explains each kind of change.",
+        "Not answered: The purchases look right for an insurer you know."
+      ],
+      "can_review": true,
+      "candidate": {
+        "image": "trellis-models@sha256:f691909630f1612bbe7c259ea4b847f5b3f4c4114172904a34ccdc289fb1cc13",
+        "version": "1.5.0-rc1"
+      },
+      "checks": [
+        {
+          "answer": null,
+          "asks": false,
+          "detail": "0 of 25. The limit is 0.",
+          "help": "An error means the candidate's code stopped. It is different from a rejection, which is the model's rules deciding.",
+          "id": "replays",
+          "label": "Every saved day solves without an error",
+          "status": "pass"
+        },
+        {
+          "answer": null,
+          "asks": false,
+          "detail": "2 of 25. The limit is 0.",
+          "help": "The live version accepted this premium and the candidate turns it down on the same inputs.",
+          "id": "newly_rejected",
+          "label": "No insurer is newly rejected",
+          "status": "fail"
+        },
+        {
+          "answer": null,
+          "asks": false,
+          "detail": "The largest move is 0.4 bp. The limit is 5.0 bp.",
+          "help": "",
+          "id": "book_yield",
+          "label": "Book yield stays within 5 bp",
+          "status": "pass"
+        },
+        {
+          "answer": null,
+          "asks": false,
+          "detail": "The largest move is 0.5 bp. The limit is 10.0 bp.",
+          "help": "",
+          "id": "capital_charge",
+          "label": "The C-1 charge on new money stays within 10 bp",
+          "status": "pass"
+        },
+        {
+          "answer": null,
+          "asks": true,
+          "detail": "7 of 25 results differ (28%). The limit is 10%.",
+          "help": "A release can change many results on purpose. Over the limit, someone confirms the reach is what the release intended.",
+          "id": "reach",
+          "label": "Few results change",
+          "status": "person"
+        },
+        {
+          "answer": null,
+          "asks": true,
+          "detail": "",
+          "help": "",
+          "id": "release_note",
+          "label": "The release note explains each kind of change",
+          "status": "person"
+        },
+        {
+          "answer": null,
+          "asks": true,
+          "detail": "",
+          "help": "Pick a saved day below, change a parameter and read the purchases as you would before trading them.",
+          "id": "tried",
+          "label": "The purchases look right for an insurer you know",
+          "status": "person"
+        }
+      ],
+      "counts": {
+        "changed": 7,
+        "expected": 0,
+        "failed": 0,
+        "matched": 18,
+        "problems": 0,
+        "results": 25,
+        "saved_runs": 5,
+        "unreviewed": 7
+      },
+      "created_at": "2026-12-30T04:02:54.574413Z",
+      "differences": [
+        {
+          "after_status": "accepted",
+          "as_of_date": "2026-10-12",
+          "before_status": "accepted",
+          "headline": "7 trades changed; Premium invested, New-money yield, Spread to crediting and 8 more moved",
+          "outcome": "changed",
+          "portfolio_id": "LIFE-02",
+          "review": null,
+          "run_id": 1
+        },
+        {
+          "after_status": "accepted",
+          "as_of_date": "2026-10-13",
+          "before_status": "accepted",
+          "headline": "8 trades changed; Premium invested, New-money yield, Spread to crediting and 9 more moved",
+          "outcome": "changed",
+          "portfolio_id": "LIFE-02",
+          "review": null,
+          "run_id": 2
+        },
+        {
+          "after_status": "rejected",
+          "as_of_date": "2026-10-14",
+          "before_status": "accepted",
+          "headline": "duration gap to policies is 0.602 yrs, over the most allowed, 0.600 yrs",
+          "outcome": "changed",
+          "portfolio_id": "LIFE-02",
+          "review": null,
+          "run_id": 3
+        },
+        {
+          "after_status": "accepted",
+          "as_of_date": "2026-10-14",
+          "before_status": "accepted",
+          "headline": "6 trades changed; Premium invested, New-money yield, Spread to crediting and 12 more moved",
+          "outcome": "changed",
+          "portfolio_id": "LIFE-05",
+          "review": null,
+          "run_id": 3
+        },
+        {
+          "after_status": "rejected",
+          "as_of_date": "2026-10-15",
+          "before_status": "accepted",
+          "headline": "duration gap to policies is 0.604 yrs, over the most allowed, 0.600 yrs",
+          "outcome": "changed",
+          "portfolio_id": "LIFE-02",
+          "review": null,
+          "run_id": 4
+        },
+        {
+          "after_status": "accepted",
+          "as_of_date": "2026-10-16",
+          "before_status": "accepted",
+          "headline": "5 trades changed; Premium invested, New-money yield, Spread to crediting and 11 more moved",
+          "outcome": "changed",
+          "portfolio_id": "LIFE-01",
+          "review": null,
+          "run_id": 5
+        },
+        {
+          "after_status": "accepted",
+          "as_of_date": "2026-10-16",
+          "before_status": "accepted",
+          "headline": "10 trades changed; Premium invested, New-money yield, Spread to crediting and 10 more moved",
+          "outcome": "changed",
+          "portfolio_id": "LIFE-02",
+          "review": null,
+          "run_id": 5
+        }
+      ],
+      "finished_at": "2026-12-30T04:02:58.314431Z",
+      "id": 6,
+      "live": {
+        "image": "trellis-models@sha256:bf7f57ba95c1bf741fae43d75ba48f1b8aca1f28d60ee0211e878738005e4986",
+        "version": "1.4.0"
+      },
+      "message": "",
+      "model_id": "ins_new_money",
+      "model_title": "Insurance — General Account New Money",
+      "reviewer": "demo",
+      "rules_differ": false,
+      "rules_from": "live",
+      "saved_runs": [
+        {
+          "as_of_date": "2026-10-12",
+          "error": null,
+          "matched_count": 4,
+          "portfolio_count": 5,
+          "run_id": 1
+        },
+        {
+          "as_of_date": "2026-10-13",
+          "error": null,
+          "matched_count": 4,
+          "portfolio_count": 5,
+          "run_id": 2
+        },
+        {
+          "as_of_date": "2026-10-14",
+          "error": null,
+          "matched_count": 3,
+          "portfolio_count": 5,
+          "run_id": 3
+        },
+        {
+          "as_of_date": "2026-10-15",
+          "error": null,
+          "matched_count": 4,
+          "portfolio_count": 5,
+          "run_id": 4
+        },
+        {
+          "as_of_date": "2026-10-16",
+          "error": null,
+          "matched_count": 3,
+          "portfolio_count": 5,
+          "run_id": 5
+        }
+      ],
+      "sign_off": null,
+      "started_by": "demo",
+      "status": "Completed",
+      "tolerance": {
+        "absolute": 1e-6,
+        "relative": 1e-6
+      },
+      "trials": [],
+      "verdict": "not_ready"
+    }
+  }
+}

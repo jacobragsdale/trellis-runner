@@ -9,6 +9,8 @@ export {
   ProposalPage,
   RunDetail,
   RunPage,
+  ReleaseCheckList,
+  ReleaseRecord,
   RunReceipt,
   StateBefore,
 } from "#api/generated/model/index.ts";

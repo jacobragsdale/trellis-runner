@@ -28,6 +28,7 @@ import {
   BatchReceipt,
   CancelReceipt,
   Cancellation,
+  DifferenceDetail,
   Health,
   ModelDetail,
   ModelEntry,
@@ -35,6 +36,12 @@ import {
   PortfolioPage,
   PortfolioResultPage,
   ProposalPage,
+  ReleaseCheck,
+  ReleaseCheckList,
+  ReleaseOptions,
+  ReleaseReceipt,
+  ReleaseRecord,
+  ReleaseTrial,
   RunDetail,
   RunDiff,
   RunFiles,
@@ -45,14 +52,17 @@ import {
   StateBefore,
   SweepDetail,
   SweepPage,
-  SweepReceipt
+  SweepReceipt,
+  TrialSource
 } from './model';
 import type {
   CancelRequest,
+  DifferenceReviewRequest,
   DownloadProposalsParams,
   FilterOrderRequest,
   GetDiffAnalysisParams,
   GetDiffParams,
+  GetReleaseOptionsParams,
   GridSweep,
   ListModelPortfoliosParams,
   ListOrdersParams,
@@ -64,7 +74,11 @@ import type {
   PrepareDiffParams,
   PresetSweep,
   Problem,
-  RunRequest
+  ReleaseAnswerRequest,
+  ReleaseCheckRequest,
+  ReleaseTrialRequest,
+  RunRequest,
+  SignOffRequest
 } from './model';
 
 import * as zod from 'zod';
@@ -3901,3 +3915,1573 @@ export const usePromoteSweepPoint = <TError = ErrorType<Problem>,
       > => {
       return useMutation(getPromoteSweepPointMutationOptions(options), queryClient);
     }
+
+export type listReleaseChecksResponse200 = {
+  data: ReleaseCheckList
+  status: 200
+}
+
+export type listReleaseChecksResponseSuccess = (listReleaseChecksResponse200) & {
+  headers: Headers;
+};
+;
+
+export const getListReleaseChecksUrl = () => {
+
+
+
+
+  return `/release-checks`
+}
+
+/**
+ * The checks the caller started or was asked to review, newest first.
+ * @summary List Release Checks
+ */
+export const listReleaseChecks = async ( options?: Parameters<typeof apiFetch>[1]): Promise<listReleaseChecksResponseSuccess> => {
+
+  return apiFetch<listReleaseChecksResponseSuccess>(getListReleaseChecksUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: ReleaseCheckList
+  }
+);}
+
+
+
+
+
+export const getListReleaseChecksQueryKey = () => {
+    const queryKey = [
+    `/release-checks`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listReleaseChecks>>, ErrorType<unknown>>;
+    }
+
+
+export const getListReleaseChecksQueryOptions = <TData = Awaited<ReturnType<typeof listReleaseChecks>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleaseChecks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListReleaseChecksQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listReleaseChecks>>> = ({ signal }) => listReleaseChecks({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listReleaseChecks>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReleaseChecks>>, TError> }
+}
+
+export type ListReleaseChecksQueryResult = NonNullable<Awaited<ReturnType<typeof listReleaseChecks>>>
+export type ListReleaseChecksQueryError = ErrorType<unknown>
+
+
+/**
+ * The checks the caller started or was asked to review, newest first.
+ * @summary List Release Checks
+ */
+export function useListReleaseChecks<TData = Awaited<ReturnType<typeof listReleaseChecks>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleaseChecks>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReleaseChecks>>,
+          TError,
+          Awaited<ReturnType<typeof listReleaseChecks>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReleaseChecks>>, TError> }
+/**
+ * The checks the caller started or was asked to review, newest first.
+ * @summary List Release Checks
+ */
+export function useListReleaseChecks<TData = Awaited<ReturnType<typeof listReleaseChecks>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleaseChecks>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listReleaseChecks>>,
+          TError,
+          Awaited<ReturnType<typeof listReleaseChecks>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReleaseChecks>>, TError> }
+/**
+ * The checks the caller started or was asked to review, newest first.
+ * @summary List Release Checks
+ */
+export function useListReleaseChecks<TData = Awaited<ReturnType<typeof listReleaseChecks>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleaseChecks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReleaseChecks>>, TError> }
+/**
+ * The checks the caller started or was asked to review, newest first.
+ * @summary List Release Checks
+ */
+export function useListReleaseChecks<TData = Awaited<ReturnType<typeof listReleaseChecks>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listReleaseChecks>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReleaseChecks>>, TError> } {
+
+  const queryOptions = getListReleaseChecksQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listReleaseChecks>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type startReleaseCheckResponse202 = {
+  data: ReleaseReceipt
+  status: 202
+}
+
+export type startReleaseCheckResponse400 = {
+  data: Problem
+  status: 400
+}
+
+export type startReleaseCheckResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type startReleaseCheckResponse409 = {
+  data: Problem
+  status: 409
+}
+
+export type startReleaseCheckResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type startReleaseCheckResponse429 = {
+  data: Problem
+  status: 429
+}
+
+export type startReleaseCheckResponseSuccess = (startReleaseCheckResponse202) & {
+  headers: Headers;
+};
+export type startReleaseCheckResponseError = (startReleaseCheckResponse400 | startReleaseCheckResponse404 | startReleaseCheckResponse409 | startReleaseCheckResponse422 | startReleaseCheckResponse429) & {
+  headers: Headers;
+};
+
+export const getStartReleaseCheckUrl = () => {
+
+
+
+
+  return `/release-checks`
+}
+
+/**
+ * Requires the Idempotency-Key header. Only the caller's own saved runs of the live version can be compared.
+ * @summary Start Release Check
+ */
+export const startReleaseCheck = async (releaseCheckRequest: ReleaseCheckRequest, options?: Parameters<typeof apiFetch>[1]): Promise<startReleaseCheckResponseSuccess> => {
+
+  return apiFetch<startReleaseCheckResponseSuccess>(getStartReleaseCheckUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(releaseCheckRequest),
+    schema: ReleaseReceipt
+  }
+);}
+
+
+
+
+
+export const getStartReleaseCheckMutationKey = () => ['startReleaseCheck'] as const;
+
+export const getStartReleaseCheckMutationOptions = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startReleaseCheck>>, TError,StartReleaseCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startReleaseCheck>>, TError,StartReleaseCheckMutationVariables, TContext> => {
+
+const mutationKey = getStartReleaseCheckMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startReleaseCheck>>, StartReleaseCheckMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startReleaseCheck(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartReleaseCheckMutationResult = NonNullable<Awaited<ReturnType<typeof startReleaseCheck>>>
+    export type StartReleaseCheckMutationBody = ReleaseCheckRequest
+    export type StartReleaseCheckMutationError = ErrorType<Problem>
+    export type StartReleaseCheckMutationVariables = {data: ReleaseCheckRequest}
+
+    /**
+ * Requires the Idempotency-Key header. Only the caller's own saved runs of the live version can be compared.
+ * @summary Start Release Check
+ */
+export const useStartReleaseCheck = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startReleaseCheck>>, TError,StartReleaseCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startReleaseCheck>>,
+        TError,
+        StartReleaseCheckMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartReleaseCheckMutationOptions(options), queryClient);
+    }
+
+export type getReleaseOptionsResponse200 = {
+  data: ReleaseOptions
+  status: 200
+}
+
+export type getReleaseOptionsResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type getReleaseOptionsResponseSuccess = (getReleaseOptionsResponse200) & {
+  headers: Headers;
+};
+export type getReleaseOptionsResponseError = (getReleaseOptionsResponse404) & {
+  headers: Headers;
+};
+
+export const getGetReleaseOptionsUrl = (params: GetReleaseOptionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/release-checks/options?${stringifiedParams}` : `/release-checks/options`
+}
+
+/**
+ * @summary Get Release Options
+ */
+export const getReleaseOptions = async (params: GetReleaseOptionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<getReleaseOptionsResponseSuccess> => {
+
+  return apiFetch<getReleaseOptionsResponseSuccess>(getGetReleaseOptionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: ReleaseOptions
+  }
+);}
+
+
+
+
+
+export const getGetReleaseOptionsQueryKey = (params?: GetReleaseOptionsParams,) => {
+    const queryKey = [
+    `/release-checks/options`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReleaseOptions>>, ErrorType<Problem>>;
+    }
+
+
+export const getGetReleaseOptionsQueryOptions = <TData = Awaited<ReturnType<typeof getReleaseOptions>>, TError = ErrorType<Problem>>(params: GetReleaseOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReleaseOptionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReleaseOptions>>> = ({ signal }) => getReleaseOptions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReleaseOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseOptions>>, TError> }
+}
+
+export type GetReleaseOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof getReleaseOptions>>>
+export type GetReleaseOptionsQueryError = ErrorType<Problem>
+
+
+/** @summary Get Release Options */
+export function useGetReleaseOptions<TData = Awaited<ReturnType<typeof getReleaseOptions>>, TError = ErrorType<Problem>>(
+ params: GetReleaseOptionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReleaseOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getReleaseOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseOptions>>, TError> }
+/** @summary Get Release Options */
+export function useGetReleaseOptions<TData = Awaited<ReturnType<typeof getReleaseOptions>>, TError = ErrorType<Problem>>(
+ params: GetReleaseOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReleaseOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getReleaseOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseOptions>>, TError> }
+/** @summary Get Release Options */
+export function useGetReleaseOptions<TData = Awaited<ReturnType<typeof getReleaseOptions>>, TError = ErrorType<Problem>>(
+ params: GetReleaseOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseOptions>>, TError> }
+/** @summary Get Release Options */
+export function useGetReleaseOptions<TData = Awaited<ReturnType<typeof getReleaseOptions>>, TError = ErrorType<Problem>>(
+ params: GetReleaseOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseOptions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseOptions>>, TError> } {
+
+  const queryOptions = getGetReleaseOptionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseOptions>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getReleaseCheckResponse200 = {
+  data: ReleaseCheck
+  status: 200
+}
+
+export type getReleaseCheckResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type getReleaseCheckResponseSuccess = (getReleaseCheckResponse200) & {
+  headers: Headers;
+};
+export type getReleaseCheckResponseError = (getReleaseCheckResponse404) & {
+  headers: Headers;
+};
+
+export const getGetReleaseCheckUrl = (checkId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}`
+}
+
+/**
+ * @summary Get Release Check
+ */
+export const getReleaseCheck = async (checkId: number, options?: Parameters<typeof apiFetch>[1]): Promise<getReleaseCheckResponseSuccess> => {
+
+  return apiFetch<getReleaseCheckResponseSuccess>(getGetReleaseCheckUrl(checkId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: ReleaseCheck
+  }
+);}
+
+
+
+
+
+export const getGetReleaseCheckQueryKey = (checkId: number,) => {
+    const queryKey = [
+    `/release-checks/${checkId}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReleaseCheck>>, ErrorType<Problem>>;
+    }
+
+
+export const getGetReleaseCheckQueryOptions = <TData = Awaited<ReturnType<typeof getReleaseCheck>>, TError = ErrorType<Problem>>(checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseCheck>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReleaseCheckQueryKey(checkId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReleaseCheck>>> = ({ signal }) => getReleaseCheck(checkId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkId !== null && checkId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReleaseCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseCheck>>, TError> }
+}
+
+export type GetReleaseCheckQueryResult = NonNullable<Awaited<ReturnType<typeof getReleaseCheck>>>
+export type GetReleaseCheckQueryError = ErrorType<Problem>
+
+
+/** @summary Get Release Check */
+export function useGetReleaseCheck<TData = Awaited<ReturnType<typeof getReleaseCheck>>, TError = ErrorType<Problem>>(
+ checkId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseCheck>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReleaseCheck>>,
+          TError,
+          Awaited<ReturnType<typeof getReleaseCheck>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseCheck>>, TError> }
+/** @summary Get Release Check */
+export function useGetReleaseCheck<TData = Awaited<ReturnType<typeof getReleaseCheck>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseCheck>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReleaseCheck>>,
+          TError,
+          Awaited<ReturnType<typeof getReleaseCheck>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseCheck>>, TError> }
+/** @summary Get Release Check */
+export function useGetReleaseCheck<TData = Awaited<ReturnType<typeof getReleaseCheck>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseCheck>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseCheck>>, TError> }
+/** @summary Get Release Check */
+export function useGetReleaseCheck<TData = Awaited<ReturnType<typeof getReleaseCheck>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseCheck>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseCheck>>, TError> } {
+
+  const queryOptions = getGetReleaseCheckQueryOptions(checkId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseCheck>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getCandidateModelResponse200 = {
+  data: ModelDetail
+  status: 200
+}
+
+export type getCandidateModelResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type getCandidateModelResponseSuccess = (getCandidateModelResponse200) & {
+  headers: Headers;
+};
+export type getCandidateModelResponseError = (getCandidateModelResponse404) & {
+  headers: Headers;
+};
+
+export const getGetCandidateModelUrl = (checkId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/model`
+}
+
+/**
+ * @summary Get Candidate Model
+ */
+export const getCandidateModel = async (checkId: number, options?: Parameters<typeof apiFetch>[1]): Promise<getCandidateModelResponseSuccess> => {
+
+  return apiFetch<getCandidateModelResponseSuccess>(getGetCandidateModelUrl(checkId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: ModelDetail
+  }
+);}
+
+
+
+
+
+export const getGetCandidateModelQueryKey = (checkId: number,) => {
+    const queryKey = [
+    `/release-checks/${checkId}/model`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCandidateModel>>, ErrorType<Problem>>;
+    }
+
+
+export const getGetCandidateModelQueryOptions = <TData = Awaited<ReturnType<typeof getCandidateModel>>, TError = ErrorType<Problem>>(checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCandidateModel>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCandidateModelQueryKey(checkId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCandidateModel>>> = ({ signal }) => getCandidateModel(checkId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkId !== null && checkId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCandidateModel>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCandidateModel>>, TError> }
+}
+
+export type GetCandidateModelQueryResult = NonNullable<Awaited<ReturnType<typeof getCandidateModel>>>
+export type GetCandidateModelQueryError = ErrorType<Problem>
+
+
+/** @summary Get Candidate Model */
+export function useGetCandidateModel<TData = Awaited<ReturnType<typeof getCandidateModel>>, TError = ErrorType<Problem>>(
+ checkId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCandidateModel>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCandidateModel>>,
+          TError,
+          Awaited<ReturnType<typeof getCandidateModel>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCandidateModel>>, TError> }
+/** @summary Get Candidate Model */
+export function useGetCandidateModel<TData = Awaited<ReturnType<typeof getCandidateModel>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCandidateModel>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCandidateModel>>,
+          TError,
+          Awaited<ReturnType<typeof getCandidateModel>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCandidateModel>>, TError> }
+/** @summary Get Candidate Model */
+export function useGetCandidateModel<TData = Awaited<ReturnType<typeof getCandidateModel>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCandidateModel>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCandidateModel>>, TError> }
+/** @summary Get Candidate Model */
+export function useGetCandidateModel<TData = Awaited<ReturnType<typeof getCandidateModel>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCandidateModel>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCandidateModel>>, TError> } {
+
+  const queryOptions = getGetCandidateModelQueryOptions(checkId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCandidateModel>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getTrialSourceResponse200 = {
+  data: TrialSource
+  status: 200
+}
+
+export type getTrialSourceResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type getTrialSourceResponseSuccess = (getTrialSourceResponse200) & {
+  headers: Headers;
+};
+export type getTrialSourceResponseError = (getTrialSourceResponse404) & {
+  headers: Headers;
+};
+
+export const getGetTrialSourceUrl = (checkId: number,
+    runId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/saved-runs/${runId}`
+}
+
+/**
+ * @summary Get Trial Source
+ */
+export const getTrialSource = async (checkId: number,
+    runId: number, options?: Parameters<typeof apiFetch>[1]): Promise<getTrialSourceResponseSuccess> => {
+
+  return apiFetch<getTrialSourceResponseSuccess>(getGetTrialSourceUrl(checkId,runId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: TrialSource
+  }
+);}
+
+
+
+
+
+export const getGetTrialSourceQueryKey = (checkId: number,
+    runId: number,) => {
+    const queryKey = [
+    `/release-checks/${checkId}/saved-runs/${runId}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTrialSource>>, ErrorType<Problem>>;
+    }
+
+
+export const getGetTrialSourceQueryOptions = <TData = Awaited<ReturnType<typeof getTrialSource>>, TError = ErrorType<Problem>>(checkId: number,
+    runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrialSource>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTrialSourceQueryKey(checkId,runId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTrialSource>>> = ({ signal }) => getTrialSource(checkId,runId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkId !== null && checkId !== undefined && runId !== null && runId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTrialSource>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrialSource>>, TError> }
+}
+
+export type GetTrialSourceQueryResult = NonNullable<Awaited<ReturnType<typeof getTrialSource>>>
+export type GetTrialSourceQueryError = ErrorType<Problem>
+
+
+/** @summary Get Trial Source */
+export function useGetTrialSource<TData = Awaited<ReturnType<typeof getTrialSource>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrialSource>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTrialSource>>,
+          TError,
+          Awaited<ReturnType<typeof getTrialSource>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrialSource>>, TError> }
+/** @summary Get Trial Source */
+export function useGetTrialSource<TData = Awaited<ReturnType<typeof getTrialSource>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrialSource>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTrialSource>>,
+          TError,
+          Awaited<ReturnType<typeof getTrialSource>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrialSource>>, TError> }
+/** @summary Get Trial Source */
+export function useGetTrialSource<TData = Awaited<ReturnType<typeof getTrialSource>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrialSource>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrialSource>>, TError> }
+/** @summary Get Trial Source */
+export function useGetTrialSource<TData = Awaited<ReturnType<typeof getTrialSource>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrialSource>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrialSource>>, TError> } {
+
+  const queryOptions = getGetTrialSourceQueryOptions(checkId,runId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrialSource>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type getDifferenceResponse200 = {
+  data: DifferenceDetail
+  status: 200
+}
+
+export type getDifferenceResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type getDifferenceResponseSuccess = (getDifferenceResponse200) & {
+  headers: Headers;
+};
+export type getDifferenceResponseError = (getDifferenceResponse404) & {
+  headers: Headers;
+};
+
+export const getGetDifferenceUrl = (checkId: number,
+    runId: number,
+    portfolioId: string,) => {
+
+
+
+
+  return `/release-checks/${checkId}/differences/${runId}/${portfolioId}`
+}
+
+/**
+ * @summary Get Difference
+ */
+export const getDifference = async (checkId: number,
+    runId: number,
+    portfolioId: string, options?: Parameters<typeof apiFetch>[1]): Promise<getDifferenceResponseSuccess> => {
+
+  return apiFetch<getDifferenceResponseSuccess>(getGetDifferenceUrl(checkId,runId,portfolioId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: DifferenceDetail
+  }
+);}
+
+
+
+
+
+export const getGetDifferenceQueryKey = (checkId: number,
+    runId: number,
+    portfolioId: string,) => {
+    const queryKey = [
+    `/release-checks/${checkId}/differences/${runId}/${portfolioId}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getDifference>>, ErrorType<Problem>>;
+    }
+
+
+export const getGetDifferenceQueryOptions = <TData = Awaited<ReturnType<typeof getDifference>>, TError = ErrorType<Problem>>(checkId: number,
+    runId: number,
+    portfolioId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDifference>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDifferenceQueryKey(checkId,runId,portfolioId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDifference>>> = ({ signal }) => getDifference(checkId,runId,portfolioId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkId !== null && checkId !== undefined && runId !== null && runId !== undefined && portfolioId !== null && portfolioId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDifference>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDifference>>, TError> }
+}
+
+export type GetDifferenceQueryResult = NonNullable<Awaited<ReturnType<typeof getDifference>>>
+export type GetDifferenceQueryError = ErrorType<Problem>
+
+
+/** @summary Get Difference */
+export function useGetDifference<TData = Awaited<ReturnType<typeof getDifference>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number,
+    portfolioId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDifference>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDifference>>,
+          TError,
+          Awaited<ReturnType<typeof getDifference>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDifference>>, TError> }
+/** @summary Get Difference */
+export function useGetDifference<TData = Awaited<ReturnType<typeof getDifference>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number,
+    portfolioId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDifference>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDifference>>,
+          TError,
+          Awaited<ReturnType<typeof getDifference>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDifference>>, TError> }
+/** @summary Get Difference */
+export function useGetDifference<TData = Awaited<ReturnType<typeof getDifference>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number,
+    portfolioId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDifference>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDifference>>, TError> }
+/** @summary Get Difference */
+export function useGetDifference<TData = Awaited<ReturnType<typeof getDifference>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    runId: number,
+    portfolioId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDifference>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDifference>>, TError> } {
+
+  const queryOptions = getGetDifferenceQueryOptions(checkId,runId,portfolioId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getDifference>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type reviewDifferencesResponse200 = {
+  data: ReleaseCheck
+  status: 200
+}
+
+export type reviewDifferencesResponse403 = {
+  data: Problem
+  status: 403
+}
+
+export type reviewDifferencesResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type reviewDifferencesResponse409 = {
+  data: Problem
+  status: 409
+}
+
+export type reviewDifferencesResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type reviewDifferencesResponseSuccess = (reviewDifferencesResponse200) & {
+  headers: Headers;
+};
+export type reviewDifferencesResponseError = (reviewDifferencesResponse403 | reviewDifferencesResponse404 | reviewDifferencesResponse409 | reviewDifferencesResponse422) & {
+  headers: Headers;
+};
+
+export const getReviewDifferencesUrl = (checkId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/reviews`
+}
+
+/**
+ * @summary Review Differences
+ */
+export const reviewDifferences = async (checkId: number,
+    differenceReviewRequest: DifferenceReviewRequest, options?: Parameters<typeof apiFetch>[1]): Promise<reviewDifferencesResponseSuccess> => {
+
+  return apiFetch<reviewDifferencesResponseSuccess>(getReviewDifferencesUrl(checkId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(differenceReviewRequest),
+    schema: ReleaseCheck
+  }
+);}
+
+
+
+
+
+export const getReviewDifferencesMutationKey = () => ['reviewDifferences'] as const;
+
+export const getReviewDifferencesMutationOptions = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewDifferences>>, TError,ReviewDifferencesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewDifferences>>, TError,ReviewDifferencesMutationVariables, TContext> => {
+
+const mutationKey = getReviewDifferencesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewDifferences>>, ReviewDifferencesMutationVariables> = (props) => {
+          const {checkId,data} = props ?? {};
+
+          return  reviewDifferences(checkId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewDifferencesMutationResult = NonNullable<Awaited<ReturnType<typeof reviewDifferences>>>
+    export type ReviewDifferencesMutationBody = DifferenceReviewRequest
+    export type ReviewDifferencesMutationError = ErrorType<Problem>
+    export type ReviewDifferencesMutationVariables = {checkId: number;data: DifferenceReviewRequest}
+
+    /** @summary Review Differences */
+export const useReviewDifferences = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewDifferences>>, TError,ReviewDifferencesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewDifferences>>,
+        TError,
+        ReviewDifferencesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewDifferencesMutationOptions(options), queryClient);
+    }
+
+export type answerCheckResponse200 = {
+  data: ReleaseCheck
+  status: 200
+}
+
+export type answerCheckResponse403 = {
+  data: Problem
+  status: 403
+}
+
+export type answerCheckResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type answerCheckResponse409 = {
+  data: Problem
+  status: 409
+}
+
+export type answerCheckResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type answerCheckResponseSuccess = (answerCheckResponse200) & {
+  headers: Headers;
+};
+export type answerCheckResponseError = (answerCheckResponse403 | answerCheckResponse404 | answerCheckResponse409 | answerCheckResponse422) & {
+  headers: Headers;
+};
+
+export const getAnswerCheckUrl = (checkId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/answers`
+}
+
+/**
+ * @summary Answer Check
+ */
+export const answerCheck = async (checkId: number,
+    releaseAnswerRequest: ReleaseAnswerRequest, options?: Parameters<typeof apiFetch>[1]): Promise<answerCheckResponseSuccess> => {
+
+  return apiFetch<answerCheckResponseSuccess>(getAnswerCheckUrl(checkId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(releaseAnswerRequest),
+    schema: ReleaseCheck
+  }
+);}
+
+
+
+
+
+export const getAnswerCheckMutationKey = () => ['answerCheck'] as const;
+
+export const getAnswerCheckMutationOptions = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof answerCheck>>, TError,AnswerCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof answerCheck>>, TError,AnswerCheckMutationVariables, TContext> => {
+
+const mutationKey = getAnswerCheckMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof answerCheck>>, AnswerCheckMutationVariables> = (props) => {
+          const {checkId,data} = props ?? {};
+
+          return  answerCheck(checkId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnswerCheckMutationResult = NonNullable<Awaited<ReturnType<typeof answerCheck>>>
+    export type AnswerCheckMutationBody = ReleaseAnswerRequest
+    export type AnswerCheckMutationError = ErrorType<Problem>
+    export type AnswerCheckMutationVariables = {checkId: number;data: ReleaseAnswerRequest}
+
+    /** @summary Answer Check */
+export const useAnswerCheck = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof answerCheck>>, TError,AnswerCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof answerCheck>>,
+        TError,
+        AnswerCheckMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnswerCheckMutationOptions(options), queryClient);
+    }
+
+export type startTrialResponse202 = {
+  data: ReleaseReceipt
+  status: 202
+}
+
+export type startTrialResponse400 = {
+  data: Problem
+  status: 400
+}
+
+export type startTrialResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type startTrialResponse409 = {
+  data: Problem
+  status: 409
+}
+
+export type startTrialResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type startTrialResponse429 = {
+  data: Problem
+  status: 429
+}
+
+export type startTrialResponseSuccess = (startTrialResponse202) & {
+  headers: Headers;
+};
+export type startTrialResponseError = (startTrialResponse400 | startTrialResponse404 | startTrialResponse409 | startTrialResponse422 | startTrialResponse429) & {
+  headers: Headers;
+};
+
+export const getStartTrialUrl = (checkId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/trials`
+}
+
+/**
+ * Requires the Idempotency-Key header. Solves one portfolio of a saved run alone on the candidate.
+ * @summary Start Trial
+ */
+export const startTrial = async (checkId: number,
+    releaseTrialRequest: ReleaseTrialRequest, options?: Parameters<typeof apiFetch>[1]): Promise<startTrialResponseSuccess> => {
+
+  return apiFetch<startTrialResponseSuccess>(getStartTrialUrl(checkId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(releaseTrialRequest),
+    schema: ReleaseReceipt
+  }
+);}
+
+
+
+
+
+export const getStartTrialMutationKey = () => ['startTrial'] as const;
+
+export const getStartTrialMutationOptions = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTrial>>, TError,StartTrialMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startTrial>>, TError,StartTrialMutationVariables, TContext> => {
+
+const mutationKey = getStartTrialMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startTrial>>, StartTrialMutationVariables> = (props) => {
+          const {checkId,data} = props ?? {};
+
+          return  startTrial(checkId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartTrialMutationResult = NonNullable<Awaited<ReturnType<typeof startTrial>>>
+    export type StartTrialMutationBody = ReleaseTrialRequest
+    export type StartTrialMutationError = ErrorType<Problem>
+    export type StartTrialMutationVariables = {checkId: number;data: ReleaseTrialRequest}
+
+    /**
+ * Requires the Idempotency-Key header. Solves one portfolio of a saved run alone on the candidate.
+ * @summary Start Trial
+ */
+export const useStartTrial = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startTrial>>, TError,StartTrialMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startTrial>>,
+        TError,
+        StartTrialMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartTrialMutationOptions(options), queryClient);
+    }
+
+export type getTrialResponse200 = {
+  data: ReleaseTrial
+  status: 200
+}
+
+export type getTrialResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type getTrialResponseSuccess = (getTrialResponse200) & {
+  headers: Headers;
+};
+export type getTrialResponseError = (getTrialResponse404) & {
+  headers: Headers;
+};
+
+export const getGetTrialUrl = (checkId: number,
+    trialId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/trials/${trialId}`
+}
+
+/**
+ * @summary Get Trial
+ */
+export const getTrial = async (checkId: number,
+    trialId: number, options?: Parameters<typeof apiFetch>[1]): Promise<getTrialResponseSuccess> => {
+
+  return apiFetch<getTrialResponseSuccess>(getGetTrialUrl(checkId,trialId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: ReleaseTrial
+  }
+);}
+
+
+
+
+
+export const getGetTrialQueryKey = (checkId: number,
+    trialId: number,) => {
+    const queryKey = [
+    `/release-checks/${checkId}/trials/${trialId}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTrial>>, ErrorType<Problem>>;
+    }
+
+
+export const getGetTrialQueryOptions = <TData = Awaited<ReturnType<typeof getTrial>>, TError = ErrorType<Problem>>(checkId: number,
+    trialId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrial>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTrialQueryKey(checkId,trialId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTrial>>> = ({ signal }) => getTrial(checkId,trialId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkId !== null && checkId !== undefined && trialId !== null && trialId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTrial>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrial>>, TError> }
+}
+
+export type GetTrialQueryResult = NonNullable<Awaited<ReturnType<typeof getTrial>>>
+export type GetTrialQueryError = ErrorType<Problem>
+
+
+/** @summary Get Trial */
+export function useGetTrial<TData = Awaited<ReturnType<typeof getTrial>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    trialId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrial>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTrial>>,
+          TError,
+          Awaited<ReturnType<typeof getTrial>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrial>>, TError> }
+/** @summary Get Trial */
+export function useGetTrial<TData = Awaited<ReturnType<typeof getTrial>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    trialId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrial>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTrial>>,
+          TError,
+          Awaited<ReturnType<typeof getTrial>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrial>>, TError> }
+/** @summary Get Trial */
+export function useGetTrial<TData = Awaited<ReturnType<typeof getTrial>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    trialId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrial>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrial>>, TError> }
+/** @summary Get Trial */
+export function useGetTrial<TData = Awaited<ReturnType<typeof getTrial>>, TError = ErrorType<Problem>>(
+ checkId: number,
+    trialId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTrial>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrial>>, TError> } {
+
+  const queryOptions = getGetTrialQueryOptions(checkId,trialId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTrial>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export type signOffReleaseResponse200 = {
+  data: ReleaseCheck
+  status: 200
+}
+
+export type signOffReleaseResponse403 = {
+  data: Problem
+  status: 403
+}
+
+export type signOffReleaseResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type signOffReleaseResponse409 = {
+  data: Problem
+  status: 409
+}
+
+export type signOffReleaseResponse422 = {
+  data: Problem
+  status: 422
+}
+
+export type signOffReleaseResponseSuccess = (signOffReleaseResponse200) & {
+  headers: Headers;
+};
+export type signOffReleaseResponseError = (signOffReleaseResponse403 | signOffReleaseResponse404 | signOffReleaseResponse409 | signOffReleaseResponse422) & {
+  headers: Headers;
+};
+
+export const getSignOffReleaseUrl = (checkId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/sign-off`
+}
+
+/**
+ * Records a decision. It deploys nothing, and the record cannot change afterwards.
+ * @summary Sign Off Release
+ */
+export const signOffRelease = async (checkId: number,
+    signOffRequest: SignOffRequest, options?: Parameters<typeof apiFetch>[1]): Promise<signOffReleaseResponseSuccess> => {
+
+  return apiFetch<signOffReleaseResponseSuccess>(getSignOffReleaseUrl(checkId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(signOffRequest),
+    schema: ReleaseCheck
+  }
+);}
+
+
+
+
+
+export const getSignOffReleaseMutationKey = () => ['signOffRelease'] as const;
+
+export const getSignOffReleaseMutationOptions = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signOffRelease>>, TError,SignOffReleaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof signOffRelease>>, TError,SignOffReleaseMutationVariables, TContext> => {
+
+const mutationKey = getSignOffReleaseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof signOffRelease>>, SignOffReleaseMutationVariables> = (props) => {
+          const {checkId,data} = props ?? {};
+
+          return  signOffRelease(checkId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SignOffReleaseMutationResult = NonNullable<Awaited<ReturnType<typeof signOffRelease>>>
+    export type SignOffReleaseMutationBody = SignOffRequest
+    export type SignOffReleaseMutationError = ErrorType<Problem>
+    export type SignOffReleaseMutationVariables = {checkId: number;data: SignOffRequest}
+
+    /**
+ * Records a decision. It deploys nothing, and the record cannot change afterwards.
+ * @summary Sign Off Release
+ */
+export const useSignOffRelease = <TError = ErrorType<Problem>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof signOffRelease>>, TError,SignOffReleaseMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof signOffRelease>>,
+        TError,
+        SignOffReleaseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSignOffReleaseMutationOptions(options), queryClient);
+    }
+
+export type getReleaseRecordResponse200 = {
+  data: ReleaseRecord
+  status: 200
+}
+
+export type getReleaseRecordResponse404 = {
+  data: Problem
+  status: 404
+}
+
+export type getReleaseRecordResponseSuccess = (getReleaseRecordResponse200) & {
+  headers: Headers;
+};
+export type getReleaseRecordResponseError = (getReleaseRecordResponse404) & {
+  headers: Headers;
+};
+
+export const getGetReleaseRecordUrl = (checkId: number,) => {
+
+
+
+
+  return `/release-checks/${checkId}/record`
+}
+
+/**
+ * The signed text, byte for byte.
+ * @summary Get Release Record
+ */
+export const getReleaseRecord = async (checkId: number, options?: Parameters<typeof apiFetch>[1]): Promise<getReleaseRecordResponseSuccess> => {
+
+  return apiFetch<getReleaseRecordResponseSuccess>(getGetReleaseRecordUrl(checkId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: ReleaseRecord
+  }
+);}
+
+
+
+
+
+export const getGetReleaseRecordQueryKey = (checkId: number,) => {
+    const queryKey = [
+    `/release-checks/${checkId}/record`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReleaseRecord>>, ErrorType<Problem>>;
+    }
+
+
+export const getGetReleaseRecordQueryOptions = <TData = Awaited<ReturnType<typeof getReleaseRecord>>, TError = ErrorType<Problem>>(checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseRecord>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetReleaseRecordQueryKey(checkId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReleaseRecord>>> = ({ signal }) => getReleaseRecord(checkId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: checkId !== null && checkId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReleaseRecord>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseRecord>>, TError> }
+}
+
+export type GetReleaseRecordQueryResult = NonNullable<Awaited<ReturnType<typeof getReleaseRecord>>>
+export type GetReleaseRecordQueryError = ErrorType<Problem>
+
+
+/**
+ * The signed text, byte for byte.
+ * @summary Get Release Record
+ */
+export function useGetReleaseRecord<TData = Awaited<ReturnType<typeof getReleaseRecord>>, TError = ErrorType<Problem>>(
+ checkId: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseRecord>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReleaseRecord>>,
+          TError,
+          Awaited<ReturnType<typeof getReleaseRecord>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseRecord>>, TError> }
+/**
+ * The signed text, byte for byte.
+ * @summary Get Release Record
+ */
+export function useGetReleaseRecord<TData = Awaited<ReturnType<typeof getReleaseRecord>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseRecord>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getReleaseRecord>>,
+          TError,
+          Awaited<ReturnType<typeof getReleaseRecord>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseRecord>>, TError> }
+/**
+ * The signed text, byte for byte.
+ * @summary Get Release Record
+ */
+export function useGetReleaseRecord<TData = Awaited<ReturnType<typeof getReleaseRecord>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseRecord>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseRecord>>, TError> }
+/**
+ * The signed text, byte for byte.
+ * @summary Get Release Record
+ */
+export function useGetReleaseRecord<TData = Awaited<ReturnType<typeof getReleaseRecord>>, TError = ErrorType<Problem>>(
+ checkId: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleaseRecord>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseRecord>>, TError> } {
+
+  const queryOptions = getGetReleaseRecordQueryOptions(checkId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleaseRecord>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+

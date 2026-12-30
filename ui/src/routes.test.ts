@@ -5,6 +5,8 @@ import { checkRoutes } from "@basis/ui/testing";
 
 import { routeTree } from "#routes.ts";
 
+import checkFixture from "../fixtures/release-check.json";
+import recordFixture from "../fixtures/release-record.json";
 import runFixture from "../fixtures/run.json";
 import sweepFixture from "../fixtures/sweep.json";
 
@@ -17,6 +19,8 @@ checkRoutes(routeTree, {
   params: {
     "/models/$modelId/runs/$runId": run,
     "/models/$modelId/runs/$runId/blotter": run,
+    "/release-checks/$checkId": { checkId: String(checkFixture.response.body.id) },
+    "/release-checks/$checkId/record": { checkId: String(recordFixture.response.body.id) },
     "/models/$modelId/sweeps/$sweepId": {
       modelId: run.modelId,
       sweepId: String(sweepFixture.response.body.id),

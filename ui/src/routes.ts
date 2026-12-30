@@ -1,8 +1,9 @@
-/* The runner's routes. Three pages stand on their own: the catalogue, every run, and every order. The rest are pages of
+/* The runner's routes. Four pages stand on their own: the catalogue, every run, every order, and
+ * the release checks. The rest are pages of
  * a model, whichever it is: `$modelId` is all they are told, and the model's spec says what they draw. They sit under
  * one layout, which starts Parallax's engine. */
 
-import { LayoutDashboardIcon, PenSquareIcon, TableIcon } from "@basis/ui";
+import { CheckCircleIcon, LayoutDashboardIcon, PenSquareIcon, TableIcon } from "@basis/ui";
 import {
   createRootRoute,
   createRoute,
@@ -106,6 +107,65 @@ const ordersRoute = createRoute({
   }),
 });
 
+/** What the loader of a route named by a record gives its breadcrumb. */
+const named = z.object({ shortTitle: z.string() });
+
+/** The breadcrumb of a route that a record names. An id is a number once parsed, which a breadcrumb is not given, so
+ * each such route's loader says its name. */
+function namedBy({ loaderData }: { readonly loaderData?: unknown }): string | undefined {
+  return named.safeParse(loaderData).data?.shortTitle;
+}
+
+const releaseChecksRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/release-checks",
+  staticData: { group: "Runner", icon: CheckCircleIcon, title: "Release checks" },
+});
+
+const releaseChecksIndexRoute = createRoute({
+  component: lazyRouteComponent(
+    async () => import("./pages/release-checks.tsx"),
+    "ReleaseChecksPage",
+  ),
+  getParentRoute: () => releaseChecksRoute,
+  path: "/",
+});
+
+const releaseCheckRoute = createRoute({
+  getParentRoute: () => releaseChecksRoute,
+  params: {
+    parse: ({ checkId }) => ({ checkId: recordIn(checkId) }),
+    stringify: ({ checkId }) => ({ checkId: String(checkId) }),
+  },
+  loader: ({ params }) => ({ shortTitle: `Check ${String(params.checkId)}` }),
+  path: "$checkId",
+  staticData: { breadcrumb: namedBy, title: "Release check" },
+});
+
+const releaseCheckIndexRoute = createRoute({
+  component: lazyRouteComponent(
+    async () => import("./pages/release-check.tsx"),
+    "ReleaseCheckPage",
+  ),
+  getParentRoute: () => releaseCheckRoute,
+  path: "/",
+  validateSearch: z.object({
+    /** The difference that is open: its saved run and its portfolio. */
+    portfolio: z.string().optional().catch(undefined),
+    run: recordId.optional().catch(undefined),
+  }),
+});
+
+const releaseRecordRoute = createRoute({
+  component: lazyRouteComponent(
+    async () => import("./pages/release-record.tsx"),
+    "ReleaseRecordPage",
+  ),
+  getParentRoute: () => releaseCheckRoute,
+  path: "record",
+  staticData: { title: "Signed record" },
+});
+
 const dataRoute = createRoute({
   component: lazyRouteComponent(async () => import("./shell/data-layout.tsx"), "DataLayout"),
   getParentRoute: () => rootRoute,
@@ -127,15 +187,6 @@ const modelsIndexRoute = createRoute({
   getParentRoute: () => modelsRoute,
   path: "/",
 });
-
-/** What the loader of a route named by a record gives its breadcrumb. */
-const named = z.object({ shortTitle: z.string() });
-
-/** The breadcrumb of a route that a record names. An id is a number once parsed, which a breadcrumb is not given, so
- * each such route's loader says its name. */
-function namedBy({ loaderData }: { readonly loaderData?: unknown }): string | undefined {
-  return named.safeParse(loaderData).data?.shortTitle;
-}
 
 const modelRoute = createRoute({
   getParentRoute: () => modelsRoute,
@@ -285,6 +336,10 @@ const routeTree = rootRoute.addChildren([
   catalogRoute,
   runsRoute,
   ordersRoute,
+  releaseChecksRoute.addChildren([
+    releaseChecksIndexRoute,
+    releaseCheckRoute.addChildren([releaseCheckIndexRoute, releaseRecordRoute]),
+  ]),
   dataRoute.addChildren([
     modelsRoute.addChildren([
       modelsIndexRoute,
