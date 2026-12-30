@@ -39,10 +39,10 @@ pub fn router() -> Router<Shared> {
 }
 const BAD_FILE: Error = Error(StatusCode::INTERNAL_SERVER_ERROR, "Invalid report file");
 pub struct Document {
-    data: Value,
+    pub data: Value,
     weight: u32,
 }
-pub type Documents = Cache<(String, i64, &'static str), Arc<Document>>;
+pub type Documents = Cache<(String, i64, String), Arc<Document>>;
 pub fn cache() -> Documents {
     Cache::builder()
         .max_capacity(48 << 20)
@@ -50,8 +50,8 @@ pub fn cache() -> Documents {
         .weigher(|_, v: &Arc<Document>| v.weight)
         .build()
 }
-async fn load(app: &Shared, u: &User, id: i64, name: &'static str) -> Reply<Arc<Document>> {
-    let key = (u.0.clone(), id, name);
+pub async fn load(app: &Shared, u: &User, id: i64, name: &str) -> Reply<Arc<Document>> {
+    let key = (u.0.clone(), id, name.to_owned());
     app.documents
         .try_get_with(key, async {
             let res = artifacts::file(
@@ -81,7 +81,7 @@ async fn load(app: &Shared, u: &User, id: i64, name: &'static str) -> Reply<Arc<
         .await
         .map_err(|e| Error(e.0, e.1))
 }
-pub async fn document(app: &Shared, u: &User, id: i64, name: &'static str) -> Reply<Value> {
+pub async fn document(app: &Shared, u: &User, id: i64, name: &str) -> Reply<Value> {
     let _slot = app.reports.try_acquire().map_err(|_| BUSY)?;
     Ok(load(app, u, id, name).await?.data.clone())
 }

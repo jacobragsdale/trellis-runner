@@ -4,6 +4,7 @@ mod api;
 mod artifacts;
 mod controller;
 mod jobs;
+mod releases;
 mod reports;
 
 use anyhow::{Context, Result, ensure};
@@ -32,6 +33,11 @@ struct Catalog {
 struct Model {
     detail: Value,
     portfolios: Vec<Value>,
+    #[serde(default)]
+    days: Vec<NaiveDate>,
+    /// What the model says a release of it is held to. The worker reads it, and the server only passes it on.
+    #[serde(default)]
+    release_checks: Option<Value>,
     #[serde(skip)]
     encoded: Bytes,
     #[serde(skip)]
@@ -64,6 +70,8 @@ enum OutcomeStatus {
 struct Outcome {
     #[serde(skip)]
     batch: Option<String>,
+    #[serde(skip)]
+    report: Option<releases::Report>,
     contract: u8,
     id: i64,
     release: String,
@@ -82,6 +90,9 @@ struct App {
     db: PgPool,
     root: PathBuf,
     catalog: Catalog,
+    /// Releases that can be checked against the live catalogue. Nobody can start an ordinary run on one.
+    candidates: Vec<Catalog>,
+    reviewers: std::collections::BTreeSet<String>,
     users: BTreeMap<String, String>,
     documents: reports::Documents,
     reports: Arc<Semaphore>,
@@ -120,6 +131,36 @@ async fn database(url: &str, size: u32) -> Result<PgPool> {
         .await?)
 }
 
+async fn read_catalog(path: &str) -> Result<(String, Catalog)> {
+    let raw = fs::read_to_string(path).await?;
+    let mut catalog: Catalog = serde_json::from_str(&raw)?;
+    ensure!(
+        catalog.contract == 1 && !catalog.version.is_empty() && !catalog.models.is_empty(),
+        "unsupported catalog"
+    );
+    for (key, m) in &mut catalog.models {
+        ensure!(
+            safe_id(key) && m.detail["summary"]["model_id"] == *key,
+            "invalid model id"
+        );
+        for item in &m.portfolios {
+            let id = item["portfolio_id"]
+                .as_str()
+                .context("missing portfolio_id")?;
+            ensure!(m.permitted.insert(id.to_owned()), "duplicate portfolio_id");
+            m.search.push(item.to_string().to_lowercase());
+        }
+        ensure!(
+            m.detail["view_spec"].is_null()
+                || (m.detail["view_spec"]["model_id"] == *key
+                    && m.detail["view_spec"]["spec_version"] == 1),
+            "unsupported view definition"
+        );
+        m.encoded = Bytes::from(serde_json::to_vec(&m.detail)?);
+    }
+    Ok((raw, catalog))
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
     tracing_subscriber::fmt()
@@ -149,31 +190,15 @@ async fn main() -> Result<()> {
             == users.len(),
         "duplicate credential"
     );
-    let raw = fs::read_to_string(env::var("RUNNER_CATALOG")?).await?;
-    let mut catalog: Catalog = serde_json::from_str(&raw)?;
-    ensure!(
-        catalog.contract == 1 && !catalog.version.is_empty() && !catalog.models.is_empty(),
-        "unsupported catalog"
-    );
-    for (key, m) in &mut catalog.models {
-        ensure!(
-            safe_id(key) && m.detail["summary"]["model_id"] == *key,
-            "invalid model id"
-        );
-        for item in &m.portfolios {
-            let id = item["portfolio_id"]
-                .as_str()
-                .context("missing portfolio_id")?;
-            ensure!(m.permitted.insert(id.to_owned()), "duplicate portfolio_id");
-            m.search.push(item.to_string().to_lowercase());
-        }
-        ensure!(
-            m.detail["view_spec"].is_null()
-                || (m.detail["view_spec"]["model_id"] == *key
-                    && m.detail["view_spec"]["spec_version"] == 1),
-            "unsupported view definition"
-        );
-        m.encoded = Bytes::from(serde_json::to_vec(&m.detail)?);
+    // PORT: name who may review a release, from the work identity provider's groups.
+    let reviewers = releases::reviewers(&setting("RUNNER_REVIEWERS", ""), &users)?;
+    let (raw, catalog) = read_catalog(&env::var("RUNNER_CATALOG")?).await?;
+    let mut releases = vec![(raw, catalog)];
+    for path in setting("RUNNER_CANDIDATES", "")
+        .split(',')
+        .filter(|p| !p.is_empty())
+    {
+        releases.push(read_catalog(path).await?);
     }
     let root = PathBuf::from(env::var("RUNNER_ROOT")?);
     fs::create_dir_all(&root).await?;
@@ -188,25 +213,31 @@ async fn main() -> Result<()> {
     sqlx::raw_sql(include_str!("schema.sql"))
         .execute(&mut *tx)
         .await?;
-    sqlx::query(
-        "INSERT INTO releases(version,image,catalog) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
-    )
-    .bind(&catalog.version)
-    .bind(&catalog.image)
-    .bind(&raw)
-    .execute(&mut *tx)
-    .await?;
-    let same: bool = sqlx::query_scalar("SELECT catalog=$2 FROM releases WHERE version=$1")
+    for (raw, catalog) in &releases {
+        sqlx::query(
+            "INSERT INTO releases(version,image,catalog) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
+        )
         .bind(&catalog.version)
-        .bind(&raw)
-        .fetch_one(&mut *tx)
+        .bind(&catalog.image)
+        .bind(raw)
+        .execute(&mut *tx)
         .await?;
-    ensure!(same, "a release is immutable, assign a new version");
+        let same: bool = sqlx::query_scalar("SELECT catalog=$2 FROM releases WHERE version=$1")
+            .bind(&catalog.version)
+            .bind(raw)
+            .fetch_one(&mut *tx)
+            .await?;
+        ensure!(same, "a release is immutable, assign a new version");
+    }
     tx.commit().await?;
+    let mut releases = releases.into_iter().map(|(_, catalog)| catalog);
+    let catalog = releases.next().context("missing catalog")?;
     let app = Arc::new(App {
         db,
         root,
         catalog,
+        candidates: releases.collect(),
+        reviewers,
         users,
         documents: reports::cache(),
         reports: Arc::new(Semaphore::new(3)),
@@ -235,6 +266,7 @@ async fn main() -> Result<()> {
     let mut router = Router::new()
         .merge(actions::router())
         .merge(reports::router())
+        .merge(releases::router())
         .route(
             "/api/openapi.json",
             get(|| async { api::encoded(include_str!("../ui/openapi.json")) }),

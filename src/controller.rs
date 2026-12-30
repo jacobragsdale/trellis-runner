@@ -15,7 +15,7 @@ pub struct Work {
     kind: String,
     model: String,
     pub image: String,
-    context: Value,
+    pub context: Value,
     pub compare_path: Option<String>,
     pub base_path: Option<String>,
     pub job_uid: Option<String>,
@@ -28,6 +28,15 @@ pub struct Work {
 impl Work {
     pub fn cancelling(&self) -> bool {
         self.status == "Cancelling"
+    }
+    /// The saved runs a release check or a trial reads, and where each is stored.
+    pub fn bases(&self) -> Vec<(i64, &str)> {
+        self.context["bases"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|b| Some((b["run_id"].as_i64()?, b["prefix"].as_str()?)))
+            .collect()
     }
 }
 
@@ -249,6 +258,21 @@ async fn outcome(path: &Path, w: &Work) -> Result<Outcome> {
                 );
             }
         }
+    } else if matches!(w.kind.as_str(), "release_check" | "release_trial") {
+        let name = if w.kind == "release_check" {
+            "release.json"
+        } else {
+            "trial.json"
+        };
+        ensure!(
+            o.summary.is_empty()
+                && o.details.is_empty()
+                && o.snapshot_id.is_none()
+                && (o.status == OutcomeStatus::Failed
+                    || o.status == OutcomeStatus::Completed
+                        && o.files.get(name).is_some_and(|n| *n <= 8 << 20)),
+            "invalid release output"
+        );
     } else if w.kind == "sweep" {
         ensure!(
             o.snapshot_id.is_none()
@@ -322,6 +346,12 @@ async fn outcome(path: &Path, w: &Work) -> Result<Outcome> {
         actions::check_batch(&raw)?;
         o.batch = Some(raw);
     }
+    if w.kind == "release_check" && o.status == OutcomeStatus::Completed {
+        let raw = fs::read(parent.join("release.json")).await?;
+        let report: releases::Report = serde_json::from_slice(&raw)?;
+        report.check_against(&w.context)?;
+        o.report = Some(report);
+    }
     Ok(o)
 }
 
@@ -353,6 +383,9 @@ async fn finish(
                 }
             }
         }
+        if let Some(report) = o.report {
+            body["report"] = json!(report);
+        }
         files = json!(o.files);
         prefix = Some(p);
         for (key, value) in o.summary {
@@ -383,10 +416,10 @@ async fn finish(
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
-    fn work() -> Work {
+    pub fn work() -> Work {
         Work {
             id: 12,
             attempt: "a".repeat(32),

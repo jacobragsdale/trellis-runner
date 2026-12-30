@@ -219,14 +219,18 @@ pub async fn pinned(
     if version == a.catalog.version {
         return model(State(a), Path(key)).await;
     }
-    let held: String = sqlx::query_scalar(
+    held(&a, &version, &key).await
+}
+/// A model's detail as its release describes it, whichever release is live now.
+pub async fn held(a: &App, version: &str, key: &str) -> Reply<Response> {
+    let held: Option<String> = sqlx::query_scalar(
         "SELECT catalog::json->'models'->$2::text->>'detail' FROM releases WHERE version=$1",
     )
     .bind(version)
     .bind(key)
     .fetch_one(&a.db)
     .await?;
-    Ok(encoded(held))
+    Ok(encoded(held.ok_or(MISSING)?))
 }
 
 #[derive(Deserialize, Default)]
@@ -387,7 +391,11 @@ async fn accept(
         .get("idempotency-key")
         .and_then(|s| s.to_str().ok())
         .filter(|s| {
-            !s.is_empty() && s.len() <= 128 && !s.starts_with("diff:") && !s.starts_with("paper:")
+            !s.is_empty()
+                && s.len() <= 128
+                && ["diff:", "paper:", "release:", "trial:"]
+                    .iter()
+                    .all(|taken| !s.starts_with(taken))
         })
         .ok_or(Error(StatusCode::BAD_REQUEST, "Provide an Idempotency-Key"))?;
     let mut tx = a.db.begin().await?;
@@ -438,7 +446,7 @@ async fn accept(
         serde_json::from_str(&raw).map_err(|_| INVALID)?
     };
     let model = a.catalog.models.get(&req.model_id).ok_or(MISSING)?;
-    let date = &model.detail["as_of_date"];
+    let mut date = model.detail["as_of_date"].clone();
     if req
         .label
         .as_ref()
@@ -451,7 +459,9 @@ async fn accept(
             .params
             .as_ref()
             .is_some_and(|p| !p.get().starts_with('{'))
-        || req.as_of_date.is_some_and(|d| json!(d) != *date)
+        || req
+            .as_of_date
+            .is_some_and(|d| json!(d) != date && !model.days.contains(&d))
         || req.portfolios.as_ref().is_some_and(|ids| {
             let mut seen = std::collections::HashSet::new();
             ids.is_empty()
@@ -463,15 +473,21 @@ async fn accept(
     {
         return Err(INVALID);
     }
+    if let Some(day) = req.as_of_date {
+        date = json!(day);
+    }
     let base = if let Some(parent) = req.replay_from_run_id {
         if req.portfolios.is_some() {
             return Err(INVALID);
         }
-        Some(sqlx::query_scalar::<_,String>(
-            "SELECT prefix FROM runs WHERE id=$1 AND owner=$2 AND model=$3 AND kind='run'
+        let (prefix, day) = sqlx::query_as::<_,(String,Value)>(
+            "SELECT prefix,body::json->'as_of_date' FROM runs WHERE id=$1 AND owner=$2 AND model=$3 AND kind='run'
              AND prefix IS NOT NULL AND status IN ('Completed','Partial','Rejected') AND release=$4"
         )
-            .bind(parent).bind(&owner).bind(&req.model_id).bind(&a.catalog.version).fetch_optional(&mut *tx).await?.ok_or(INVALID)?)
+            .bind(parent).bind(&owner).bind(&req.model_id).bind(&a.catalog.version).fetch_optional(&mut *tx).await?.ok_or(INVALID)?;
+        // A replay is of its run's own day.
+        date = day;
+        Some(prefix)
     } else {
         None
     };
