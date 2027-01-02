@@ -7,12 +7,12 @@ requires-python = ">=3.14"
 dependencies = [
     "scipy>=1.17",
     "trellis-worker",
-    "fi-core>=0.5.0",
+    "fi-core>=0.6.0",
     "numpy>=2.5.4",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
-    "trellis>=0.8.0",
+    "trellis>=0.9.0",
 ]
 
 [project.entry-points."trellis.models"]

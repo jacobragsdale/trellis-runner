@@ -107,10 +107,11 @@ class RuleBook:
         """The hard rules `checks` breaks."""
         return {rule_id for rule_id, status, _, _ in checks if status == "fail"}
 
-    def frame(self, checks: Iterable[tuple[str, str, float, float]]) -> pd.DataFrame:
-        """The `compliance` table of one portfolio."""
+    @staticmethod
+    def table(checks: Iterable[tuple[str, str, float, float]]) -> dict[str, tuple[str, ...] | tuple[float, ...]]:
+        """The `compliance` table of one portfolio, by column."""
         ids, statuses, actuals, limits = zip(*checks, strict=True)
-        return pd.DataFrame({"rule_id": ids, "status": statuses, "actual": actuals, "limit": limits})
+        return {"rule_id": ids, "status": statuses, "actual": actuals, "limit": limits}
 
     def reasons(self, checks: Iterable[tuple[str, str, float, float]]) -> list[str]:
         """Why a decision that fails a hard rule is rejected, a sentence per rule."""

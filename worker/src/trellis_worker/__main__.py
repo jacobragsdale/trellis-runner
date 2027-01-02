@@ -1,4 +1,9 @@
 """Release exporter and batch entry point for Trellis models. Run once per Job."""
+# ruff: noqa: E402 -- the collector is off before the first import
+
+import gc
+
+gc.disable()  # what an import makes lasts as long as the process, and looking through it for garbage takes a tenth of a Job
 
 import argparse
 import json
@@ -8,6 +13,7 @@ import sys
 import tempfile
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import UTC, datetime
+from itertools import batched
 from pathlib import Path
 from typing import Any, cast
 
@@ -70,12 +76,11 @@ def report(run_id: int, output: Path, model: RegisteredModel, snapshot_id: str, 
     portfolios = inspecting.portfolio_results(model, run, rows)
     dump(output / "portfolios.json", [one.model_dump(mode="json") for one in portfolios])
     dump(output / "snapshot.json", inspecting.snapshot_file(run).model_dump(mode="json"))
+    encode = json.JSONEncoder(allow_nan=False, separators=(",", ":")).encode  # in C, where `json.dump` to a stream is not
     with (output / "proposals.json").open("w") as stream:
         stream.write("[")
-        for index, row in enumerate(blotter.proposals(model, tables, rows)):
-            if index:
-                stream.write(",")
-            json.dump(row, stream, allow_nan=False, separators=(",", ":"))
+        for index, block in enumerate(batched(blotter.proposals(model, tables, rows), blotter.BLOCK, strict=False)):
+            stream.write(("," if index else "") + encode(block)[1:-1])
         stream.write("]")
     if model.trellis.uses_state:
         dump(output / "states.json", inspecting.states_before(model, run, run_id, path))
@@ -87,18 +92,20 @@ class Events:
 
     def __init__(self, output: Path, run_id: int, attempt: str) -> None:
         self.count = 0
-        self.path = output / "events.ndjson"
+        self.stream = (output / "events.ndjson").open("ab", buffering=0)  # a line is on disk once written
         self.context = {"run_id": run_id, "attempt": attempt}
 
-    def write(self, event: str, **fields: object) -> None:
+    @property
+    def full(self) -> bool:
+        return self.count >= 500
 
-        if self.count >= 500 and event != "finished":
+    def write(self, event: str, **fields: object) -> None:
+        if self.full and event != "finished":
             return
         self.count += 1
         line = json.dumps({**self.context, "time": datetime.now(UTC).isoformat(), "event": event, **fields})
         STDERR.write(line + "\n")
-        with self.path.open("a") as stream:
-            stream.write(line + "\n")
+        self.stream.write(f"{line}\n".encode())
 
 
 class ModelLogs:
@@ -109,6 +116,8 @@ class ModelLogs:
 
     def write(self, text: str) -> int:
         STDERR.write(text)
+        if self.events.full:
+            return len(text)
         try:
             entry = json.loads(text)
         except ValueError:
@@ -338,6 +347,8 @@ def job() -> None:
 
 
 def main() -> None:
+    gc.freeze()  # nor is it looked through again, by any later collection or at exit
+    gc.enable()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", type=Path)
     parser.add_argument("--version", default="runner-v1")

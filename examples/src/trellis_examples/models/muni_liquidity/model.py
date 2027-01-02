@@ -284,7 +284,7 @@ def _decision(account: Account, params: Params, sold: NDArray[np.int64], needed:
     reasons = [f"the withdrawal costs {costs} in tax and trading, over the {most} allowed without a review"] if "cost" in RULES.failed(checks) else []
     rung_impact = pd.DataFrame({"rung": rungs, "before_usd": before, "sold_usd": before - after, "after_usd": after})
     return Results(
-        proposals=_proposals(account, sold), lot_liquidation=_lots(account, sold), rung_impact=rung_impact, compliance=RULES.frame(checks), metrics=metrics, reasons=reasons
+        proposals=_proposals(account, sold), lot_liquidation=_lots(account, sold), rung_impact=rung_impact, compliance=RULES.table(checks), metrics=metrics, reasons=reasons
     )
 
 

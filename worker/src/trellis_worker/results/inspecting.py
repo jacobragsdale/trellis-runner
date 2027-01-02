@@ -28,14 +28,16 @@ def portfolio_results(model: RegisteredModel, run: trellis.OpenedRun, trades: pd
     for portfolio, reason in zip(run.reasons["portfolio_id"].astype(str), run.reasons["reason"].astype(str), strict=True):
         reasons.setdefault(portfolio, []).append(reason)
     metrics: dict[str, dict[str, float | None]] = {}
-    for portfolio, metric, value in zip(run.metrics["portfolio_id"].astype(str), run.metrics["metric"].astype(str), run.metrics["value"], strict=True):
+    values = zip(run.metrics["portfolio_id"].astype(str).tolist(), run.metrics["metric"].astype(str).tolist(), run.metrics["value"].tolist(), strict=True)
+    for portfolio, metric, value in values:
         metrics.setdefault(portfolio, {})[metric] = rollups.finite(value)
     totals = trades.groupby("portfolio_id", observed=True)["face_usd"].agg(["size", "sum"])
     counted = {str(portfolio): (int(size), float(face)) for portfolio, size, face in totals.itertuples(name=None)}
     declared = model.trellis.metrics
     names = [] if declared is None else list(declared.model_fields)
     found = []
-    for portfolio, status, seconds in zip(run.portfolios["portfolio_id"].astype(str), run.portfolios["status"].astype(str), run.portfolios["seconds"], strict=True):
+    outcomes = zip(run.portfolios["portfolio_id"].astype(str).tolist(), run.portfolios["status"].astype(str).tolist(), run.portfolios["seconds"].tolist(), strict=True)
+    for portfolio, status, seconds in outcomes:
         why, (count, face) = reasons.get(portfolio, []), counted.get(portfolio, (0, 0.0))
         outcome: PortfolioStatus = "accepted" if status == "accepted" else "fault" if rollups.is_fault(why) else "rejected"
         reported = metrics.get(portfolio, {})

@@ -54,6 +54,16 @@ def plain(value: object) -> PlainValue:
     return found.isoformat() if isinstance(found, date) else str(found)
 
 
+def plains(values: pd.Series) -> list[PlainValue]:
+    """A column of a frame as JSON writes it: `plain` of each cell, which only text beside other types, a date or a number
+    JSON cannot hold needs."""
+    found = cast("list[PlainValue]", values.tolist())
+    numbers = values.dtype.kind in "iub" or (values.dtype.kind == "f" and np.isfinite(values.to_numpy()).all())
+    if numbers or set(map(type, found)) <= {str, type(None)}:
+        return found
+    return [plain(value) for value in found]
+
+
 # metrics
 
 

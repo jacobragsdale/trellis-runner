@@ -226,7 +226,7 @@ def _decision(account: Account, bonds: Bonds, params: Params, limits: Limits, *,
         positions_after=pd.DataFrame({"bond_id": bonds.ids[owned_bonds], "before_usd": weights_before[owned_bonds] * total, "after_usd": weights_after[owned_bonds] * total}),
         krd_profile=krd_profile(account.benchmark.krd, before.krd, after.krd),
         sector_allocation=sector_weights(account.benchmark, before, after),
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=reasons,
     )

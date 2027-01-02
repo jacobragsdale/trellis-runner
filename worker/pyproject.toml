@@ -5,12 +5,12 @@ description = "Trellis model Job entry point and result generation"
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
-    "fi-core>=0.5.0",
+    "fi-core>=0.6.0",
     "numpy>=2.5.4",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
     "pydantic>=2.14.4",
-    "trellis>=0.8.0",
+    "trellis>=0.9.0",
 ]
 
 [build-system]

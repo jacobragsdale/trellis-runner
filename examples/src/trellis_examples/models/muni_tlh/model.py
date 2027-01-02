@@ -404,7 +404,7 @@ def _decision(account: Account, bonds: Bonds, params: Params, chosen: list[_Pair
         proposals=_proposals(account, bonds, lot=lot, new=new, face=face, loss=loss),
         harvest_pairs=pairs,
         tax_lots_impact=impact,
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=reasons,
     )

@@ -4,6 +4,7 @@ most after tax, within its caps on issuers, states, AMT bonds and discount bonds
 A run holds a thousand clients or more. What they share, the bonds each rung may use as numpy arrays, is prepared once,
 and a client's own part is its tax rates, so one decision takes under a millisecond."""
 
+import heapq
 import math
 from dataclasses import dataclass
 from typing import Annotated, Literal
@@ -14,7 +15,7 @@ import trellis
 from fi_core.views import ViewSpec
 from numpy.typing import NDArray
 from pydantic import Field
-from trellis import Output
+from trellis import Output, Table
 
 from trellis_examples.compliance import Check, told_apart
 from trellis_examples.datasets import trades
@@ -25,7 +26,6 @@ from trellis_examples.models.muni_ladder.analysis import build_analysis_datasets
 from trellis_examples.models.muni_ladder.tables import PORTFOLIOS, RULES, LadderRung, LadderTrade, Metrics
 from trellis_examples.quant.dates import years_until
 from trellis_examples.quant.ratings import SCORE
-from trellis_examples.results import LeanTable
 from trellis_examples.rows import records
 
 __all__ = ["Data", "Meta", "Metrics", "Outputs", "Params", "Results", "build_analysis_datasets", "describe_views", "prepare_portfolio", "prepare_run", "solve"]
@@ -71,9 +71,9 @@ class Data(trellis.Datasets):
 
 
 class Results(trellis.Results):
-    proposals = LeanTable(LadderTrade, key=("bond_id",))
-    ladder_rungs = LeanTable(LadderRung, key=("rung",))
-    compliance = LeanTable(Check, key=("rule_id",))
+    proposals = Table(LadderTrade, key=("bond_id",))
+    ladder_rungs = Table(LadderRung, key=("rung",))
+    compliance = Table(Check, key=("rule_id",))
 
 
 class Outputs(trellis.Outputs):
@@ -99,6 +99,20 @@ class Client:
     last: int
 
 
+@dataclass(frozen=True, slots=True)
+class Bond:
+    """What filling a ladder reads of a bond."""
+
+    cost: float
+    """What a lot costs in dollars, with accrued interest."""
+    lots: int
+    """Lots on offer."""
+    issuer: int
+    state: int
+    amt: bool
+    rung: int
+
+
 @dataclass(frozen=True)
 class RunInputs:
     """What every client shares: the bonds that pass the run's params, best rung by rung, and each client."""
@@ -118,10 +132,11 @@ class RunInputs:
     cushion: Floats
     """Points of price above the de minimis line."""
     penalty: Floats
-    lots: Ints
-    """Lots on offer."""
     rungs: dict[int, Ints]
     """Which bonds may fill each rung."""
+    bonds: tuple[Bond, ...]
+    """Each bond by its place in the arrays, for what is decided a bond at a time, where an array is slow to read."""
+    issuers: int
     clients: dict[str, Client]
 
 
@@ -138,21 +153,27 @@ def prepare_run(data: Data, params: Params) -> RunInputs:
     bonds, years, cushion = bonds[allowed].reset_index(drop=True), years[allowed], cushion[allowed]
     rung = np.maximum(np.floor(years + 0.5), 1).astype(np.int64)
     offer = (bonds["price"] + bonds["bid_ask_pts"]).to_numpy(dtype=np.float64)
+    issuer = pd.factorize(bonds["issuer_id"].astype(str))[0].astype(np.int64)
+    state = bonds["state"].astype(str).map(STATES.index).to_numpy(dtype=np.int64)
+    amt = bonds["amt"].to_numpy(dtype=bool)
+    cost = (offer + bonds["accrued"].to_numpy(dtype=np.float64)) * LOT / 100.0
+    lots = (bonds["available_usd"].to_numpy(dtype=np.float64) // LOT).astype(np.int64)
     return RunInputs(
         bond_ids=bonds["bond_id"].to_numpy(dtype=object),
-        issuer=pd.factorize(bonds["issuer_id"].astype(str))[0].astype(np.int64),
-        state=bonds["state"].astype(str).map(STATES.index).to_numpy(dtype=np.int64),
-        amt=bonds["amt"].to_numpy(dtype=bool),
+        issuer=issuer,
+        state=state,
+        amt=amt,
         offer=offer,
-        cost=(offer + bonds["accrued"].to_numpy(dtype=np.float64)) * LOT / 100.0,
+        cost=cost,
         half_spread=bonds["bid_ask_pts"].to_numpy(dtype=np.float64),
         ytw=bonds["ytw"].to_numpy(dtype=np.float64),
         duration=bonds["effective_duration"].to_numpy(dtype=np.float64),
         coupon=bonds["coupon"].to_numpy(dtype=np.float64),
         cushion=cushion,
         penalty=(10.0 - bonds["liquidity_score"].to_numpy(dtype=np.float64)) * params.liquidity_penalty_bps / 1e4,
-        lots=(bonds["available_usd"].to_numpy(dtype=np.float64) // LOT).astype(np.int64),
         rungs={int(year): np.flatnonzero(rung == year) for year in np.unique(rung)},
+        bonds=tuple(Bond(*values) for values in zip(*(found.tolist() for found in (cost, lots, issuer, state, amt, rung)), strict=True)),
+        issuers=int(issuer.max(initial=0)) + 1,
         clients={client.portfolio_id: client for client in _clients(data.portfolios)},
     )
 
@@ -190,35 +211,28 @@ def solve(portfolio: Ladder, inputs: RunInputs, params: Params) -> Results:
     return _decision(client, inputs, params, filled, tey=tey, in_state=in_state)
 
 
-@dataclass
-class _Room:
-    """What is left under each cap as a ladder is filled, in dollars."""
-
-    cash: float
-    issuer: Floats
-    state: Floats
-    amt: float
-
-
-@dataclass
+@dataclass(slots=True)
 class _Built:
-    """A ladder as it is filled: the lots of each bond, what each rung has spent, and the room the caps have left."""
+    """A ladder as it is filled: the lots of each bond, what each rung has spent, and the dollars left under each cap."""
 
-    held: Ints
+    held: list[int]
     spent: dict[int, float]
-    room: _Room
+    cash: float
+    issuer: list[float]
+    state: list[float]
+    amt: float
 
 
 def _fill(client: Client, inputs: RunInputs, params: Params, tey: Floats) -> Ints | str:
     """How many lots of each bond the ladder holds, or why it cannot be built. The rungs with the fewest bonds to choose
     from choose first, so a cap is not spent where there were alternatives. If a rung still finds the caps spent, the
     ladder is built again with that rung first."""
-    empty = np.empty(0, dtype=np.int64)
-    choices = {year: inputs.rungs.get(year, empty) for year in range(client.first, client.last + 1)}
-    if client.amt_sensitive or not params.allow_amt:
-        choices = {year: found[~inputs.amt[found]] for year, found in choices.items()}
-    score = tey - inputs.penalty
-    choices = {year: found[np.argsort(-score[found], kind="stable")] for year, found in choices.items()}
+    choices: dict[int, list[int]] = {year: [] for year in range(client.first, client.last + 1)}
+    no_amt = client.amt_sensitive or not params.allow_amt
+    for place in np.argsort(-(tey - inputs.penalty), kind="stable").tolist():  # best first
+        bond = inputs.bonds[place]
+        if bond.rung in choices and not (no_amt and bond.amt):
+            choices[bond.rung].append(place)
     order = sorted(choices, key=lambda year: (len(choices[year]), year))
     least = client.cash / len(order) * (1.0 - params.max_rung_drift_pct)
     tried: set[int] = set()
@@ -228,7 +242,7 @@ def _fill(client: Client, inputs: RunInputs, params: Params, tey: Floats) -> Int
         if failed is None:
             _top_up(choices, built, inputs, most=client.cash / len(order) * (1.0 + params.max_rung_drift_pct))
             # a drift of the whole share lets a rung stay empty, but not every rung
-            return built.held if built.held.any() else _unfilled(client, params, order[0], 0.0, choices[order[0]])
+            return np.array(built.held, dtype=np.int64) if any(built.held) else _unfilled(client, params, order[0], 0.0, choices[order[0]])
         # a rung that goes first has every cap to itself, so one that fails there, or a second time, cannot be filled
         if failed in tried or failed == order[0]:
             return _unfilled(client, params, failed, built.spent[failed], choices[failed])
@@ -236,84 +250,88 @@ def _fill(client: Client, inputs: RunInputs, params: Params, tey: Floats) -> Int
         order = [failed, *(year for year in order if year != failed)]
 
 
-def _build(client: Client, inputs: RunInputs, params: Params, choices: dict[int, Ints], order: list[int]) -> _Built:
+def _build(client: Client, inputs: RunInputs, params: Params, choices: dict[int, list[int]], order: list[int]) -> _Built:
     """A ladder whose rungs are filled in `order`, each with an equal share of the cash."""
-    state_cap = np.full(len(STATES), params.max_state_pct * client.cash)
+    state_cap = [params.max_state_pct * client.cash] * len(STATES)
     if client.mandate >= 0:
         state_cap[client.mandate] = client.cash
-    issuers = int(inputs.issuer.max(initial=0)) + 1
-    room = _Room(cash=client.cash, issuer=np.full(issuers, params.max_issuer_pct * client.cash), state=state_cap, amt=params.max_amt_pct * client.cash)
-    built = _Built(held=np.zeros(len(inputs.cost), dtype=np.int64), spent={}, room=room)
+    issuer_cap = [params.max_issuer_pct * client.cash] * inputs.issuers
+    built = _Built(held=[0] * len(inputs.bonds), spent={}, cash=client.cash, issuer=issuer_cap, state=state_cap, amt=params.max_amt_pct * client.cash)
     least = math.ceil(params.min_lot_usd / LOT)
     for year in order:
         built.spent[year] = _fill_rung(choices[year], built, inputs, share=client.cash / len(order), least=least, spread=params.bonds_per_rung)
     return built
 
 
-def _unfilled(client: Client, params: Params, year: int, spent: float, choices: Ints) -> str:
+def _unfilled(client: Client, params: Params, year: int, spent: float, choices: list[int]) -> str:
     why = (
         f"whole lots of at least ${params.min_lot_usd:,} within the issuer and state caps reach ${spent:,.0f}"
-        if len(choices)
+        if choices
         else "no bond passes the rating, AMT and de minimis limits"
     )
     return f"the {year}-year rung needs ${client.cash / (client.last - client.first + 1):,.0f}: {why}"
 
 
-def _fill_rung(ranked: Ints, built: _Built, inputs: RunInputs, *, share: float, least: int, spread: int) -> float:
+def _fill_rung(ranked: list[int], built: _Built, inputs: RunInputs, *, share: float, least: int, spread: int) -> float:
     """Buys a rung's share in its best bonds: evenly across `spread` of them where each piece is a whole lot or more, and
     in as many more as the caps make it need."""
     spent = 0.0
-    for place, bond in enumerate(ranked.tolist()):
-        left = share - spent
-        cost = float(inputs.cost[bond])
+    for place, chosen in enumerate(ranked):
+        bond = inputs.bonds[chosen]
+        left, cost = share - spent, bond.cost
         if left < least * cost:
             break
         pieces = max(min(spread - place, int(left // (least * cost))), 1)
-        lots = min(_most(bond, built.room, inputs), int(left / pieces // cost))
+        lots = min(_most(bond, built), int(left / pieces // cost))
         # a cap that leaves the next bond less than its smallest lot would leave it nothing, so this one gives some up
-        rest = ranked[place + 1 :]
-        smallest = least * float(inputs.cost[rest].max()) if len(rest) else 0.0
-        if cost <= left - lots * cost < smallest and left - smallest >= least * cost:
-            lots = int((left - smallest) // cost)
+        over = left - lots * cost
+        if cost <= over:
+            smallest = least * max((inputs.bonds[other].cost for other in ranked[place + 1 :]), default=0.0)
+            if over < smallest and left - smallest >= least * cost:
+                lots = int((left - smallest) // cost)
         if lots < least:
             continue
-        _take(bond, lots, built, inputs)
+        _take(chosen, lots, built, inputs)
         spent += lots * cost
     return spent
 
 
-def _most(bond: int, room: _Room, inputs: RunInputs) -> int:
-    dollars = min(room.cash, room.issuer[inputs.issuer[bond]], room.state[inputs.state[bond]], room.amt if inputs.amt[bond] else math.inf)
-    return min(int(dollars // inputs.cost[bond]), int(inputs.lots[bond]))
+def _most(bond: Bond, built: _Built) -> int:
+    dollars = min(built.cash, built.issuer[bond.issuer], built.state[bond.state])
+    if bond.amt:
+        dollars = min(dollars, built.amt)
+    return min(int(dollars // bond.cost), bond.lots)
 
 
-def _take(bond: int, lots: int, built: _Built, inputs: RunInputs) -> None:
-    cost, room = lots * inputs.cost[bond], built.room
-    built.held[bond] += lots
-    room.cash -= cost
-    room.issuer[inputs.issuer[bond]] -= cost
-    room.state[inputs.state[bond]] -= cost
-    if inputs.amt[bond]:
-        room.amt -= cost
+def _take(chosen: int, lots: int, built: _Built, inputs: RunInputs) -> None:
+    bond = inputs.bonds[chosen]
+    cost = lots * bond.cost
+    built.held[chosen] += lots
+    built.cash -= cost
+    built.issuer[bond.issuer] -= cost
+    built.state[bond.state] -= cost
+    if bond.amt:
+        built.amt -= cost
 
 
-def _top_up(choices: dict[int, Ints], built: _Built, inputs: RunInputs, *, most: float) -> None:
+def _top_up(choices: dict[int, list[int]], built: _Built, inputs: RunInputs, *, most: float) -> None:
     """Spends what whole lots left over, a lot at a time in the rung furthest under its share, on a bond it already holds."""
     held, spent = built.held, built.spent
-    open_rungs = dict(spent)
-    while open_rungs:
-        year = min(open_rungs, key=lambda found: (open_rungs[found], found))
-        bought = False
-        for bond in choices[year].tolist():
-            cost = float(inputs.cost[bond])
-            if held[bond] and spent[year] + cost <= most and _most(bond, built.room, inputs) >= 1 and held[bond] < inputs.lots[bond]:
-                _take(bond, 1, built, inputs)
-                spent[year] += cost
-                open_rungs[year] = spent[year]
-                bought = True
+    furthest = [(dollars, year) for year, dollars in spent.items()]
+    heapq.heapify(furthest)
+    while furthest:
+        dollars, year = furthest[0]
+        for chosen in choices[year]:
+            if not held[chosen]:
+                continue
+            bond = inputs.bonds[chosen]
+            if dollars + bond.cost <= most and held[chosen] < bond.lots and _most(bond, built) >= 1:
+                _take(chosen, 1, built, inputs)
+                spent[year] = dollars + bond.cost
+                heapq.heapreplace(furthest, (spent[year], year))
                 break
-        if not bought:
-            del open_rungs[year]
+        else:
+            heapq.heappop(furthest)
 
 
 def _decision(client: Client, inputs: RunInputs, params: Params, held: Ints, *, tey: Floats, in_state: NDArray[np.bool_]) -> Results:
@@ -343,19 +361,17 @@ def _decision(client: Client, inputs: RunInputs, params: Params, held: Ints, *, 
     ]
     ids = inputs.bond_ids[chosen]
     face = lots * float(LOT)
-    proposals = pd.DataFrame(
-        {
-            "proposal_id": [f"{client.portfolio_id}:{bond}" for bond in ids],
-            "side": "Buy",
-            "bond_id": ids,
-            "face_usd": face,
-            "limit_price": inputs.offer[chosen],
-            "net_money_usd": money,
-            "cost_usd": face * inputs.half_spread[chosen] / 100.0,
-            "rung": rung,
-            "tey": tey[chosen],
-        }
-    )
+    proposals = {
+        "proposal_id": [f"{client.portfolio_id}:{bond}" for bond in ids],
+        "side": "Buy",
+        "bond_id": ids,
+        "face_usd": face,
+        "limit_price": inputs.offer[chosen],
+        "net_money_usd": money,
+        "cost_usd": face * inputs.half_spread[chosen] / 100.0,
+        "rung": rung,
+        "tey": tey[chosen],
+    }
     metrics = Metrics(
         invested_usd=invested,
         cash_left_usd=client.cash - invested,
@@ -370,8 +386,8 @@ def _decision(client: Client, inputs: RunInputs, params: Params, held: Ints, *, 
     )
     return Results(
         proposals=proposals,
-        ladder_rungs=pd.DataFrame({"rung": years, "target_usd": share, "filled_usd": filled}),
-        compliance=RULES.frame(checks),
+        ladder_rungs={"rung": years, "target_usd": share, "filled_usd": filled},
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=_reasons(share_invested, average, params, RULES.failed(checks)),
     )

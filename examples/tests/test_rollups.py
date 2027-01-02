@@ -1,6 +1,8 @@
 """The arithmetic under the API: rolling metrics up, telling faults apart, grouping reasons and finding a frontier."""
 
+import json
 import math
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +14,7 @@ from pydantic import JsonValue
 from trellis_worker.results.arrow_ipc import BATCH_ROWS, FIRST_ROWS, read_arrow, write_arrow
 from trellis_worker.results.catalog import overlaid
 from trellis_worker.results.records import status_of
-from trellis_worker.results.rollups import efficient, is_fault, plain, rejection_reasons, rolled
+from trellis_worker.results.rollups import efficient, is_fault, plain, plains, rejection_reasons, rolled
 
 METRICS = pd.DataFrame({"yield": [0.04, 0.06, np.nan], "size": [1.0, 3.0, 100.0], "nothing": [0.0, 0.0, 0.0]})
 
@@ -27,6 +29,30 @@ def test_nothing_to_roll_up_is_none_and_not_zero() -> None:
     assert rolled(METRICS.iloc[:0], "yield", "sum", None) is None
     assert rolled(METRICS, "missing", "sum", None) is None
     assert rolled(METRICS.iloc[2:], "yield", "mean", None) is None
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        [1, 2],
+        [True, False],
+        [0.5, -0.0],
+        [0.5, float("nan")],
+        [float("inf"), 1.0],
+        ["a", None],
+        ["a", 1],
+        [date(2026, 1, 2), None],
+        pd.Categorical(["a", "b"]),
+        [pd.Timestamp("2026-01-02"), pd.NaT],
+        [],
+    ],
+    ids=str,
+)
+def test_a_column_is_written_as_each_of_its_cells_is(values: list[object]) -> None:
+    column = pd.Series(values)
+    found = plains(column)
+    assert found == [plain(value) for value in column.tolist()]
+    json.dumps(found, allow_nan=False)
 
 
 def test_a_frontier_is_the_points_nothing_beats() -> None:

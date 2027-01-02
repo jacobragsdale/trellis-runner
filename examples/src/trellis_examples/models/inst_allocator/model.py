@@ -410,7 +410,7 @@ def _decision(account: Account, inputs: RunInputs, params: Params, chosen: Trade
         inventory_fills=fills,
         krd_profile=krd_profile(benchmark.krd, was.krd, now.krd),
         sector_allocation=sector_weights(benchmark, was, now),
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=RULES.reasons(checks),
     )

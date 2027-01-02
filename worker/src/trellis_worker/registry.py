@@ -13,7 +13,7 @@ A model joins by being an entry point in the `trellis.models` group whose `model
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import cached_property, lru_cache
+from functools import cache, cached_property, lru_cache
 from importlib import import_module
 from pathlib import Path
 from typing import Protocol, cast
@@ -145,6 +145,7 @@ def discover() -> dict[str, RegisteredModel]:
     return {model.model_id: model for model in ordered}
 
 
+@cache
 def _loaded(name: str) -> RegisteredModel | None:
     loaded = models.load(name)
     module = import_module(loaded.module)
@@ -154,11 +155,12 @@ def _loaded(name: str) -> RegisteredModel | None:
 
 
 def find(model_id: str) -> RegisteredModel:
-    known = discover()
-    if model_id not in known:
-        msg = f"no model {model_id!r}: there are {', '.join(known) or 'none installed'}"
+    """The one model, without importing any other, which may bring in a solver this one never uses."""
+    found = _loaded(model_id) if model_id in models.installed() else None
+    if found is None:
+        msg = f"no model {model_id!r}: there are {', '.join(discover()) or 'none installed'}"
         raise LookupError(msg)
-    return known[model_id]
+    return found
 
 
 def model_ids() -> tuple[str, ...]:

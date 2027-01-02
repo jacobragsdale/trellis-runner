@@ -323,7 +323,7 @@ def _decision(insurer: Insurer, bonds: Bonds, params: Params, chosen: Trades) ->
         statutory_impact=impact,
         rbc_breakdown=rbc_lines(bonds, old, np.where(after_book > 1.0, after_book, 0.0)),
         alm_profile=alm_points(bonds, insurer.liability, before, after),
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=RULES.reasons(checks),
     )

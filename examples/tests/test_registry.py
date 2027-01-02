@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -52,6 +54,12 @@ def test_an_unknown_model_or_preset_is_named() -> None:
         registry.find("nothing")
     with pytest.raises(LookupError, match="no preset 'nothing'"):
         registry.find("muni_tlh").params("nothing")
+
+
+def test_finding_a_model_imports_no_other() -> None:
+    code = "import sys; from trellis_worker import registry; registry.find('muni_tlh'); print(*sys.modules)"
+    ran = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert {name.split(".")[2] for name in ran.stdout.split() if name.startswith("trellis_examples.models.")} == {"muni_tlh"}
 
 
 @pytest.mark.parametrize("model_id", MODELS)

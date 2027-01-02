@@ -236,7 +236,7 @@ def _decision(insurer: Insurer, bonds: Bonds, params: Params, chosen: Trades) ->
         proposals=proposals,
         rbc_breakdown=rbc_lines(bonds, old, old + booked),
         alm_profile=alm_points(bonds, insurer.liability, before, after),
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=RULES.reasons(checks),
     )

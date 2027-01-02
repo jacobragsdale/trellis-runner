@@ -53,6 +53,13 @@ Find integration points with `git grep -n 'PORT:' -- src deploy worker examples 
 | Fixtures | `examples/src/trellis_examples/market/curves.py`, `examples/src/trellis_examples/market/institutional.py`, `examples/src/trellis_examples/market/muni_accounts.py` | Replace synthetic curves, tax lots and trade history. Review reserve, capital, tax and ticket policies with their owners. |
 | Kubernetes | `src/jobs.rs`, `deploy/runner.yaml` | Pin images by digest, restrict Job identity and mounts, enforce resource limits and test admission policy. Leave offline, demo and local Python options unset. |
 
+## Faster Jobs
+
+On 2 January 2027 a Job for 1,000 portfolios went from 8.3 s to 0.85 s, most of it in Trellis 0.9.0 and
+fi-core 0.6.0. Read the [porting guide](https://github.com/jacobragsdale/trellis/blob/main/docs/porting-faster-runs.md)
+before porting any of it. Its part 5 covers this repo. The example models now return tables by column, which
+needs Trellis 0.9.0. The image build now compiles bytecode, and has yet to be tried with a real build.
+
 ## Capacity and recovery
 
 The lab defaults to two concurrent Jobs. Set `RUNNER_SLOTS` consistently across

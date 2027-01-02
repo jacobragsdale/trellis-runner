@@ -294,7 +294,7 @@ def _decision(account: Account, bonds: Bonds, exits: Exits, schedule: NDArray[np
         proposals=_parents(account, bonds, exits, schedule=schedule, sells=sells, impact=impact, spread=spread),
         exit_schedule=slices,
         risk_shock=shocks,
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=RULES.reasons(checks),
     )

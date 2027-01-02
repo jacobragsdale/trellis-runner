@@ -16,6 +16,8 @@ uv pip install --python 3.14 --target "$stage/site" --no-deps -r "$stage/deps.tx
 cat > "$stage/Dockerfile" <<'DOCKER'
 FROM python:3.14-slim-trixie
 COPY site /opt/model
+# A Job is a new process each time, and cannot keep what it compiles: without this, it compiles every library it imports.
+RUN python -m compileall -q -j 0 /opt/model
 ENV PYTHONPATH=/opt/model PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 USER 10001
 ENTRYPOINT ["python","-m","trellis_worker"]

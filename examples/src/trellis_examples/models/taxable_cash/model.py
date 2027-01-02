@@ -196,7 +196,7 @@ def _decision(account: Account, bonds: Bonds, params: Params, limits: Limits, *,
         proposals=proposals,
         krd_profile=krd_profile(account.benchmark.krd, before.krd, after.krd),
         sector_allocation=sector_weights(account.benchmark, before, after),
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=RULES.reasons(checks),
     )

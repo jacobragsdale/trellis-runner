@@ -250,7 +250,7 @@ def _decision(case: PlanCase, inputs: RunInputs, params: Params, chosen: Trades,
         proposals=proposals,
         liability_krd=pd.DataFrame({"tenor": KEY_RATES, "liability_usd": owed / 1e4, "target_usd": target * owed / 1e4, "before_usd": was / 1e4, "after_usd": now / 1e4}),
         cashflow_match=pd.DataFrame({"year": np.arange(1, YEARS + 1), "benefit_usd": case.benefits, "before_usd": paid_before, "after_usd": paid_after}),
-        compliance=RULES.frame(checks),
+        compliance=RULES.table(checks),
         metrics=metrics,
         reasons=RULES.reasons(checks),
     )
